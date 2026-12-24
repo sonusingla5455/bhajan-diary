@@ -1494,11 +1494,11 @@
       </div>
 
       <!-- Sign In Form -->
-      <form id="loginForm" onsubmit="submitLogin(event)">
+      <form id="loginForm" autocomplete="off" onsubmit="submitLogin(event)">
         <label for="loginUsername">Username</label>
-        <input id="loginUsername" autocomplete="username" placeholder="Enter username" required>
+        <input id="loginUsername" autocomplete="off" placeholder="Enter username" required>
         <label for="loginPassword">Password</label>
-        <input id="loginPassword" type="password" autocomplete="current-password" placeholder="Enter password" required>
+        <input id="loginPassword" type="password" autocomplete="new-password" placeholder="Enter password" required>
         <div id="loginError" class="auth-error hidden"></div>
         <div style="display:grid;grid-template-columns:1fr 1.5fr;gap:8px;margin-top:16px">
           <button type="button" class="ghost" onclick="closeLoginModal()">Cancel</button>
@@ -1507,11 +1507,11 @@
       </form>
 
       <!-- Sign Up Form -->
-      <form id="signupForm" class="hidden" onsubmit="submitSignup(event)">
+      <form id="signupForm" class="hidden" autocomplete="off" onsubmit="submitSignup(event)">
         <label for="signupName">Display Name</label>
-        <input id="signupName" autocomplete="name" placeholder="Your name (optional)">
+        <input id="signupName" autocomplete="off" placeholder="Your name (optional)">
         <label for="signupUsername">Username <span class="required">*</span></label>
-        <input id="signupUsername" autocomplete="username" placeholder="3-30 chars (a-z, 0-9, ., _, -)" required>
+        <input id="signupUsername" autocomplete="off" placeholder="3-30 chars (a-z, 0-9, ., _, -)" required>
         <label for="signupPassword">Password <span class="required">*</span></label>
         <input id="signupPassword" type="password" autocomplete="new-password" placeholder="At least 6 characters" required>
         <label for="signupConfirm">Confirm Password <span class="required">*</span></label>
@@ -1582,14 +1582,24 @@
       else openLoginModal();
     }
 
+    function resetAuthForms() {
+      document.getElementById("loginForm")?.reset();
+      document.getElementById("signupForm")?.reset();
+      ["loginUsername", "loginPassword", "signupName", "signupUsername", "signupPassword", "signupConfirm"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = "";
+      });
+      document.getElementById("loginError")?.classList.add("hidden");
+      document.getElementById("signupError")?.classList.add("hidden");
+    }
+
     function switchAuthTab(tab) {
       const isSignup = tab === "signup";
+      resetAuthForms();
       document.getElementById("tabSignIn")?.classList.toggle("active", !isSignup);
       document.getElementById("tabSignUp")?.classList.toggle("active", isSignup);
       document.getElementById("loginForm")?.classList.toggle("hidden", isSignup);
       document.getElementById("signupForm")?.classList.toggle("hidden", !isSignup);
-      document.getElementById("loginError")?.classList.add("hidden");
-      document.getElementById("signupError")?.classList.add("hidden");
       setTimeout(() => document.getElementById(isSignup ? "signupName" : "loginUsername")?.focus(), 40);
     }
 
@@ -1599,6 +1609,7 @@
     }
 
     function closeLoginModal() {
+      resetAuthForms();
       document.getElementById("loginModal")?.classList.add("hidden");
     }
 
