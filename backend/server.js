@@ -9,6 +9,7 @@ const Bhajan = require("./models/Bhajan");
 const { Category, Singer, Sur } = require("./models/Master");
 const User = require("./models/User");
 const PhotoMeta = require("./models/PhotoMeta");
+const UploadedPhoto = require("./models/UploadedPhoto");
 
 const app = express();
 const PORT = Number(process.env.PORT || 3000);
@@ -23,7 +24,7 @@ app.use(
     origin: CORS_ORIGIN === "*" ? true : CORS_ORIGIN.split(",").map((s) => s.trim()),
   })
 );
-app.use(express.json({ limit: "2mb" }));
+app.use(express.json({ limit: "6mb" }));
 
 /* ---------- Auth helpers (HMAC-SHA256 signed token + bcrypt password) ---------- */
 function safeEqual(a, b) {
@@ -244,6 +245,94 @@ app.put("/api/admin/photos/meta", requireDb, requireAuth, requireAdmin, async (r
   } catch (err) {
     console.error("PUT /api/admin/photos/meta failed:", err.message);
     res.status(500).json({ error: "Failed to save photo name" });
+  }
+});
+
+/* ---------- Admin Direct Website Photo Upload (compressed JPEG/WebP in MongoDB) ---------- */
+app.get("/api/photos", requireDb, async (_req, res) => {
+  try {
+    const rows = await UploadedPhoto.find({}, { dataBase64: 0 }).sort({ createdAt: -1 }).lean();
+    const items = rows.map((r) => ({
+      id: String(r._id),
+      category: r.category,
+      title: r.title,
+      caption: r.caption || "",
+      file: `/api/photos/${r._id}/image`,
+      uploaded: true,
+      createdAt: r.createdAt,
+    }));
+    res.json({ ok: true, items });
+  } catch (err) {
+    console.error("GET /api/photos failed:", err.message);
+    res.status(500).json({ error: "Failed to load uploaded photos" });
+  }
+});
+
+app.get("/api/photos/:id/image", requireDb, async (req, res) => {
+  try {
+    const row = await UploadedPhoto.findById(req.params.id, { mimeType: 1, dataBase64: 1 }).lean();
+    if (!row || !row.dataBase64) return res.status(404).send("Not found");
+    const buf = Buffer.from(row.dataBase64, "base64");
+    res.setHeader("Content-Type", row.mimeType || "image/jpeg");
+    res.setHeader("Cache-Control", "public, max-age=86400");
+    res.send(buf);
+  } catch {
+    res.status(404).send("Not found");
+  }
+});
+
+app.post("/api/admin/photos", requireDb, requireAuth, requireAdmin, async (req, res) => {
+  const category = String(req.body?.category || "").trim();
+  const title = String(req.body?.title || "").trim();
+  const caption = String(req.body?.caption || "").trim();
+  const mimeType = String(req.body?.mimeType || "image/jpeg").trim();
+  const rawB64 = String(req.body?.dataBase64 || "").replace(/^data:image\/[a-zA-Z0-9+.-]+;base64,/, "");
+
+  if (!["baba-shyam", "mata-rani", "kirtan"].includes(category)) {
+    return res.status(400).json({ error: "Invalid category" });
+  }
+  if (!title) return res.status(400).json({ error: "Photo title is required" });
+  if (!rawB64) return res.status(400).json({ error: "Image data is required" });
+  if (!/^image\/(jpeg|jpg|png|webp|gif)$/i.test(mimeType)) {
+    return res.status(400).json({ error: "Only JPG, PNG, WebP, or GIF images are allowed" });
+  }
+  if (rawB64.length > 4 * 1024 * 1024) {
+    return res.status(413).json({ error: "Image too large (max ~3MB after compression)" });
+  }
+
+  try {
+    const created = await UploadedPhoto.create({
+      category,
+      title,
+      caption,
+      mimeType,
+      dataBase64: rawB64,
+      createdBy: req.user.username,
+    });
+    res.status(201).json({
+      ok: true,
+      item: {
+        id: String(created._id),
+        category: created.category,
+        title: created.title,
+        caption: created.caption,
+        file: `/api/photos/${created._id}/image`,
+        uploaded: true,
+      },
+    });
+  } catch (err) {
+    console.error("POST /api/admin/photos failed:", err.message);
+    res.status(500).json({ error: "Failed to upload photo" });
+  }
+});
+
+app.delete("/api/admin/photos/:id", requireDb, requireAuth, requireAdmin, async (req, res) => {
+  try {
+    await UploadedPhoto.deleteOne({ _id: req.params.id });
+    res.json({ ok: true, id: req.params.id });
+  } catch (err) {
+    console.error("DELETE /api/admin/photos/:id failed:", err.message);
+    res.status(500).json({ error: "Failed to delete photo" });
   }
 });
 
