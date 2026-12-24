@@ -97,17 +97,57 @@ app.get("/api/health", (_req, res) => {
   });
 });
 
-// Public: Login endpoint
-app.post("/api/auth/login", (req, res) => {
-  if (!ADMIN_PASSWORD) {
-    return res.status(503).json({
-      error: "Server auth is not configured. Set ADMIN_PASSWORD in backend/.env.",
-    });
-  }
+// Public: Login endpoint (checks Google Sheet "Users" tab first, then falls back to .env credentials)
+app.post("/api/auth/login", async (req, res) => {
   const username = String(req.body?.username || "").trim();
   const password = String(req.body?.password || "");
   if (!username || !password) {
     return res.status(400).json({ error: "Username and password are required" });
+  }
+
+  // 1. Try Google Sheet "Users" tab (supports columns: Username, Password, Role, Active)
+  try {
+    const sheetRes = await fetchSheetJson(buildUrl({ sheet: "Users", t: Date.now() }));
+    if (Array.isArray(sheetRes)) {
+      const matched = sheetRes.find((row) => {
+        const u = String(row.Username ?? row.username ?? row.User ?? row.user ?? "").trim().toLowerCase();
+        const p = String(row.Password ?? row.password ?? row.Pass ?? row.pass ?? "");
+        const activeVal = row.Active ?? row.active;
+        const isActive = activeVal === undefined || String(activeVal).toUpperCase() !== "FALSE";
+        return u && u === username.toLowerCase() && safeEqual(p, password) && isActive;
+      });
+      if (matched) {
+        const user = {
+          username: String(matched.Username ?? matched.username ?? username).trim(),
+          role: String(matched.Role ?? matched.role ?? "editor").trim() || "editor",
+        };
+        const token = signToken(user.username);
+        return res.json({ ok: true, token, user, source: "google-sheet", expiresInMs: TOKEN_TTL_MS });
+      }
+      return res.status(401).json({ error: "Invalid username or password" });
+    }
+    // If Apps Script explicitly blocked GET on Users, use secure POST action="login"
+    if (sheetRes && String(sheetRes.message || "").toLowerCase().includes("denied")) {
+      const postRes = await fetchSheetJson(SHEET_API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ action: "login", username, password }),
+      });
+      if (postRes && postRes.ok && postRes.user) {
+        const token = signToken(postRes.user.username);
+        return res.json({ ok: true, token, user: postRes.user, source: "google-sheet", expiresInMs: TOKEN_TTL_MS });
+      }
+      return res.status(401).json({ error: postRes?.error || "Invalid username or password" });
+    }
+  } catch (err) {
+    console.warn("Google Sheet Users lookup failed, checking .env fallback:", err.message);
+  }
+
+  // 2. Fallback to .env ADMIN_USERNAME / ADMIN_PASSWORD
+  if (!ADMIN_PASSWORD) {
+    return res.status(503).json({
+      error: 'Google Sheet "Users" tab not found and ADMIN_PASSWORD is not set in backend/.env.',
+    });
   }
   if (!safeEqual(username, ADMIN_USERNAME) || !safeEqual(password, ADMIN_PASSWORD)) {
     return res.status(401).json({ error: "Invalid username or password" });
@@ -117,6 +157,7 @@ app.post("/api/auth/login", (req, res) => {
     ok: true,
     token,
     user: { username, role: "editor" },
+    source: "env",
     expiresInMs: TOKEN_TTL_MS,
   });
 });

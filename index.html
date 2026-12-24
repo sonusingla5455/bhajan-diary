@@ -1474,7 +1474,7 @@
         </div>
       </form>
       <div class="auth-note">
-        Uses Node.js backend authentication when running with <code>backend/</code>. Configure <code>ADMIN_USERNAME</code> &amp; <code>ADMIN_PASSWORD</code> in <code>backend/.env</code>.
+        Login is controlled directly by the <b>Users</b> tab in your Google Sheet (columns: <code>Username</code>, <code>Password</code>, <code>Role</code>, <code>Active</code>).
       </div>
     </div>
   </div>
@@ -1566,15 +1566,52 @@
           if (!res.ok) throw new Error(data.error || "Invalid username or password");
           authSession = { token: data.token, user: data.user, mode: "backend" };
           localStorage.setItem(AUTH_KEY, JSON.stringify(authSession));
-        } else if (STATIC_EDITOR_PASSWORD_SHA256) {
-          const hash = await sha256Hex(password);
-          if (username !== STATIC_EDITOR_USERNAME || hash !== STATIC_EDITOR_PASSWORD_SHA256) {
-            throw new Error("Invalid username or password");
-          }
-          authSession = { token: "", user: { username, role: "editor" }, mode: "static" };
-          localStorage.setItem(AUTH_KEY, JSON.stringify(authSession));
         } else {
-          throw new Error("Static editor password hash is not configured yet. Run with backend/ or configure STATIC_EDITOR_PASSWORD_SHA256.");
+          // Google Sheet Users tab login (works directly on GitHub Pages)
+          const sheetRes = await fetch(`${API_URL}?sheet=Users&t=${Date.now()}`, { cache: "no-store" });
+          const sheetData = await sheetRes.json();
+
+          if (Array.isArray(sheetData)) {
+            const matched = sheetData.find(row => {
+              const u = String(row.Username ?? row.username ?? row.User ?? row.user ?? "").trim().toLowerCase();
+              const p = String(row.Password ?? row.password ?? row.Pass ?? row.pass ?? "");
+              const activeVal = row.Active ?? row.active;
+              const isActive = activeVal === undefined || String(activeVal).toUpperCase() !== "FALSE";
+              return u && u === username.toLowerCase() && p === password && isActive;
+            });
+            if (!matched) throw new Error("Invalid username or password");
+            authSession = {
+              token: "",
+              user: {
+                username: String(matched.Username ?? matched.username ?? username).trim(),
+                role: String(matched.Role ?? matched.role ?? "editor").trim() || "editor"
+              },
+              mode: "google-sheet"
+            };
+            localStorage.setItem(AUTH_KEY, JSON.stringify(authSession));
+          } else if (sheetData && String(sheetData.message || "").toLowerCase().includes("denied")) {
+            // Secure Apps Script doPost action="login" mode
+            const postRes = await fetch(API_URL, {
+              method: "POST",
+              headers: { "Content-Type": "text/plain;charset=utf-8" },
+              body: JSON.stringify({ action: "login", username, password })
+            });
+            const loginData = await postRes.json();
+            if (!loginData || !loginData.ok || !loginData.user) {
+              throw new Error(loginData?.error || "Invalid username or password");
+            }
+            authSession = { token: "", user: loginData.user, mode: "google-sheet-post" };
+            localStorage.setItem(AUTH_KEY, JSON.stringify(authSession));
+          } else if (STATIC_EDITOR_PASSWORD_SHA256) {
+            const hash = await sha256Hex(password);
+            if (username !== STATIC_EDITOR_USERNAME || hash !== STATIC_EDITOR_PASSWORD_SHA256) {
+              throw new Error("Invalid username or password");
+            }
+            authSession = { token: "", user: { username, role: "editor" }, mode: "static" };
+            localStorage.setItem(AUTH_KEY, JSON.stringify(authSession));
+          } else {
+            throw new Error('Google Sheet में "Users" tab नहीं मिला। कृपया Sheet में "Users" tab (Username, Password, Role, Active) जोड़ें।');
+          }
         }
         closeLoginModal();
         document.getElementById("loginPassword").value = "";
