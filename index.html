@@ -5,42 +5,35 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>मेरी भजन डायरी</title>
-  <meta name="theme-color" content="#6e1323">
+  <meta name="theme-color" content="#121212">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Tiro+Devanagari+Hindi:ital@0;1&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg: #f6efe3;
-      --bg-glow: rgba(212, 160, 62, 0.14);
-      --surface: #fffdf9;
-      --surface-warm: #fbf5ea;
-      --surface-lyrics: #fcf6ec;
-      --sindoor: #7c1628;
-      --sindoor-deep: #550d1b;
-      --sindoor-soft: #f9ebee;
-      --gold: #c68e24;
-      --gold-light: #e7be62;
-      --gold-soft: #fdf2d6;
-      --indigo: #1f2a44;
-      --indigo-soft: #edf1f9;
-      --sage: #1a6d48;
-      --sage-soft: #e4f3eb;
-      --danger: #a92820;
-      --danger-soft: #fceceb;
-      --ink: #231d19;
-      --muted: #6c6057;
-      --line: rgba(124, 22, 40, 0.11);
-      --line-strong: rgba(124, 22, 40, 0.22);
-      --shadow-xs: 0 2px 6px rgba(64, 28, 18, 0.05);
-      --shadow-sm: 0 6px 20px rgba(64, 28, 18, 0.07);
-      --shadow-md: 0 12px 32px rgba(64, 28, 18, 0.12);
-      --radius-lg: 20px;
-      --radius-md: 15px;
-      --radius-sm: 11px;
-      --max-w: 880px;
-      --font-ui: "Plus Jakarta Sans", "Noto Sans Devanagari", system-ui, -apple-system, sans-serif;
-      --font-display: "Tiro Devanagari Hindi", "Noto Sans Devanagari", Georgia, serif;
+      --bg: #121212;
+      --bg-black: #000000;
+      --surface: #181818;
+      --surface-elev: #242424;
+      --surface-hover: #2a2a2a;
+      --green: #1db954;
+      --green-bright: #1ed760;
+      --green-soft: rgba(29, 185, 84, 0.16);
+      --gold: #f5b942;
+      --gold-soft: rgba(245, 185, 66, 0.16);
+      --blue: #5ca4ff;
+      --blue-soft: rgba(92, 164, 255, 0.14);
+      --red: #ff5c5c;
+      --red-soft: rgba(255, 92, 92, 0.14);
+      --text: #ffffff;
+      --text-sub: #b3b3b3;
+      --text-dim: #7d7d7d;
+      --border: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.16);
+      --radius-lg: 14px;
+      --radius-md: 10px;
+      --radius-sm: 8px;
+      --font: "Plus Jakarta Sans", "Noto Sans Devanagari", system-ui, -apple-system, sans-serif;
     }
 
     * {
@@ -50,892 +43,925 @@
 
     html {
       scroll-behavior: smooth;
+      color-scheme: dark;
     }
 
     body {
       margin: 0;
       min-height: 100vh;
-      font-family: var(--font-ui);
-      color: var(--ink);
-      background:
-        radial-gradient(ellipse 900px 420px at 50% -60px, var(--bg-glow), transparent 70%),
-        radial-gradient(ellipse 600px 300px at 100% 25%, rgba(124, 22, 40, 0.04), transparent 70%),
-        var(--bg);
-      padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px));
-      line-height: 1.5;
-    }
-
-    /* ---------- Hero Header & Floating Nav ---------- */
-    .hero-header {
-      background: linear-gradient(150deg, #5e0f1e 0%, #7f172a 52%, #590d1b 100%);
-      color: #fffaf0;
-      position: relative;
-      overflow: hidden;
-      padding: 16px 14px 36px;
-      border-bottom: 2px solid var(--gold-light);
-    }
-
-    .hero-header::before {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background:
-        radial-gradient(circle at 18% 20%, rgba(231, 190, 98, 0.2), transparent 40%),
-        radial-gradient(circle at 82% 80%, rgba(231, 190, 98, 0.16), transparent 42%);
-      pointer-events: none;
-    }
-
-    .hero-inner {
-      position: relative;
-      z-index: 1;
-      max-width: var(--max-w);
-      margin: 0 auto;
-      display: grid;
-      grid-template-columns: 74px 1fr 74px;
-      align-items: center;
-      gap: 10px;
-      text-align: center;
-    }
-
-    .deity-badge {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 4px;
-      font-size: 9.5px;
-      font-weight: 600;
-      color: #f4d892;
-      letter-spacing: 0.2px;
-    }
-
-    .deity-badge img {
-      width: 56px;
-      height: 56px;
-      border-radius: 50%;
-      object-fit: cover;
-      border: 2px solid var(--gold-light);
-      box-shadow: 0 0 0 4px rgba(231, 190, 98, 0.16), 0 6px 16px rgba(0, 0, 0, 0.28);
-      background: #fff;
-    }
-
-    .hero-center .hero-mantra {
-      font-size: 11px;
-      letter-spacing: 1.5px;
-      color: #f4d892;
-      font-weight: 600;
-      margin-bottom: 2px;
-    }
-
-    .hero-center h1 {
-      margin: 0;
-      font-family: var(--font-display);
-      font-size: clamp(24px, 5vw, 34px);
-      font-weight: 400;
-      line-height: 1.18;
-      color: #fffdf6;
-      text-shadow: 0 2px 12px rgba(0, 0, 0, 0.22);
-    }
-
-    .hero-contact {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      margin-top: 6px;
-      padding: 4px 12px;
-      border-radius: 999px;
-      background: rgba(255, 250, 240, 0.12);
-      border: 1px solid rgba(231, 190, 98, 0.42);
-      font-size: 12px;
-      color: #fff5e0;
-    }
-
-    .hero-contact a {
-      color: #f7de9c;
-      text-decoration: none;
-      font-weight: 700;
-    }
-
-    .nav-shell {
-      position: sticky;
-      top: 0;
-      z-index: 100;
-      max-width: var(--max-w);
-      margin: -24px auto 0;
-      padding: 0 12px;
-    }
-
-    .app-nav {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
-      padding: 6px;
-      border-radius: 16px;
-      background: rgba(255, 253, 249, 0.94);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      border: 1px solid rgba(198, 142, 36, 0.28);
-      box-shadow: var(--shadow-md);
-    }
-
-    .app-nav button {
-      border: 0;
-      background: transparent;
-      color: var(--indigo);
-      border-radius: 11px;
-      min-height: 42px;
-      padding: 6px 8px;
-      font-size: 13px;
-      font-weight: 700;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      cursor: pointer;
-      transition: all 0.18s ease;
-    }
-
-    .app-nav button .nav-count {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      min-width: 22px;
-      height: 20px;
-      padding: 0 6px;
-      border-radius: 999px;
-      font-size: 11px;
-      font-weight: 800;
-      background: rgba(31, 42, 68, 0.08);
-      color: var(--indigo);
-    }
-
-    .app-nav button.active {
-      background: linear-gradient(135deg, var(--sindoor), var(--sindoor-deep));
-      color: #fffdf6;
-      box-shadow: 0 4px 12px rgba(124, 22, 40, 0.28);
-    }
-
-    .app-nav button.active .nav-count {
-      background: rgba(231, 190, 98, 0.28);
-      color: #fff7df;
-    }
-
-    /* ---------- Layout & Surfaces ---------- */
-    main {
-      max-width: var(--max-w);
-      margin: 0 auto;
-      padding: 16px 12px 12px;
-    }
-
-    .surface {
-      background: var(--surface);
-      border: 1px solid var(--line);
-      border-radius: var(--radius-lg);
-      padding: 16px;
-      box-shadow: var(--shadow-sm);
-      margin-bottom: 14px;
+      font-family: var(--font);
+      background: var(--bg-black);
+      color: var(--text);
+      padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px));
+      line-height: 1.45;
     }
 
     .hidden {
       display: none !important;
     }
 
-    /* ---------- Inputs & Buttons ---------- */
+    /* ---------- App Shell (Spotify-style sidebar + main panel) ---------- */
+    .app-shell {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+      padding: 8px;
+      max-width: 1320px;
+      margin: 0 auto;
+    }
+
+    @media (min-width: 900px) {
+      .app-shell {
+        grid-template-columns: 260px 1fr;
+        align-items: start;
+      }
+    }
+
+    /* ---------- Left Sidebar (Desktop) ---------- */
+    .sidebar {
+      display: none;
+    }
+
+    @media (min-width: 900px) {
+      .sidebar {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        position: sticky;
+        top: 8px;
+      }
+
+      .side-box {
+        background: var(--bg);
+        border-radius: var(--radius-lg);
+        padding: 16px 12px;
+      }
+
+      .brand-row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 2px 8px 14px;
+        border-bottom: 1px solid var(--border);
+        margin-bottom: 10px;
+      }
+
+      .brand-deity {
+        width: 38px;
+        height: 38px;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 2px solid var(--gold);
+        background: #222;
+      }
+
+      .brand-title {
+        font-size: 16px;
+        font-weight: 800;
+        color: #fff;
+        line-height: 1.2;
+      }
+
+      .brand-sub {
+        font-size: 11px;
+        color: var(--text-sub);
+      }
+
+      .side-nav {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+
+      .side-btn {
+        width: 100%;
+        min-height: 44px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 12px;
+        border: 0;
+        border-radius: var(--radius-md);
+        background: transparent;
+        color: var(--text-sub);
+        font-size: 14px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: color 0.15s, background 0.15s;
+      }
+
+      .side-btn:hover {
+        color: #fff;
+        background: var(--surface);
+      }
+
+      .side-btn.active {
+        color: #fff;
+        background: var(--surface-elev);
+      }
+
+      .side-btn .side-left {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .side-count {
+        font-size: 12px;
+        font-weight: 700;
+        padding: 2px 8px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.08);
+        color: var(--text-sub);
+      }
+
+      .side-btn.active .side-count {
+        background: var(--green-soft);
+        color: var(--green-bright);
+      }
+
+      .side-add {
+        margin-top: 8px;
+        width: 100%;
+        min-height: 44px;
+        border-radius: 999px;
+        border: 0;
+        background: var(--green);
+        color: #000;
+        font-size: 14px;
+        font-weight: 800;
+        cursor: pointer;
+        transition: transform 0.1s, background 0.15s;
+      }
+
+      .side-add:hover {
+        background: var(--green-bright);
+        transform: scale(1.015);
+      }
+
+      .side-footer-info {
+        font-size: 12px;
+        color: var(--text-sub);
+        padding: 4px 8px;
+        line-height: 1.6;
+      }
+
+      .side-footer-info a {
+        color: var(--green-bright);
+        text-decoration: none;
+        font-weight: 700;
+      }
+    }
+
+    /* ---------- Main Panel ---------- */
+    .main-panel {
+      background: linear-gradient(180deg, #1f3327 0%, #121212 240px, #121212 100%);
+      border-radius: var(--radius-lg);
+      min-height: calc(100vh - 100px);
+      overflow: clip;
+    }
+
+    /* ---------- Top Sticky Bar ---------- */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 60;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 16px;
+      background: rgba(18, 18, 18, 0.82);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-search {
+      position: relative;
+      flex: 1;
+      max-width: 480px;
+    }
+
+    .topbar-search input {
+      width: 100%;
+      height: 42px;
+      padding: 0 38px 0 42px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      background: #242424;
+      color: #fff;
+      font-size: 14px;
+      font-family: inherit;
+      transition: border-color 0.15s, background 0.15s;
+    }
+
+    .topbar-search input::placeholder {
+      color: #9e9e9e;
+    }
+
+    .topbar-search input:hover {
+      background: #2a2a2a;
+    }
+
+    .topbar-search input:focus {
+      outline: none;
+      background: #2a2a2a;
+      border-color: #fff;
+    }
+
+    .topbar-search .s-icon {
+      position: absolute;
+      left: 15px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 15px;
+      opacity: 0.8;
+      pointer-events: none;
+    }
+
+    .topbar-search .s-clear {
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 26px;
+      height: 26px;
+      min-height: 26px;
+      padding: 0;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.14);
+      color: #fff;
+      font-size: 12px;
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-left: auto;
+    }
+
+    .sync-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text-sub);
+      white-space: nowrap;
+    }
+
+    .sync-pill.ok {
+      background: var(--green-soft);
+      color: var(--green-bright);
+    }
+
+    .sync-pill.err {
+      background: var(--red-soft);
+      color: var(--red);
+    }
+
+    /* ---------- Mobile Header ---------- */
+    .mobile-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 14px 16px 6px;
+    }
+
+    .mobile-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .mobile-brand img {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid var(--gold);
+    }
+
+    .mobile-brand h1 {
+      margin: 0;
+      font-size: 19px;
+      font-weight: 800;
+      line-height: 1.2;
+    }
+
+    .mobile-brand .sub {
+      font-size: 11px;
+      color: var(--text-sub);
+    }
+
+    @media (min-width: 900px) {
+      .mobile-header {
+        display: none;
+      }
+    }
+
+    /* ---------- Content Area ---------- */
+    .content {
+      padding: 14px 16px 24px;
+    }
+
+    /* ---------- Buttons & Inputs ---------- */
+    button {
+      font-family: inherit;
+      border: 0;
+      border-radius: 999px;
+      background: var(--green);
+      color: #000;
+      font-size: 13.5px;
+      font-weight: 700;
+      min-height: 40px;
+      padding: 8px 18px;
+      cursor: pointer;
+      transition: transform 0.08s ease, background 0.15s ease, opacity 0.15s ease;
+    }
+
+    button:hover:not(:disabled) {
+      background: var(--green-bright);
+    }
+
+    button:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+
+    button:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    button.ghost {
+      background: rgba(255, 255, 255, 0.08);
+      color: #fff;
+      border: 1px solid var(--border-strong);
+    }
+
+    button.ghost:hover:not(:disabled) {
+      background: rgba(255, 255, 255, 0.15);
+    }
+
+    button.danger {
+      background: var(--red-soft);
+      color: var(--red);
+      border: 1px solid rgba(255, 92, 92, 0.25);
+    }
+
+    button.danger:hover:not(:disabled) {
+      background: rgba(255, 92, 92, 0.24);
+    }
+
+    button.gold {
+      background: var(--gold-soft);
+      color: var(--gold);
+      border: 1px solid rgba(245, 185, 66, 0.35);
+    }
+
+    .btn-sm {
+      min-height: 32px;
+      padding: 4px 12px;
+      font-size: 12px;
+    }
+
     label {
       display: block;
       font-size: 12.5px;
       font-weight: 700;
-      color: var(--indigo);
-      margin: 12px 0 5px;
-      letter-spacing: 0.1px;
+      color: var(--text-sub);
+      margin: 14px 0 5px;
     }
 
-    input, textarea, select, button {
-      font-family: inherit;
-    }
-
-    input, textarea, select {
+    input:not(.topbar-search input),
+    textarea,
+    select {
       width: 100%;
       padding: 11px 13px;
       border-radius: var(--radius-sm);
-      border: 1px solid var(--line-strong);
-      background: #fff;
-      color: var(--ink);
-      font-size: 15px;
-      transition: border-color 0.15s, box-shadow 0.15s;
+      border: 1px solid var(--border-strong);
+      background: #242424;
+      color: #fff;
+      font-size: 14.5px;
+      font-family: inherit;
     }
 
     input:focus, textarea:focus, select:focus {
       outline: none;
-      border-color: var(--gold);
-      box-shadow: 0 0 0 3px rgba(198, 142, 36, 0.18);
+      border-color: var(--green);
+      box-shadow: 0 0 0 2px rgba(29, 185, 84, 0.28);
     }
 
     textarea {
-      min-height: 98px;
+      min-height: 100px;
       resize: vertical;
-      line-height: 1.7;
+      line-height: 1.75;
     }
 
     select[multiple] {
-      min-height: 120px;
+      min-height: 122px;
       padding: 6px;
     }
 
     select[multiple] option {
       padding: 6px 8px;
-      border-radius: 7px;
-    }
-
-    button {
-      border: 0;
-      border-radius: var(--radius-sm);
-      background: linear-gradient(135deg, var(--sindoor), var(--sindoor-deep));
-      color: #fffdf6;
-      font-size: 14px;
-      font-weight: 700;
-      min-height: 42px;
-      padding: 8px 15px;
-      cursor: pointer;
-      transition: transform 0.08s ease, box-shadow 0.15s ease, opacity 0.15s ease;
-    }
-
-    button:active:not(:disabled) {
-      transform: scale(0.975);
-    }
-
-    button:disabled {
-      opacity: 0.38;
-      cursor: not-allowed;
-    }
-
-    button.secondary {
-      background: var(--surface-warm);
-      color: var(--ink);
-      border: 1px solid var(--line-strong);
-    }
-
-    button.gold {
-      background: linear-gradient(135deg, #d79e2d, #b57e19);
-      color: #fffdf6;
-    }
-
-    button.sage {
-      background: linear-gradient(135deg, #1f7f54, #155c3c);
-      color: #fff;
-    }
-
-    button.danger {
-      background: var(--danger-soft);
-      color: var(--danger);
-      border: 1px solid rgba(169, 40, 32, 0.25);
-    }
-
-    .btn-mini {
-      width: auto;
-      min-height: 32px;
-      padding: 4px 11px;
-      font-size: 12px;
-      border-radius: 999px;
-    }
-
-    .small {
-      font-size: 12.5px;
-      color: var(--muted);
+      border-radius: 6px;
     }
 
     .field-note {
       font-size: 11.5px;
-      color: var(--muted);
+      color: var(--text-dim);
       margin: 4px 0 6px;
-    }
-
-    .required {
-      color: var(--danger);
     }
 
     .readonly-box {
       margin-top: 6px;
-      background: var(--surface-warm);
-      color: var(--muted);
-      border: 1px dashed var(--line-strong);
-      font-size: 13px;
-      padding: 8px 11px;
+      background: #1a1a1a !important;
+      color: var(--text-sub) !important;
+      border-style: dashed !important;
+      font-size: 13px !important;
+    }
+
+    .required {
+      color: var(--red);
     }
 
     .input-error {
-      border-color: var(--danger) !important;
-      box-shadow: 0 0 0 3px rgba(169, 40, 32, 0.14) !important;
+      border-color: var(--red) !important;
+      box-shadow: 0 0 0 2px rgba(255, 92, 92, 0.25) !important;
     }
 
-    /* ---------- Search & Discovery Controls ---------- */
-    .search-shell {
-      position: relative;
-      margin-bottom: 10px;
-    }
-
-    .search-shell input {
-      padding: 13px 44px 13px 44px;
-      font-size: 15px;
-      border-radius: 16px;
-      border: 1px solid rgba(198, 142, 36, 0.3);
-      background: var(--surface);
-      box-shadow: var(--shadow-sm);
-    }
-
-    .search-shell .s-icon {
-      position: absolute;
-      left: 15px;
-      top: 50%;
-      transform: translateY(-50%);
-      font-size: 17px;
-      opacity: 0.7;
-      pointer-events: none;
-    }
-
-    .search-shell .s-clear {
-      position: absolute;
-      right: 8px;
-      top: 50%;
-      transform: translateY(-50%);
-      width: 30px;
-      height: 30px;
-      min-height: 30px;
-      padding: 0;
-      border-radius: 50%;
-      background: var(--sindoor-soft);
-      color: var(--sindoor);
-      font-size: 13px;
-    }
-
-    .chip-strip {
+    /* ---------- Hero Banner ---------- */
+    .hero-banner {
       display: flex;
-      gap: 7px;
-      overflow-x: auto;
-      padding: 2px 2px 8px;
-      margin-bottom: 4px;
-      scrollbar-width: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      padding: 18px 20px;
+      border-radius: var(--radius-lg);
+      background: linear-gradient(125deg, rgba(29, 185, 84, 0.22), rgba(31, 42, 68, 0.45));
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      margin-bottom: 16px;
     }
 
-    .chip-strip::-webkit-scrollbar {
-      display: none;
+    .hero-banner h2 {
+      margin: 0;
+      font-size: clamp(22px, 3.6vw, 30px);
+      font-weight: 800;
+      letter-spacing: -0.3px;
     }
 
-    .cat-chip {
-      flex: 0 0 auto;
-      width: auto;
-      min-height: 33px;
-      padding: 5px 13px;
-      border-radius: 999px;
-      background: var(--surface);
-      border: 1px solid var(--line-strong);
-      color: var(--ink);
-      font-size: 12.5px;
-      font-weight: 600;
-      box-shadow: var(--shadow-xs);
+    .hero-banner p {
+      margin: 4px 0 0;
+      font-size: 13px;
+      color: #d6d6d6;
     }
 
-    .cat-chip.active {
-      background: var(--indigo);
-      border-color: var(--indigo);
+    .hero-stats {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .stat-chip {
+      padding: 7px 14px;
+      border-radius: 10px;
+      background: rgba(0, 0, 0, 0.35);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--text-sub);
+      cursor: pointer;
+    }
+
+    .stat-chip b {
+      display: block;
+      font-size: 18px;
       color: #fff;
     }
 
-    .filter-bar {
+    /* ---------- Filter Pills & Dropdowns ---------- */
+    .chip-row {
+      display: flex;
+      gap: 7px;
+      overflow-x: auto;
+      padding: 2px 0 10px;
+      scrollbar-width: none;
+    }
+
+    .chip-row::-webkit-scrollbar {
+      display: none;
+    }
+
+    .pill-chip {
+      flex: 0 0 auto;
+      min-height: 34px;
+      padding: 5px 14px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      color: #fff;
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+
+    .pill-chip:hover {
+      background: rgba(255, 255, 255, 0.16);
+    }
+
+    .pill-chip.active {
+      background: #fff;
+      color: #000;
+    }
+
+    .filter-row {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 8px;
-      margin-bottom: 12px;
+      margin-bottom: 14px;
     }
 
-    .filter-bar select {
-      height: 40px;
-      padding: 7px 11px;
+    .filter-row select {
+      height: 38px;
+      padding: 6px 12px;
       font-size: 13px;
-      border-radius: 11px;
-      background: var(--surface);
+      border-radius: 8px;
+      background: #242424;
     }
 
-    .list-head {
+    .section-head {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
+      margin: 8px 0 12px;
       flex-wrap: wrap;
-      margin-bottom: 12px;
     }
 
-    .list-head h2 {
+    .section-head h2 {
       margin: 0;
-      font-family: var(--font-display);
-      font-size: 21px;
-      font-weight: 400;
-      color: var(--indigo);
+      font-size: 20px;
+      font-weight: 800;
     }
 
-    .list-head-right {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .sync-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      padding: 4px 10px;
-      border-radius: 999px;
-      font-size: 11px;
-      font-weight: 700;
-      background: var(--surface-warm);
-      color: var(--muted);
-      border: 1px solid var(--line);
-    }
-
-    .sync-badge.ok {
-      background: var(--sage-soft);
-      color: var(--sage);
-      border-color: rgba(26, 109, 72, 0.22);
-    }
-
-    .sync-badge.err {
-      background: var(--danger-soft);
-      color: var(--danger);
-      border-color: rgba(169, 40, 32, 0.22);
-    }
-
-    /* ---------- Bhajan Card Grid ---------- */
-    .bhajan-grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 10px;
-    }
-
-    @media (min-width: 680px) {
-      .bhajan-grid {
-        grid-template-columns: repeat(2, 1fr);
-        gap: 12px;
-      }
-    }
-
-    .bhajan-card {
-      position: relative;
+    /* ---------- Track List (Spotify-style rows) ---------- */
+    .track-list {
       display: flex;
       flex-direction: column;
-      justify-content: space-between;
-      background: #fff;
-      border: 1px solid var(--line);
-      border-left: 3px solid transparent;
-      border-radius: var(--radius-md);
-      padding: 13px 14px;
-      cursor: pointer;
-      box-shadow: var(--shadow-xs);
-      transition: transform 0.14s ease, box-shadow 0.18s ease, border-color 0.18s ease;
-    }
-
-    .bhajan-card:hover {
-      transform: translateY(-2px);
-      box-shadow: var(--shadow-sm);
-      border-color: rgba(198, 142, 36, 0.35);
-      border-left-color: var(--sindoor);
-    }
-
-    .bhajan-card.is-fav {
-      border-left-color: var(--gold);
-    }
-
-    .card-top {
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 8px;
-    }
-
-    .card-titles {
-      min-width: 0;
-    }
-
-    .card-titles h3 {
-      margin: 0;
-      font-family: var(--font-display);
-      font-size: 18px;
-      font-weight: 400;
-      color: var(--indigo);
-      line-height: 1.32;
-      word-break: break-word;
-    }
-
-    .card-eng {
-      font-size: 12px;
-      color: var(--muted);
-      margin-top: 2px;
-      font-weight: 500;
-    }
-
-    .card-actions-mini {
-      display: flex;
       gap: 4px;
+    }
+
+    .track-row {
+      display: grid;
+      grid-template-columns: 44px 1fr auto;
+      gap: 12px;
+      align-items: center;
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      background: transparent;
+      cursor: pointer;
+      transition: background 0.14s ease;
+    }
+
+    .track-row:hover {
+      background: var(--surface-hover);
+    }
+
+    .track-art {
+      width: 44px;
+      height: 44px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #283c30, #1c2438);
+      color: var(--green-bright);
+      font-weight: 800;
+      font-size: 15px;
       flex-shrink: 0;
     }
 
-    .round-icon {
+    .track-row.is-fav .track-art {
+      background: linear-gradient(135deg, #4f3a12, #261f12);
+      color: var(--gold);
+    }
+
+    .track-info {
+      min-width: 0;
+    }
+
+    .track-title {
+      font-size: 15.5px;
+      font-weight: 700;
+      color: #fff;
+      line-height: 1.3;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .track-row:hover .track-title {
+      color: var(--green-bright);
+    }
+
+    .track-sub {
+      font-size: 12px;
+      color: var(--text-sub);
+      margin-top: 2px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 1.5px 7px;
+      border-radius: 6px;
+      font-size: 10.5px;
+      font-weight: 700;
+      background: rgba(255, 255, 255, 0.08);
+      color: #d6d6d6;
+    }
+
+    .badge.scale {
+      background: var(--blue-soft);
+      color: var(--blue);
+    }
+
+    .badge.bpm {
+      background: var(--gold-soft);
+      color: var(--gold);
+    }
+
+    .track-actions {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .icon-round {
       width: 34px;
       height: 34px;
       min-height: 34px;
       padding: 0;
       border-radius: 50%;
-      background: var(--surface-warm);
-      border: 1px solid var(--line);
-      color: #8b7f75;
-      font-size: 16px;
+      background: transparent;
+      color: var(--text-sub);
+      font-size: 17px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
     }
 
-    .round-icon.fav-on {
-      background: var(--gold-soft);
-      border-color: rgba(198, 142, 36, 0.5);
-      color: var(--gold);
+    .icon-round:hover {
+      background: rgba(255, 255, 255, 0.12);
+      color: #fff;
     }
 
-    .round-icon.today-on {
-      background: var(--sage-soft);
-      border-color: rgba(26, 109, 72, 0.4);
-      color: var(--sage);
+    .icon-round.fav-on {
+      color: var(--green-bright);
     }
 
-    .card-pills {
+    .icon-round.today-on {
+      background: var(--green-soft);
+      color: var(--green-bright);
+    }
+
+    .utility-bar {
       display: flex;
+      justify-content: center;
+      gap: 8px;
       flex-wrap: wrap;
-      gap: 5px;
-      margin-top: 10px;
-    }
-
-    .pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 3px;
-      padding: 2.5px 8px;
-      border-radius: 999px;
-      font-size: 11px;
-      font-weight: 600;
-      background: var(--surface-warm);
-      color: #52463d;
-      border: 1px solid var(--line);
-    }
-
-    .pill.scale {
-      background: var(--indigo-soft);
-      color: var(--indigo);
-      border-color: rgba(31, 42, 68, 0.12);
-    }
-
-    .pill.bpm {
-      background: var(--gold-soft);
-      color: #80570e;
-      border-color: rgba(198, 142, 36, 0.25);
-    }
-
-    .pill.singer {
-      background: var(--sindoor-soft);
-      color: var(--sindoor);
-      border-color: rgba(124, 22, 40, 0.14);
+      margin-top: 20px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
     }
 
     .empty-state {
-      grid-column: 1 / -1;
       text-align: center;
-      padding: 34px 16px;
-      color: var(--muted);
+      padding: 40px 16px;
+      color: var(--text-sub);
     }
 
     .empty-state .emoji {
-      font-size: 36px;
+      font-size: 38px;
       display: block;
       margin-bottom: 8px;
     }
 
-    .utility-strip {
-      display: flex;
-      justify-content: center;
-      gap: 8px;
-      flex-wrap: wrap;
-      margin-top: 14px;
-      padding-top: 12px;
-      border-top: 1px dashed var(--line-strong);
+    /* ---------- Spotify Lyrics View ---------- */
+    .lyrics-hero {
+      padding: 20px;
+      border-radius: var(--radius-lg);
+      background: linear-gradient(155deg, #1b5e39 0%, #163a2a 45%, #181818 100%);
+      border: 1px solid var(--border);
+      margin-bottom: 16px;
     }
 
-    /* ---------- Page Toolbar ---------- */
-    .page-toolbar {
-      display: grid;
-      grid-template-columns: 44px 1fr auto;
-      gap: 8px;
+    .lyrics-hero-top {
+      display: flex;
       align-items: center;
+      justify-content: space-between;
+      gap: 8px;
       margin-bottom: 14px;
-      padding-bottom: 10px;
-      border-bottom: 1px solid var(--line);
     }
 
-    .page-toolbar h2 {
-      margin: 0;
-      font-family: var(--font-display);
-      font-size: 21px;
-      font-weight: 400;
-      color: var(--sindoor);
-      text-align: center;
-    }
-
-    .page-toolbar button {
-      min-height: 38px;
-      padding: 6px 12px;
-      white-space: nowrap;
-    }
-
-    /* ---------- Bhajan Reader / Stage View ---------- */
-    .reader-toolbar {
+    .lyrics-hero-grid {
       display: flex;
+      align-items: center;
+      gap: 16px;
       flex-wrap: wrap;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      padding: 7px;
-      margin-bottom: 14px;
-      border-radius: 999px;
-      background: var(--surface-warm);
-      border: 1px solid var(--line);
     }
 
-    .reader-toolbar button {
-      width: auto;
-      min-width: 40px;
-      min-height: 34px;
-      padding: 4px 12px;
-      border-radius: 999px;
-      font-size: 12.5px;
-    }
-
-    .reader-toolbar .font-size-label {
-      font-size: 12.5px;
-      font-weight: 800;
-      color: var(--indigo);
-      min-width: 44px;
-      text-align: center;
-    }
-
-    .reader-header {
-      text-align: center;
-      padding: 6px 6px 12px;
-    }
-
-    .reader-title {
-      margin: 0;
-      font-family: var(--font-display);
-      font-size: clamp(23px, 4.8vw, 31px);
-      font-weight: 400;
-      color: var(--indigo);
-      line-height: 1.3;
-    }
-
-    .reader-eng {
-      font-size: 14px;
-      color: var(--muted);
-      margin-top: 4px;
-      font-weight: 500;
-    }
-
-    .ornament-divider {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      justify-content: center;
-      margin: 14px 0 8px;
-      color: var(--gold);
-      font-size: 12px;
-      font-weight: 700;
-      letter-spacing: 0.4px;
-    }
-
-    .ornament-divider::before,
-    .ornament-divider::after {
-      content: "";
-      flex: 1;
-      height: 1px;
-      background: linear-gradient(90deg, transparent, rgba(198, 142, 36, 0.45), transparent);
-    }
-
-    .meta-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 8px;
-      margin: 10px 0 12px;
-    }
-
-    @media (min-width: 640px) {
-      .meta-grid {
-        grid-template-columns: repeat(3, 1fr);
-      }
-    }
-
-    .meta-tile {
-      background: var(--surface-warm);
-      border: 1px solid var(--line);
+    .lyrics-cover {
+      width: 86px;
+      height: 86px;
       border-radius: 12px;
-      padding: 8px 10px;
-      font-size: 12.5px;
-      line-height: 1.4;
+      background: linear-gradient(135deg, #1db954, #0c4d28);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 38px;
+      color: #000;
+      font-weight: 900;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+      flex-shrink: 0;
     }
 
-    .meta-tile b {
+    .lyrics-meta-head {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .lyrics-kicker {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: #b7f5cd;
+      margin-bottom: 4px;
+    }
+
+    .lyrics-title {
+      margin: 0;
+      font-size: clamp(22px, 4.5vw, 36px);
+      font-weight: 900;
+      line-height: 1.2;
+      color: #fff;
+    }
+
+    .lyrics-eng {
+      font-size: 14px;
+      color: rgba(255, 255, 255, 0.78);
+      margin-top: 4px;
+    }
+
+    .lyrics-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-top: 16px;
+    }
+
+    .meta-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .meta-card-dark {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+      font-size: 13px;
+    }
+
+    .meta-card-dark b {
       display: block;
       font-size: 10px;
-      color: var(--muted);
       text-transform: uppercase;
-      letter-spacing: 0.5px;
+      letter-spacing: 0.6px;
+      color: var(--text-dim);
       margin-bottom: 2px;
     }
 
-    .meta-tile.span-all {
-      grid-column: 1 / -1;
-    }
-
-    .view-actions {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 8px;
-      margin: 12px 0 16px;
-    }
-
-    @media (min-width: 600px) {
-      .view-actions {
-        grid-template-columns: repeat(4, 1fr);
-      }
-    }
-
-    .view-actions button {
-      min-height: 40px;
-      font-size: 13px;
-      padding: 6px 10px;
-    }
-
-    .lyrics-paper {
-      white-space: pre-wrap;
-      line-height: 2;
-      font-family: "Noto Sans Devanagari", var(--font-display), serif;
-      font-size: 18px;
-      text-align: center;
-      color: #211915;
-      background: var(--surface-lyrics);
-      border: 1px solid rgba(198, 142, 36, 0.28);
-      border-radius: var(--radius-md);
-      padding: 18px 16px;
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8);
-    }
-
-    .youtube-cta {
+    .lyrics-controls {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
-      justify-content: center;
+      gap: 6px;
+      padding: 8px 12px;
+      border-radius: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      margin-bottom: 16px;
+    }
+
+    .lyrics-controls .font-lbl {
+      font-size: 12px;
+      font-weight: 800;
+      min-width: 44px;
+      text-align: center;
+      color: var(--text-sub);
+    }
+
+    .lyrics-stage {
+      background: linear-gradient(180deg, #1b2f24 0%, #161616 100%);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 24px 22px;
+    }
+
+    .stanza-label {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: var(--green-bright);
+      margin: 22px 0 8px;
+    }
+
+    .stanza-label:first-child {
+      margin-top: 0;
+    }
+
+    .lyrics-text {
+      white-space: pre-wrap;
+      font-size: 21px;
+      font-weight: 700;
+      line-height: 1.85;
+      color: #fff;
+      letter-spacing: 0.1px;
+    }
+
+    .youtube-btn {
+      display: inline-flex;
+      align-items: center;
       gap: 8px;
-      margin-top: 16px;
-      padding: 12px 16px;
-      border-radius: 13px;
-      background: linear-gradient(135deg, #c92020, #9b1515);
+      margin-top: 18px;
+      padding: 11px 20px;
+      border-radius: 999px;
+      background: #ff0000;
       color: #fff;
       text-decoration: none;
       font-weight: 700;
       font-size: 14px;
-      box-shadow: 0 4px 14px rgba(180, 25, 25, 0.24);
     }
 
-    .ref-card {
+    .ref-panel {
       margin-top: 16px;
-      padding: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
       border-radius: var(--radius-md);
-      background: var(--surface-warm);
-      border: 1px solid var(--line);
+      padding: 14px;
     }
 
-    .ref-card-title {
-      font-weight: 800;
-      color: var(--indigo);
-      font-size: 13.5px;
-      margin-bottom: 8px;
+    .ref-panel h3 {
+      margin: 0 0 8px;
+      font-size: 14px;
+      color: var(--text-sub);
     }
 
-    .ref-link {
-      width: 100%;
+    /* ---------- Form Panel ---------- */
+    .form-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+    }
+
+    .page-head {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      text-align: left;
-      background: #fff;
-      color: var(--indigo);
-      border: 1px solid var(--line-strong);
-      margin-top: 6px;
-      min-height: 40px;
-      padding: 8px 12px;
-    }
-
-    /* ---------- Today List / Setlist ---------- */
-    .setlist-item {
-      display: flex;
-      flex-direction: column;
       gap: 10px;
-      background: #fff;
-      border: 1px solid var(--line);
-      border-radius: var(--radius-md);
-      padding: 13px 14px;
+      padding-bottom: 12px;
       margin-bottom: 10px;
-      box-shadow: var(--shadow-xs);
+      border-bottom: 1px solid var(--border);
     }
 
-    .setlist-top {
-      display: flex;
-      align-items: flex-start;
-      gap: 12px;
-      cursor: pointer;
-    }
-
-    .setlist-num {
-      width: 34px;
-      height: 34px;
-      border-radius: 50%;
-      flex-shrink: 0;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      background: linear-gradient(135deg, var(--gold-light), var(--gold));
-      color: #3d2400;
+    .page-head h2 {
+      margin: 0;
+      font-size: 20px;
       font-weight: 800;
-      font-size: 14px;
-      box-shadow: 0 2px 6px rgba(198, 142, 36, 0.35);
     }
 
-    .setlist-controls {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 6px;
-      padding-top: 9px;
-      border-top: 1px solid var(--line);
-    }
-
-    .setlist-controls button {
-      min-height: 36px;
-      padding: 4px 6px;
-      font-size: 13px;
-    }
-
-    /* ---------- Form ---------- */
-    .form-section-head {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-family: var(--font-display);
-      font-size: 19px;
-      color: var(--sindoor);
-      margin: 22px 0 8px;
+    .form-section-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--green-bright);
+      margin: 22px 0 6px;
       padding-bottom: 6px;
-      border-bottom: 1px solid var(--line);
+      border-bottom: 1px solid var(--border);
     }
 
     .form-grid-2 {
@@ -945,41 +971,40 @@
     }
 
     .title-suggestion {
-      margin: 6px 0 8px;
+      margin: 6px 0;
       padding: 10px;
-      border-radius: 12px;
+      border-radius: var(--radius-md);
       background: var(--gold-soft);
-      border: 1px solid rgba(198, 142, 36, 0.45);
+      border: 1px solid rgba(245, 185, 66, 0.35);
     }
 
     .title-suggestion-head {
       font-size: 12px;
       font-weight: 700;
-      color: #7c5106;
+      color: var(--gold);
       margin-bottom: 6px;
     }
 
     .title-suggestion-item {
       width: 100%;
       display: flex;
-      align-items: center;
-      gap: 6px;
-      text-align: left;
-      background: #fff;
-      color: var(--indigo);
-      border: 1px solid var(--line-strong);
+      gap: 8px;
+      justify-content: space-between;
+      background: rgba(0, 0, 0, 0.35);
+      color: #fff;
+      border-radius: 8px;
       margin: 4px 0;
+      padding: 8px 10px;
+      text-align: left;
       min-height: 36px;
-      padding: 6px 10px;
-      font-size: 13px;
     }
 
     .ref-picker {
-      background: var(--surface-warm);
-      border: 1px solid var(--line);
-      border-radius: 12px;
+      background: #1d1d1d;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
       padding: 8px;
-      margin: 7px 0;
+      margin: 6px 0;
     }
 
     .ref-picker input {
@@ -993,75 +1018,115 @@
       font-size: 13px;
     }
 
-    .form-bottom-bar {
+    .form-bottom {
       display: grid;
       grid-template-columns: 1fr 1.6fr;
       gap: 10px;
       margin-top: 20px;
       padding-top: 14px;
-      border-top: 1px solid var(--line);
+      border-top: 1px solid var(--border);
     }
 
-    /* ---------- Floating Bottom Dock ---------- */
-    .dock-wrap {
+    /* ---------- Queue / Today List ---------- */
+    .queue-row {
+      display: grid;
+      grid-template-columns: 32px 1fr auto;
+      gap: 10px;
+      align-items: center;
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      margin-bottom: 8px;
+    }
+
+    .queue-num {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--green-bright);
+      text-align: center;
+    }
+
+    .queue-controls {
+      display: flex;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+
+    .queue-controls button {
+      min-height: 32px;
+      padding: 4px 9px;
+      font-size: 12px;
+    }
+
+    /* ---------- Bottom Player-style Bar (Mobile & Quick Dock) ---------- */
+    .player-bar {
       position: fixed;
       left: 0;
       right: 0;
-      bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+      bottom: 0;
       z-index: 95;
-      display: flex;
-      justify-content: center;
-      padding: 0 12px;
-      pointer-events: none;
+      background: rgba(12, 12, 12, 0.96);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-top: 1px solid var(--border);
+      padding: 8px 12px calc(8px + env(safe-area-inset-bottom, 0px));
     }
 
-    .dock {
-      pointer-events: auto;
-      width: 100%;
-      max-width: 460px;
+    .player-inner {
+      max-width: 1320px;
+      margin: 0 auto;
       display: grid;
-      grid-template-columns: 1fr 1fr 1.55fr;
-      gap: 7px;
-      padding: 7px;
-      border-radius: 999px;
-      background: rgba(85, 13, 27, 0.94);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      border: 1px solid rgba(231, 190, 98, 0.45);
-      box-shadow: 0 10px 28px rgba(45, 10, 18, 0.32);
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
     }
 
-    .dock button {
+    .player-inner button {
       min-height: 44px;
+      padding: 6px 8px;
       border-radius: 999px;
       background: transparent;
-      border: 1px solid rgba(255, 250, 240, 0.25);
-      color: #fff8e9;
-      font-size: 13px;
-      padding: 6px 10px;
+      color: var(--text-sub);
+      font-size: 12px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
     }
 
-    .dock button.dock-cta {
-      background: linear-gradient(135deg, #f0c970, #c89024);
-      color: #3a1a05;
-      border: 0;
+    .player-inner button.active {
+      background: rgba(255, 255, 255, 0.1);
+      color: #fff;
+    }
+
+    .player-inner button.new-cta {
+      background: var(--green);
+      color: #000;
       font-weight: 800;
+    }
+
+    @media (min-width: 900px) {
+      .player-bar {
+        display: none;
+      }
+      body {
+        padding-bottom: 16px;
+      }
     }
 
     /* ---------- Toast ---------- */
     .toast {
       position: fixed;
       left: 50%;
-      bottom: calc(82px + env(safe-area-inset-bottom, 0px));
+      bottom: calc(78px + env(safe-area-inset-bottom, 0px));
       transform: translateX(-50%) translateY(14px);
-      background: var(--indigo);
-      color: #fffdf6;
+      background: #fff;
+      color: #000;
       padding: 10px 18px;
       border-radius: 999px;
       font-size: 13px;
-      font-weight: 600;
-      border: 1px solid rgba(231, 190, 98, 0.45);
-      box-shadow: var(--shadow-md);
+      font-weight: 700;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
       opacity: 0;
       pointer-events: none;
       transition: opacity 0.2s, transform 0.2s;
@@ -1075,245 +1140,227 @@
       transform: translateX(-50%) translateY(0);
     }
 
-    @media (max-width: 520px) {
-      .hero-inner {
-        grid-template-columns: 54px 1fr 54px;
-      }
-
-      .deity-badge img {
-        width: 44px;
-        height: 44px;
-      }
-
-      .deity-badge {
-        font-size: 8px;
-      }
-
-      .app-nav button {
-        font-size: 11.5px;
-        gap: 4px;
-        padding: 5px 4px;
-      }
-
-      .form-grid-2,
-      .meta-grid {
+    @media (max-width: 560px) {
+      .form-grid-2 {
         grid-template-columns: 1fr;
       }
-
-      .surface {
-        padding: 13px;
+      .queue-row {
+        grid-template-columns: 28px 1fr;
       }
-
-      .dock button {
-        font-size: 12px;
+      .queue-controls {
+        grid-column: 1 / -1;
+        justify-content: flex-end;
+      }
+      .lyrics-text {
+        font-size: 19px;
       }
     }
   </style>
 </head>
 
 <body>
-  <header class="hero-header">
-    <div class="hero-inner">
-      <div class="deity-badge">
-        <img src="https://drive.google.com/thumbnail?id=1h3Z8fBTXkt_EcR9x57OOl1A3ehsUBNbo&sz=w500"
-          alt="गणपति जी" onerror="this.style.display='none'">
-        <span>ॐ गणेशाय नमः</span>
-      </div>
-      <div class="hero-center">
-        <div class="hero-mantra">✦ भजन • कीर्तन • जागरण ✦</div>
-        <h1>मेरी भजन डायरी</h1>
-        <div class="hero-contact">
-          <b>Doly Aggarwal</b> · <a href="tel:6002870499">📞 60028 70499</a>
-        </div>
-      </div>
-      <div class="deity-badge">
-        <img src="https://drive.google.com/thumbnail?id=1yZVfQrOU0fVHZc5l7H2FSl918PFeEjkx&sz=w500"
-          alt="हनुमान जी" onerror="this.style.display='none'">
-        <span>ॐ हनुमते नमः</span>
-      </div>
-    </div>
-  </header>
-
-  <div class="nav-shell">
-    <nav class="app-nav" aria-label="Primary navigation">
-      <button id="navAll" class="active" onclick="showAllBhajans()">All Bhajan <span class="nav-count" id="navAllCount">0</span></button>
-      <button id="navFav" onclick="showFavorites()">⭐ Fav <span class="nav-count" id="navFavCount">0</span></button>
-      <button id="navToday" onclick="showTodayList()">Today <span class="nav-count" id="navTodayCount">0</span></button>
-    </nav>
-  </div>
-
-  <main>
-    <!-- HOME -->
-    <section id="home">
-      <div class="search-shell">
-        <span class="s-icon">🔍</span>
-        <input id="search" type="search" placeholder="भजन खोजें — नाम, बोल, तर्ज, राग..." oninput="handleSearchInput()">
-        <button type="button" id="searchClear" class="s-clear hidden" aria-label="Clear search" onclick="clearSearch()">✕</button>
-      </div>
-
-      <div id="categoryChips" class="chip-strip" aria-label="Category quick filters"></div>
-
-      <div class="filter-bar">
-        <select id="categoryFilter" aria-label="Filter by category" onchange="selectedCategory=''; renderList()">
-          <option value="">सभी श्रेणियाँ</option>
-        </select>
-        <select id="singerFilter" aria-label="Filter by singer" onchange="renderList()">
-          <option value="">सभी गायक</option>
-        </select>
-      </div>
-
-      <div class="surface">
-        <div class="list-head">
-          <h2 id="listTitle">📖 मेरे भजन</h2>
-          <div class="list-head-right">
-            <span id="syncStatus" class="sync-badge">● Ready</span>
-            <button type="button" class="secondary btn-mini" onclick="refreshFromSheet()">↻ Sync</button>
+  <div class="app-shell">
+    <!-- Desktop Sidebar -->
+    <aside class="sidebar">
+      <div class="side-box">
+        <div class="brand-row">
+          <img class="brand-deity" src="https://drive.google.com/thumbnail?id=1h3Z8fBTXkt_EcR9x57OOl1A3ehsUBNbo&sz=w500" alt="गणपति जी" onerror="this.style.display='none'">
+          <div>
+            <div class="brand-title">मेरी भजन डायरी</div>
+            <div class="brand-sub">ॐ गणेशाय नमः</div>
           </div>
         </div>
-        <div id="filterChipBar" class="hidden" style="margin-bottom:10px"></div>
-        <div id="list" class="bhajan-grid"></div>
-        <div class="utility-strip">
-          <button type="button" class="secondary btn-mini" onclick="exportData()">⬇ Backup JSON</button>
-          <button type="button" class="secondary btn-mini" onclick="document.getElementById('importFile').click()">⬆ Restore JSON</button>
-          <input id="importFile" type="file" accept="application/json" class="hidden" onchange="importData(event)">
-        </div>
+        <nav class="side-nav" aria-label="Sidebar navigation">
+          <button id="sideAll" class="side-btn active" onclick="showAllBhajans()">
+            <span class="side-left">🏠 Home</span><span class="side-count" id="sideAllCount">0</span>
+          </button>
+          <button id="sideFav" class="side-btn" onclick="showFavorites()">
+            <span class="side-left">♥ Liked Bhajans</span><span class="side-count" id="sideFavCount">0</span>
+          </button>
+          <button id="sideToday" class="side-btn" onclick="showTodayList()">
+            <span class="side-left">≡ Today Queue</span><span class="side-count" id="sideTodayCount">0</span>
+          </button>
+        </nav>
+        <button type="button" class="side-add" onclick="showAdd()">＋ New Bhajan</button>
       </div>
-    </section>
 
-    <!-- INDEX PAGE -->
-    <section id="indexPage" class="hidden">
-      <div class="surface">
-        <div class="page-toolbar">
-          <button type="button" class="secondary" onclick="goHome()">←</button>
-          <h2>📖 Bhajan Index</h2>
-          <span></span>
-        </div>
-        <input id="indexSearch" placeholder="🔍 Hindi / English में खोजें..." oninput="renderIndex()">
-        <label for="indexCategoryFilter">श्रेणी</label>
-        <select id="indexCategoryFilter" onchange="renderIndex()"><option value="">सभी श्रेणियाँ</option></select>
-        <div id="indexList" class="bhajan-grid" style="margin-top:12px"></div>
+      <div class="side-box side-footer-info">
+        <div><b>Doly Aggarwal</b></div>
+        <div><a href="tel:6002870499">📞 60028 70499</a></div>
+        <div style="margin-top:6px;color:var(--text-dim)">ॐ हनुमते नमः • भजन • कीर्तन</div>
       </div>
-    </section>
+    </aside>
 
-    <!-- TODAY SETLIST -->
-    <section id="todayPage" class="hidden">
-      <div class="surface">
-        <div class="page-toolbar">
-          <button type="button" class="secondary" onclick="goHome()">←</button>
-          <h2>📋 आज की भजन List</h2>
-          <button type="button" class="gold btn-mini" onclick="shareTodayList()">📤 Share</button>
-        </div>
-        <div class="small" style="margin-bottom:12px;text-align:center">आज के कीर्तन / जागरण का क्रम • ↑ ↓ से ऊपर-नीचे करें</div>
-        <div id="todayList"></div>
-        <button type="button" class="danger hidden" id="clearTodayBtn" style="margin-top:8px" onclick="clearTodayList()">🗑️ आज की पूरी List खाली करें</button>
-      </div>
-    </section>
-
-    <!-- ADD / EDIT FORM -->
-    <section id="form" class="hidden">
-      <div class="surface">
-        <div class="page-toolbar">
-          <button type="button" class="secondary" onclick="cancelForm()">←</button>
-          <h2 id="formTitle">➕ नया भजन</h2>
-          <button type="button" class="gold" onclick="saveBhajan()">💾 Save</button>
-        </div>
-
-        <label for="title">भजन का नाम (Hindi) <span class="required">*</span></label>
-        <input id="title" placeholder="जैसे: मेरे सिर पे रख दो हाथ, सांवरे" oninput="handleTitleInput()">
-        <div id="titleSuggestion" class="title-suggestion hidden"></div>
-
-        <label for="titleEnglish">भजन का नाम (English) <span class="required">*</span></label>
-        <input id="titleEnglish" placeholder="Mere Sir Pe Rakh Do Hath, Sanware" oninput="markEnglishTitleEdited()">
-
-        <label for="category">भगवान / श्रेणी <span class="required">*</span></label>
-        <select id="category" multiple size="5"></select>
-        <div class="field-note">एक से अधिक Category चुन सकते हैं (Desktop पर Ctrl/Cmd दबाएँ)</div>
-        <input id="categoryEnglish" class="readonly-box" readonly placeholder="Hindi Category select करने पर English दिखेगा">
-
-        <div class="form-section-head">📖 Lyrics / बोल</div>
-        <label for="sthayi">स्थायी <span class="required">*</span></label>
-        <textarea id="sthayi" placeholder="स्थायी यहाँ लिखें..."></textarea>
-        <div id="antaraContainer"></div>
-        <button type="button" class="secondary" style="margin-top:8px" onclick="addAntara()">➕ अंतरा जोड़ें</button>
-
-        <div class="form-section-head">🎵 संगीत जानकारी</div>
-        <label for="tarz">तर्ज</label>
-        <input id="tarz" placeholder="यह भजन किस गीत / भजन की तर्ज पर है?">
-
-        <label for="youtube">▶️ YouTube Link</label>
-        <input id="youtube" type="url" placeholder="https://youtube.com/...">
-
-        <label for="singer">🎤 भजन गायक</label>
-        <select id="singer"><option value="">Singer चुनें</option></select>
-        <input id="singerEnglish" class="readonly-box" readonly placeholder="Hindi Singer select करने पर English दिखेगा">
-
-        <div class="form-grid-2">
+    <!-- Main Spotify Panel -->
+    <div class="main-panel">
+      <div class="mobile-header">
+        <div class="mobile-brand">
+          <img src="https://drive.google.com/thumbnail?id=1h3Z8fBTXkt_EcR9x57OOl1A3ehsUBNbo&sz=w500" alt="गणपति जी" onerror="this.style.display='none'">
           <div>
-            <label for="scaleKey">🎼 सुर / Sur</label>
-            <select id="scaleKey"><option value="">सुर चुनें</option></select>
-            <div id="scaleIdentity" class="field-note"></div>
+            <h1>मेरी भजन डायरी</h1>
+            <div class="sub">Doly Aggarwal · 60028 70499</div>
           </div>
-          <div>
-            <label for="scaleType">Scale Type</label>
-            <select id="scaleType">
-              <option value="">Major / Minor चुनें</option>
-              <option>Major</option>
-              <option>Minor</option>
+        </div>
+        <span id="syncStatusMobile" class="sync-pill">● Ready</span>
+      </div>
+
+      <header class="topbar">
+        <div class="topbar-search">
+          <span class="s-icon">🔍</span>
+          <input id="search" type="search" placeholder="Search bhajans, lyrics, tarz, raag..." oninput="handleSearchInput()">
+          <button type="button" id="searchClear" class="s-clear hidden" aria-label="Clear search" onclick="clearSearch()">✕</button>
+        </div>
+        <div class="topbar-right">
+          <span id="syncStatus" class="sync-pill">● Ready</span>
+          <button type="button" class="ghost btn-sm" onclick="refreshFromSheet()">↻ Sync</button>
+        </div>
+      </header>
+
+      <main class="content">
+        <!-- HOME -->
+        <section id="home">
+          <div class="hero-banner">
+            <div>
+              <h2 id="listTitle">मेरी भजन डायरी</h2>
+              <p>आपके सभी भजन, बोल, सुर, BPM और आज की सेटलिस्ट एक ही जगह</p>
+            </div>
+            <div class="hero-stats">
+              <div class="stat-chip" onclick="showAllBhajans()"><b id="statAll">0</b>All</div>
+              <div class="stat-chip" onclick="showFavorites()"><b id="statFav">0</b>Liked</div>
+              <div class="stat-chip" onclick="showTodayList()"><b id="statToday">0</b>Queue</div>
+            </div>
+          </div>
+
+          <div id="categoryChips" class="chip-row" aria-label="Category filters"></div>
+
+          <div class="filter-row">
+            <select id="categoryFilter" aria-label="Category filter" onchange="selectedCategory=''; renderList()">
+              <option value="">All Categories</option>
+            </select>
+            <select id="singerFilter" aria-label="Singer filter" onchange="renderList()">
+              <option value="">All Singers</option>
             </select>
           </div>
-        </div>
 
-        <div class="form-grid-2">
-          <div>
-            <label for="bpm">BPM</label>
-            <input id="bpm" type="number" min="1" max="400" placeholder="जैसे: 100">
+          <div id="filterChipBar" class="hidden" style="margin-bottom:10px"></div>
+
+          <div id="list" class="track-list"></div>
+
+          <div class="utility-bar">
+            <button type="button" class="ghost btn-sm" onclick="exportData()">⬇ Backup JSON</button>
+            <button type="button" class="ghost btn-sm" onclick="document.getElementById('importFile').click()">⬆ Restore JSON</button>
+            <input id="importFile" type="file" accept="application/json" class="hidden" onchange="importData(event)">
           </div>
-          <div>
-            <label for="raag">राग</label>
-            <input id="raag" placeholder="जैसे: भैरवी">
+        </section>
+
+        <!-- TODAY QUEUE -->
+        <section id="todayPage" class="hidden">
+          <div class="page-head">
+            <button type="button" class="ghost btn-sm" onclick="goHome()">← Back</button>
+            <h2>≡ Today Queue</h2>
+            <button type="button" class="btn-sm" onclick="shareTodayList()">Share Queue</button>
           </div>
-        </div>
+          <div class="field-note" style="margin-bottom:12px">आज के कीर्तन / जागरण का क्रम — ↑ ↓ से क्रम बदलें</div>
+          <div id="todayList"></div>
+          <button type="button" class="danger hidden" id="clearTodayBtn" style="margin-top:10px" onclick="clearTodayList()">Clear Queue</button>
+        </section>
 
-        <label for="taal">ताल</label>
-        <input id="taal" placeholder="जैसे: कहरवा">
+        <!-- ADD / EDIT FORM -->
+        <section id="form" class="hidden">
+          <div class="form-panel">
+            <div class="page-head">
+              <button type="button" class="ghost btn-sm" onclick="cancelForm()">← Cancel</button>
+              <h2 id="formTitle">New Bhajan</h2>
+              <button type="button" class="btn-sm" onclick="saveBhajan()">Save</button>
+            </div>
 
-        <div class="form-section-head">🔗 Reference Bhajan</div>
-        <div class="field-note">अधिकतम 5 reference भजन चुनें • Search करके चुन सकते हैं</div>
-        <div class="ref-picker"><input id="referenceSearch1" placeholder="🔍 Reference 1 search..." oninput="filterReferenceOptions()"><select id="reference1Id"><option value="">Reference Bhajan 1 चुनें</option></select></div>
-        <div class="ref-picker"><input id="referenceSearch2" placeholder="🔍 Reference 2 search..." oninput="filterReferenceOptions()"><select id="reference2Id"><option value="">Reference Bhajan 2 चुनें</option></select></div>
-        <div class="ref-picker"><input id="referenceSearch3" placeholder="🔍 Reference 3 search..." oninput="filterReferenceOptions()"><select id="reference3Id"><option value="">Reference Bhajan 3 चुनें</option></select></div>
-        <div class="ref-picker"><input id="referenceSearch4" placeholder="🔍 Reference 4 search..." oninput="filterReferenceOptions()"><select id="reference4Id"><option value="">Reference Bhajan 4 चुनें</option></select></div>
-        <div class="ref-picker"><input id="referenceSearch5" placeholder="🔍 Reference 5 search..." oninput="filterReferenceOptions()"><select id="reference5Id"><option value="">Reference Bhajan 5 चुनें</option></select></div>
+            <label for="title">Bhajan Name (Hindi) <span class="required">*</span></label>
+            <input id="title" placeholder="जैसे: मेरे सिर पे रख दो हाथ, सांवरे" oninput="handleTitleInput()">
+            <div id="titleSuggestion" class="title-suggestion hidden"></div>
 
-        <div class="form-bottom-bar">
-          <button type="button" class="secondary" onclick="cancelForm()">Cancel</button>
-          <button type="button" class="gold" onclick="saveBhajan()">💾 Save Bhajan</button>
-        </div>
-      </div>
-    </section>
+            <label for="titleEnglish">Bhajan Name (English) <span class="required">*</span></label>
+            <input id="titleEnglish" placeholder="Mere Sir Pe Rakh Do Hath, Sanware" oninput="markEnglishTitleEdited()">
 
-    <!-- VIEW / STAGE READER -->
-    <section id="view" class="hidden">
-      <div class="surface">
-        <div id="viewFontControls" class="reader-toolbar" aria-label="Stage reader controls">
-          <button type="button" class="secondary" onclick="changeFontSize(-1)">A−</button>
-          <span class="font-size-label">100%</span>
-          <button type="button" class="secondary" onclick="changeFontSize(1)">A+</button>
-          <button type="button" class="secondary" onclick="resetFontSize()">Reset</button>
-          <button type="button" id="autoScrollBtn" class="secondary" onclick="toggleAutoScroll()">⏵ Auto-Scroll</button>
-        </div>
-        <div id="viewContent"></div>
-      </div>
-    </section>
-  </main>
+            <label for="category">Category / भगवान <span class="required">*</span></label>
+            <select id="category" multiple size="5"></select>
+            <div class="field-note">Multiple select allowed (Ctrl/Cmd + click on desktop)</div>
+            <input id="categoryEnglish" class="readonly-box" readonly placeholder="English category preview">
 
-  <div class="dock-wrap">
-    <footer class="dock" aria-label="Quick actions">
-      <button type="button" onclick="showAllBhajans()">🏠 Home</button>
-      <button type="button" onclick="showTodayList()">📋 Today</button>
-      <button type="button" class="dock-cta" onclick="showAdd()">＋ नया भजन</button>
-    </footer>
+            <div class="form-section-title">Lyrics / बोल</div>
+            <label for="sthayi">स्थायी (Sthayi) <span class="required">*</span></label>
+            <textarea id="sthayi" placeholder="स्थायी यहाँ लिखें..."></textarea>
+            <div id="antaraContainer"></div>
+            <button type="button" class="ghost btn-sm" style="margin-top:8px" onclick="addAntara()">＋ Add Antara</button>
+
+            <div class="form-section-title">Musical Details</div>
+            <label for="tarz">तर्ज (Tarz)</label>
+            <input id="tarz" placeholder="किस गीत / भजन की तर्ज पर है?">
+
+            <label for="youtube">YouTube Link</label>
+            <input id="youtube" type="url" placeholder="https://youtube.com/...">
+
+            <label for="singer">Singer / गायक</label>
+            <select id="singer"><option value="">Select Singer</option></select>
+            <input id="singerEnglish" class="readonly-box" readonly placeholder="English singer preview">
+
+            <div class="form-grid-2">
+              <div>
+                <label for="scaleKey">Sur / Scale</label>
+                <select id="scaleKey"><option value="">Select Sur</option></select>
+                <div id="scaleIdentity" class="field-note"></div>
+              </div>
+              <div>
+                <label for="scaleType">Scale Type</label>
+                <select id="scaleType"><option value="">Major / Minor</option><option>Major</option><option>Minor</option></select>
+              </div>
+            </div>
+
+            <div class="form-grid-2">
+              <div>
+                <label for="bpm">BPM</label>
+                <input id="bpm" type="number" min="1" max="400" placeholder="e.g. 100">
+              </div>
+              <div>
+                <label for="raag">Raag / राग</label>
+                <input id="raag" placeholder="जैसे: भैरवी">
+              </div>
+            </div>
+
+            <label for="taal">Taal / ताल</label>
+            <input id="taal" placeholder="जैसे: कहरवा">
+
+            <div class="form-section-title">Reference Bhajans</div>
+            <div class="field-note">Select up to 5 related bhajans</div>
+            <div class="ref-picker"><input id="referenceSearch1" placeholder="Search reference 1..." oninput="filterReferenceOptions()"><select id="reference1Id"><option value="">Reference 1</option></select></div>
+            <div class="ref-picker"><input id="referenceSearch2" placeholder="Search reference 2..." oninput="filterReferenceOptions()"><select id="reference2Id"><option value="">Reference 2</option></select></div>
+            <div class="ref-picker"><input id="referenceSearch3" placeholder="Search reference 3..." oninput="filterReferenceOptions()"><select id="reference3Id"><option value="">Reference 3</option></select></div>
+            <div class="ref-picker"><input id="referenceSearch4" placeholder="Search reference 4..." oninput="filterReferenceOptions()"><select id="reference4Id"><option value="">Reference 4</option></select></div>
+            <div class="ref-picker"><input id="referenceSearch5" placeholder="Search reference 5..." oninput="filterReferenceOptions()"><select id="reference5Id"><option value="">Reference 5</option></select></div>
+
+            <div class="form-bottom">
+              <button type="button" class="ghost" onclick="cancelForm()">Cancel</button>
+              <button type="button" onclick="saveBhajan()">Save Bhajan</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- LYRICS VIEW (Spotify-style full lyrics stage) -->
+        <section id="view" class="hidden">
+          <div id="viewContent"></div>
+        </section>
+      </main>
+    </div>
   </div>
+
+  <!-- Mobile Bottom Bar -->
+  <nav class="player-bar" aria-label="Mobile navigation">
+    <div class="player-inner">
+      <button id="navAll" class="active" onclick="showAllBhajans()">🏠 Home</button>
+      <button id="navFav" onclick="showFavorites()">♥ Liked</button>
+      <button id="navToday" onclick="showTodayList()">≡ Queue</button>
+      <button class="new-cta" onclick="showAdd()">＋ Add</button>
+    </div>
+  </nav>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
@@ -1334,9 +1381,7 @@
     let fontSizeLevel = Number(localStorage.getItem(FONT_KEY) || 0);
     let toastTimer = null, lastPage = "home", autoScrollTimer = null;
 
-    function safeParse(raw, fallback) {
-      try { const v = JSON.parse(raw || "null"); return v === null ? fallback : v; } catch { return fallback; }
-    }
+    function safeParse(raw, fallback) { try { const v = JSON.parse(raw || "null"); return v === null ? fallback : v; } catch { return fallback; } }
     function saveLocal() { try { localStorage.setItem(LOCAL_KEY, JSON.stringify(bhajans)); } catch {} }
     function saveToday() { todayList = todayList.map(String); try { localStorage.setItem(TODAY_KEY, JSON.stringify(todayList)); } catch {} }
     function esc(s) { return String(s ?? "").replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;" }[m])); }
@@ -1344,54 +1389,35 @@
     function safeUrl(url) { const u = String(url || "").trim(); return /^https?:\/\//i.test(u) ? u : ""; }
 
     function showToast(msg, duration = 2200) {
-      const el = document.getElementById("toast");
-      if (!el) return;
-      el.textContent = msg;
-      el.classList.add("show");
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => el.classList.remove("show"), duration);
+      const el = document.getElementById("toast"); if (!el) return;
+      el.textContent = msg; el.classList.add("show");
+      clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove("show"), duration);
     }
 
     function setSyncStatus(text, state = "") {
-      const el = document.getElementById("syncStatus");
-      if (!el) return;
-      el.textContent = text;
-      el.className = "sync-badge" + (state ? " " + state : "");
+      ["syncStatus", "syncStatusMobile"].forEach(id => {
+        const el = document.getElementById(id); if (!el) return;
+        el.textContent = text; el.className = "sync-pill" + (state ? " " + state : "");
+      });
     }
 
     function getAntaraKeys(x) {
-      return Object.keys(x || {})
-        .filter(k => /^antara\d+$/i.test(k) && String(x[k] || "").trim())
+      return Object.keys(x || {}).filter(k => /^antara\d+$/i.test(k) && String(x[k] || "").trim())
         .sort((a, b) => Number(a.slice(6)) - Number(b.slice(6)));
     }
 
     function stopAutoScroll() {
-      if (autoScrollTimer) {
-        clearInterval(autoScrollTimer);
-        autoScrollTimer = null;
-      }
+      if (autoScrollTimer) { clearInterval(autoScrollTimer); autoScrollTimer = null; }
       const btn = document.getElementById("autoScrollBtn");
-      if (btn) {
-        btn.textContent = "⏵ Auto-Scroll";
-        btn.className = "secondary";
-      }
+      if (btn) { btn.textContent = "▶ Auto-Scroll"; btn.className = "btn-sm"; }
     }
 
     function toggleAutoScroll() {
-      if (autoScrollTimer) {
-        stopAutoScroll();
-        return;
-      }
+      if (autoScrollTimer) { stopAutoScroll(); return; }
       const btn = document.getElementById("autoScrollBtn");
-      if (btn) {
-        btn.textContent = "⏸ Pause";
-        btn.className = "gold";
-      }
+      if (btn) { btn.textContent = "⏸ Pause"; btn.className = "gold btn-sm"; }
       autoScrollTimer = setInterval(() => {
-        if ((window.innerHeight + window.scrollY) >= document.body.scrollHeight - 4) {
-          stopAutoScroll();
-          return;
-        }
+        if ((window.innerHeight + window.scrollY) >= document.body.scrollHeight - 4) { stopAutoScroll(); return; }
         window.scrollBy(0, 1);
       }, 45);
     }
@@ -1399,51 +1425,35 @@
     function sheetToBhajan(x) {
       const rawCategoryIds = String(x["Category ID"] || x.categoryIds || "").split(",").map(v => v.trim()).filter(Boolean);
       const categoryRows = rawCategoryIds.map(id => categoryMaster.find(m => String(m.ID || "") === id)).filter(Boolean);
-      const categoryHindi = categoryRows.map(m => m["Category Hindi"] || "").filter(Boolean);
-      const categoryEnglish = categoryRows.map(m => m["Category English"] || "").filter(Boolean);
-
       const singerId = String(x["Singer ID"] || x.singerId || "");
       const singerRow = singerMaster.find(m => String(m.ID || "") === singerId);
       const surId = String(x["Sur ID"] || x.surId || "");
       const surRow = surMaster.find(m => String(m.ID || "") === surId);
-
       const antaras = {};
-      Object.keys(x).forEach(k => {
-        const m = String(k).match(/^Antara (\d+)$/i);
-        if (m) antaras["antara" + m[1]] = x[k] || "";
-      });
-      Object.keys(x).forEach(k => {
-        if (/^antara\d+$/i.test(k) && !antaras[k.toLowerCase()]) antaras[k.toLowerCase()] = x[k] || "";
-      });
-
+      Object.keys(x).forEach(k => { const m = String(k).match(/^Antara (\d+)$/i); if (m) antaras["antara" + m[1]] = x[k] || ""; });
+      Object.keys(x).forEach(k => { if (/^antara\d+$/i.test(k) && !antaras[k.toLowerCase()]) antaras[k.toLowerCase()] = x[k] || ""; });
       const scale = surRow ? (surRow["Sur / सुर"] || "") : (x.scale || x.scaleKey || x.Sur || x.Scale || "");
       const identity = surRow ? (surRow["पहचान"] || "") : (x.scaleIdentity || x["Sur Identity"] || "");
-
       return {
         id: String(x.ID || x.id || ""),
         title: String(x["Bhajan Name Hindi"] || x["Bhajan Name"] || x.title || x.name || x.bhajanName || ""),
         titleEnglish: String(x["Bhajan Name English"] || x.titleEnglish || x.nameEnglish || ""),
-        category: categoryHindi.length ? categoryHindi.join(", ") : String(x.category || x["Category Hindi"] || x.Category || ""),
-        categoryEnglish: categoryEnglish.length ? categoryEnglish.join(", ") : String(x.categoryEnglish || x["Category English"] || ""),
+        category: categoryRows.length ? categoryRows.map(m => m["Category Hindi"] || "").filter(Boolean).join(", ") : String(x.category || x["Category Hindi"] || x.Category || ""),
+        categoryEnglish: categoryRows.length ? categoryRows.map(m => m["Category English"] || "").filter(Boolean).join(", ") : String(x.categoryEnglish || x["Category English"] || ""),
         categoryIds: rawCategoryIds.join(","),
         singer: singerRow ? (singerRow["Singer Hindi"] || "") : String(x.singer || x["Singer Hindi"] || x.Singer || ""),
         singerEnglish: singerRow ? (singerRow["Singer English"] || "") : String(x.singerEnglish || x["Singer English"] || ""),
-        singerId,
-        scale: String(scale), scaleKey: String(scale), scaleIdentity: String(identity), surId,
-        scaleType: String(x["Scale Type"] || x.scaleType || ""),
-        bpm: x.BPM || x.bpm || "",
-        sthayi: x.Sthayi || x.sthayi || "",
-        ...antaras,
+        singerId, scale: String(scale), scaleKey: String(scale), scaleIdentity: String(identity), surId,
+        scaleType: String(x["Scale Type"] || x.scaleType || ""), bpm: x.BPM || x.bpm || "",
+        sthayi: x.Sthayi || x.sthayi || "", ...antaras,
         favorite: String(x.Favourite ?? x.favorite ?? "").toUpperCase() === "TRUE" || x.favorite === true,
         reference1Id: String(x["Reference 1 ID"] || x.reference1Id || x.reference1 || ""),
         reference2Id: String(x["Reference 2 ID"] || x.reference2Id || x.reference2 || ""),
         reference3Id: String(x["Reference 3 ID"] || x.reference3Id || x.reference3 || ""),
         reference4Id: String(x["Reference 4 ID"] || x.reference4Id || x.reference4 || ""),
         reference5Id: String(x["Reference 5 ID"] || x.reference5Id || x.reference5 || ""),
-        youtube: x.YouTube || x.youtube || "",
-        tarz: x.Tarz || x.tarz || x["तर्ज"] || "",
-        raag: x.Raag || x.raag || "",
-        taal: x.Taal || x.taal || ""
+        youtube: x.YouTube || x.youtube || "", tarz: x.Tarz || x.tarz || x["तर्ज"] || "",
+        raag: x.Raag || x.raag || "", taal: x.Taal || x.taal || ""
       };
     }
 
@@ -1466,51 +1476,42 @@
         surMaster = Array.isArray(r) ? r : [];
         localStorage.setItem(MASTER_CACHE_KEY, JSON.stringify({ categories: categoryMaster, singers: singerMaster, surs: surMaster }));
         populateMasterDropdowns();
-      } catch (e) { console.warn("Master list refresh failed", e); }
+      } catch {}
     }
 
     function populateMasterDropdowns() {
-      const cat = document.getElementById("category");
-      const singer = document.getElementById("singer");
-      const sur = document.getElementById("scaleKey");
+      const cat = document.getElementById("category"), singer = document.getElementById("singer"), sur = document.getElementById("scaleKey");
       if (cat) {
         const prev = [...cat.selectedOptions].map(o => o.value);
-        cat.innerHTML = categoryMaster.slice()
-          .sort((a, b) => Number(a["Sorting Order"] || 999) - Number(b["Sorting Order"] || 999))
+        cat.innerHTML = categoryMaster.slice().sort((a, b) => Number(a["Sorting Order"] || 999) - Number(b["Sorting Order"] || 999))
           .map(x => `<option value="${esc(x["Category Hindi"] || "")}">${esc(x["Category Hindi"] || "")}</option>`).join("");
         [...cat.options].forEach(o => { if (prev.includes(o.value)) o.selected = true; });
       }
       if (singer) {
         const old = singer.value;
-        singer.innerHTML = '<option value="">Singer चुनें</option>' + singerMaster.slice()
-          .sort((a, b) => Number(a["Sorting Order"] || 999) - Number(b["Sorting Order"] || 999))
+        singer.innerHTML = '<option value="">Select Singer</option>' + singerMaster.slice().sort((a, b) => Number(a["Sorting Order"] || 999) - Number(b["Sorting Order"] || 999))
           .map(x => `<option value="${esc(x["Singer Hindi"] || "")}">${esc(x["Singer Hindi"] || "")}</option>`).join("");
         singer.value = old;
       }
       if (sur) {
         const old = sur.value;
-        sur.innerHTML = '<option value="">सुर चुनें</option>' + surMaster.slice()
-          .sort((a, b) => Number(a["Sorting Order"] || 999) - Number(b["Sorting Order"] || 999))
+        sur.innerHTML = '<option value="">Select Sur</option>' + surMaster.slice().sort((a, b) => Number(a["Sorting Order"] || 999) - Number(b["Sorting Order"] || 999))
           .map(x => `<option value="${esc(x["Sur / सुर"] || "")}">${esc(x["Sur / सुर"] || "")}</option>`).join("");
         sur.value = old;
       }
-      syncMasterEnglish();
-      syncSurIdentity();
+      syncMasterEnglish(); syncSurIdentity();
     }
 
     function syncMasterEnglish() {
       const catEl = document.getElementById("category"), catEngEl = document.getElementById("categoryEnglish");
       if (catEl && catEngEl) {
-        const selected = [...catEl.selectedOptions].map(o => o.value).filter(Boolean);
-        catEngEl.value = selected.map(c => categoryMaster.find(x => String(x["Category Hindi"] || "") === c))
-          .filter(Boolean).map(x => x["Category English"] || "").filter(Boolean).join(", ");
+        catEngEl.value = [...catEl.selectedOptions].map(o => o.value).filter(Boolean)
+          .map(c => categoryMaster.find(x => String(x["Category Hindi"] || "") === c)).filter(Boolean)
+          .map(x => x["Category English"] || "").filter(Boolean).join(", ");
       }
-      const s = document.getElementById("singer")?.value || "";
-      const sm = singerMaster.find(x => String(x["Singer Hindi"] || "") === s);
-      const sEng = document.getElementById("singerEnglish");
-      if (sEng) sEng.value = sm ? (sm["Singer English"] || "") : "";
+      const sm = singerMaster.find(x => String(x["Singer Hindi"] || "") === (document.getElementById("singer")?.value || ""));
+      const sEng = document.getElementById("singerEnglish"); if (sEng) sEng.value = sm ? (sm["Singer English"] || "") : "";
     }
-
     function syncSurIdentity() {
       const v = document.getElementById("scaleKey")?.value || "";
       const sm = surMaster.find(x => String(x["Sur / सुर"] || "") === v);
@@ -1520,50 +1521,30 @@
 
     async function loadFromSheet(manual = false) {
       setSyncStatus("● Syncing…");
-      if (!bhajans.length) {
-        document.getElementById("list").innerHTML = '<div class="empty-state"><span class="emoji">⏳</span>भजन load हो रहे हैं...</div>';
-      }
+      if (!bhajans.length) document.getElementById("list").innerHTML = '<div class="empty-state"><span class="emoji">⏳</span>Loading bhajans…</div>';
       try {
-        const response = await fetch(API_URL + "?t=" + Date.now(), { cache: "no-store" });
-        if (!response.ok) throw new Error("HTTP " + response.status);
-        const data = await response.json();
+        const res = await fetch(API_URL + "?t=" + Date.now(), { cache: "no-store" });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const data = await res.json();
         if (!Array.isArray(data)) throw new Error("Invalid data");
         bhajans = data.map(sheetToBhajan).filter(x => x.title.trim());
-        saveLocal();
-        renderList();
+        saveLocal(); renderList();
         if (currentViewId && !document.getElementById("view").classList.contains("hidden")) viewBhajan(currentViewId, true);
-        setSyncStatus("✓ Synced", "ok");
-        if (manual) showToast("✓ Google Sheet से sync हो गया");
-      } catch (err) {
-        console.error("Sheet load failed", err);
-        renderList();
-        setSyncStatus("Offline", "err");
-        if (manual) showToast("Offline: Sheet से sync नहीं हो पाया");
-        if (!bhajans.length) {
-          document.getElementById("list").innerHTML = '<div class="empty-state"><span class="emoji">📡</span>Google Sheet से data load नहीं हो पाया। कृपया internet check करें और <b>↻ Sync</b> दबाएँ।</div>';
-        }
+        setSyncStatus("● Synced", "ok");
+        if (manual) showToast("✓ Synced with Google Sheet");
+      } catch {
+        renderList(); setSyncStatus("Offline", "err");
+        if (manual) showToast("Offline: could not sync");
+        if (!bhajans.length) document.getElementById("list").innerHTML = '<div class="empty-state"><span class="emoji">📡</span>Could not load from Google Sheet. Check internet and tap <b>↻ Sync</b>.</div>';
       }
     }
 
-    async function refreshFromSheet() {
-      await loadMasterLists();
-      await loadFromSheet(true);
-    }
+    async function refreshFromSheet() { await loadMasterLists(); await loadFromSheet(true); }
 
     function postToSheet(payload) {
-      return fetch(API_URL, {
-        method: "POST",
-        headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify(payload)
-      })
-        .then(r => r.json())
-        .then(res => { setSyncStatus("✓ Synced", "ok"); return res; })
-        .catch(err => {
-          console.error("Sheet POST failed", err);
-          setSyncStatus("Sync pending", "err");
-          showToast("Local में save हुआ (Sheet sync fail)");
-          throw err;
-        });
+      return fetch(API_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(payload) })
+        .then(r => r.json()).then(res => { setSyncStatus("● Synced", "ok"); return res; })
+        .catch(() => { setSyncStatus("Pending", "err"); showToast("Saved locally (sync failed)"); });
     }
 
     function makePayload(x, action = "save") {
@@ -1581,10 +1562,8 @@
       return payload;
     }
 
-    /* ---------- Filters, Chips & Rendering ---------- */
     function getAllCategories() {
-      return [...new Set(bhajans.flatMap(x => String(x.category || "").split(",").map(v => v.trim()).filter(Boolean)))]
-        .sort((a, b) => a.localeCompare(b, "hi"));
+      return [...new Set(bhajans.flatMap(x => String(x.category || "").split(",").map(v => v.trim()).filter(Boolean)))].sort((a, b) => a.localeCompare(b, "hi"));
     }
 
     function updateCategories() {
@@ -1592,80 +1571,61 @@
       const el = document.getElementById("categoryFilter");
       if (el) {
         const old = el.value;
-        el.innerHTML = '<option value="">सभी श्रेणियाँ</option>' + cats.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join("");
+        el.innerHTML = '<option value="">All Categories</option>' + cats.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join("");
         el.value = cats.includes(old) ? old : "";
       }
       const sf = document.getElementById("singerFilter");
       if (sf) {
         const oldS = sf.value;
         const singers = [...new Set(bhajans.map(x => String(x.singer || "").trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b, "hi"));
-        sf.innerHTML = '<option value="">सभी गायक</option>' + singers.map(v => `<option value="${esc(v)}">${esc(v)}</option>`).join("");
+        sf.innerHTML = '<option value="">All Singers</option>' + singers.map(v => `<option value="${esc(v)}">${esc(v)}</option>`).join("");
         sf.value = singers.includes(oldS) ? oldS : "";
       }
       const strip = document.getElementById("categoryChips");
       if (strip) {
         if (!cats.length) { strip.innerHTML = ""; return; }
-        strip.innerHTML = `<button type="button" class="cat-chip ${!selectedCategory ? "active" : ""}" onclick="pickChip('')">सभी (${bhajans.length})</button>` +
-          cats.map(c => {
-            const count = bhajans.filter(x => String(x.category || "").split(",").map(v => v.trim()).includes(c)).length;
-            return `<button type="button" class="cat-chip ${selectedCategory === c ? "active" : ""}" onclick="pickChip('${escJs(c)}')">${esc(c)} (${count})</button>`;
-          }).join("");
+        strip.innerHTML = `<button type="button" class="pill-chip ${!selectedCategory ? "active" : ""}" onclick="pickChip('')">All</button>` +
+          cats.map(c => `<button type="button" class="pill-chip ${selectedCategory === c ? "active" : ""}" onclick="pickChip('${escJs(c)}')">${esc(c)}</button>`).join("");
       }
     }
 
-    function pickChip(cat) {
-      selectedCategory = cat;
-      document.getElementById("categoryFilter").value = "";
-      renderList();
-    }
-
-    function handleSearchInput() {
-      document.getElementById("searchClear")?.classList.toggle("hidden", !(document.getElementById("search")?.value || ""));
-      renderList();
-    }
-
-    function clearSearch() {
-      document.getElementById("search").value = "";
-      document.getElementById("searchClear")?.classList.add("hidden");
-      renderList();
-    }
-
+    function pickChip(c) { selectedCategory = c; document.getElementById("categoryFilter").value = ""; renderList(); }
+    function handleSearchInput() { document.getElementById("searchClear")?.classList.toggle("hidden", !(document.getElementById("search")?.value || "")); renderList(); }
+    function clearSearch() { document.getElementById("search").value = ""; document.getElementById("searchClear")?.classList.add("hidden"); renderList(); }
     function clearAllFilters() {
-      document.getElementById("search").value = "";
-      document.getElementById("searchClear")?.classList.add("hidden");
-      document.getElementById("categoryFilter").value = "";
-      document.getElementById("singerFilter").value = "";
-      selectedCategory = "";
-      renderList();
+      document.getElementById("search").value = ""; document.getElementById("searchClear")?.classList.add("hidden");
+      document.getElementById("categoryFilter").value = ""; document.getElementById("singerFilter").value = "";
+      selectedCategory = ""; renderList();
     }
 
     function matchesSearch(x, q) {
       if (!q) return true;
-      const hay = [x.title, x.titleEnglish, x.category, x.categoryEnglish, x.singer, x.singerEnglish, x.tarz, x.raag, x.taal, x.scale, x.sthayi, ...getAntaraKeys(x).map(k => x[k])].join(" ").toLowerCase();
-      return hay.includes(q);
+      return [x.title, x.titleEnglish, x.category, x.categoryEnglish, x.singer, x.singerEnglish, x.tarz, x.raag, x.taal, x.scale, x.sthayi, ...getAntaraKeys(x).map(k => x[k])].join(" ").toLowerCase().includes(q);
     }
 
     function isInToday(id) { return todayList.some(x => String(x) === String(id)); }
 
     function updateNavCounts() {
+      const all = bhajans.length, fav = bhajans.filter(x => x.favorite).length;
       const validToday = todayList.filter(id => bhajans.some(x => String(x.id) === String(id)));
-      document.getElementById("navAllCount").textContent = bhajans.length;
-      document.getElementById("navFavCount").textContent = bhajans.filter(x => x.favorite).length;
-      document.getElementById("navTodayCount").textContent = bhajans.length ? validToday.length : todayList.length;
+      const qCount = all ? validToday.length : todayList.length;
+      ["sideAllCount", "statAll"].forEach(id => { const el = document.getElementById(id); if (el) el.textContent = all; });
+      ["sideFavCount", "statFav"].forEach(id => { const el = document.getElementById(id); if (el) el.textContent = fav; });
+      ["sideTodayCount", "statToday"].forEach(id => { const el = document.getElementById(id); if (el) el.textContent = qCount; });
     }
 
     function setNavActive(which) {
-      ["navAll", "navFav", "navToday"].forEach(id => document.getElementById(id)?.classList.remove("active"));
-      if (which) document.getElementById(which)?.classList.add("active");
+      ["navAll", "navFav", "navToday", "sideAll", "sideFav", "sideToday"].forEach(id => document.getElementById(id)?.classList.remove("active"));
+      if (which === "all") { document.getElementById("navAll")?.classList.add("active"); document.getElementById("sideAll")?.classList.add("active"); }
+      if (which === "fav") { document.getElementById("navFav")?.classList.add("active"); document.getElementById("sideFav")?.classList.add("active"); }
+      if (which === "today") { document.getElementById("navToday")?.classList.add("active"); document.getElementById("sideToday")?.classList.add("active"); }
     }
 
     function renderList() {
-      updateCategories();
-      updateNavCounts();
+      updateCategories(); updateNavCounts();
       const q = (document.getElementById("search")?.value || "").toLowerCase().trim();
       const cat = document.getElementById("categoryFilter")?.value || "";
       const singer = document.getElementById("singerFilter")?.value || "";
-
       const arr = bhajans.filter(x =>
         matchesSearch(x, q) &&
         (!cat || String(x.category || "").split(",").map(v => v.trim()).includes(cat)) &&
@@ -1673,347 +1633,238 @@
         (!selectedCategory || String(x.category || "").split(",").map(v => v.trim()).includes(selectedCategory)) &&
         (!favoritesOnly || x.favorite)
       );
-
-      document.getElementById("listTitle").textContent = `${favoritesOnly ? "⭐ Favourite भजन" : "📖 मेरे भजन"} (${arr.length})`;
-
+      document.getElementById("listTitle").textContent = favoritesOnly ? `Liked Bhajans (${arr.length})` : "मेरी भजन डायरी";
       const chipBar = document.getElementById("filterChipBar");
       if (q || cat || singer || selectedCategory) {
         chipBar.classList.remove("hidden");
-        chipBar.innerHTML = `<button type="button" class="secondary btn-mini" onclick="clearAllFilters()">✕ Filter हटाएँ</button>`;
-      } else {
-        chipBar.classList.add("hidden");
-        chipBar.innerHTML = "";
-      }
+        chipBar.innerHTML = `<button type="button" class="ghost btn-sm" onclick="clearAllFilters()">✕ Clear Filters</button>`;
+      } else { chipBar.classList.add("hidden"); chipBar.innerHTML = ""; }
 
       const listEl = document.getElementById("list");
       if (!arr.length) {
         listEl.innerHTML = bhajans.length
-          ? `<div class="empty-state"><span class="emoji">🔍</span>कोई भजन नहीं मिला।<br><button type="button" class="secondary btn-mini" style="margin-top:10px" onclick="clearAllFilters()">सभी भजन देखें</button></div>`
-          : `<div class="empty-state"><span class="emoji">🎵</span>अभी कोई भजन नहीं है। नीचे <b>＋ नया भजन</b> दबाएँ।</div>`;
+          ? `<div class="empty-state"><span class="emoji">🔍</span>No matching bhajans found.<br><button type="button" class="ghost btn-sm" style="margin-top:10px" onclick="clearAllFilters()">Show All</button></div>`
+          : `<div class="empty-state"><span class="emoji">🎵</span>No bhajans yet. Tap <b>＋ Add</b> to create your first one.</div>`;
         return;
       }
 
-      listEl.innerHTML = arr.map(x => {
-        const idJs = escJs(x.id);
-        const inToday = isInToday(x.id);
+      listEl.innerHTML = arr.map((x, i) => {
+        const idJs = escJs(x.id), inToday = isInToday(x.id);
         return `
-        <article class="bhajan-card ${x.favorite ? "is-fav" : ""}" onclick="viewBhajan('${idJs}')">
-          <div class="card-top">
-            <div class="card-titles">
-              <h3>${esc(x.title)}</h3>
-              ${x.titleEnglish ? `<div class="card-eng">${esc(x.titleEnglish)}</div>` : ""}
-            </div>
-            <div class="card-actions-mini" onclick="event.stopPropagation()">
-              <button type="button" class="round-icon ${x.favorite ? "fav-on" : ""}" aria-label="Favourite" onclick="toggleFav('${idJs}')">${x.favorite ? "★" : "☆"}</button>
-              <button type="button" class="round-icon ${inToday ? "today-on" : ""}" aria-label="Today List" onclick="${inToday ? `removeFromToday('${idJs}')` : `addToToday('${idJs}')`}">${inToday ? "🗓️" : "📋"}</button>
+        <article class="track-row ${x.favorite ? "is-fav" : ""}" onclick="viewBhajan('${idJs}')">
+          <div class="track-art">${x.favorite ? "♥" : (i + 1)}</div>
+          <div class="track-info">
+            <div class="track-title">${esc(x.title)}</div>
+            <div class="track-sub">
+              ${x.titleEnglish ? `<span>${esc(x.titleEnglish)}</span>` : ""}
+              <span class="badge">${esc(x.category || "Uncategorized")}</span>
+              ${x.scale ? `<span class="badge scale">${esc(x.scale)}${x.scaleType ? " " + esc(x.scaleType) : ""}</span>` : ""}
+              ${x.bpm ? `<span class="badge bpm">${esc(x.bpm)} BPM</span>` : ""}
+              ${x.singer ? `<span>${esc(x.singer)}</span>` : ""}
             </div>
           </div>
-          <div class="card-pills">
-            <span class="pill">${esc(x.category || "बिना श्रेणी")}</span>
-            ${x.scale ? `<span class="pill scale">🎼 ${esc(x.scale)}${x.scaleType ? " " + esc(x.scaleType) : ""}</span>` : ""}
-            ${x.bpm ? `<span class="pill bpm">BPM ${esc(x.bpm)}</span>` : ""}
-            ${x.singer ? `<span class="pill singer">🎤 ${esc(x.singer)}</span>` : ""}
+          <div class="track-actions" onclick="event.stopPropagation()">
+            <button type="button" class="icon-round ${x.favorite ? "fav-on" : ""}" aria-label="Like" onclick="toggleFav('${idJs}')">${x.favorite ? "♥" : "♡"}</button>
+            <button type="button" class="icon-round ${inToday ? "today-on" : ""}" aria-label="Queue" onclick="${inToday ? `removeFromToday('${idJs}')` : `addToToday('${idJs}')`}">${inToday ? "✓" : "＋"}</button>
           </div>
         </article>`;
       }).join("");
     }
 
-    /* ---------- Navigation ---------- */
     function showOnly(pageId, push = true) {
       stopAutoScroll();
-      ["home", "indexPage", "todayPage", "form", "view"].forEach(id => {
-        document.getElementById(id)?.classList.toggle("hidden", id !== pageId);
-      });
-      if (push && lastPage !== pageId) {
-        try { history.pushState({ page: pageId }, "", ""); } catch {}
-      }
-      lastPage = pageId;
-      window.scrollTo(0, 0);
+      ["home", "todayPage", "form", "view"].forEach(id => document.getElementById(id)?.classList.toggle("hidden", id !== pageId));
+      if (push && lastPage !== pageId) { try { history.pushState({ page: pageId }, "", ""); } catch {} }
+      lastPage = pageId; window.scrollTo(0, 0);
     }
+    function goHome(push = true) { currentViewId = null; showOnly("home", push); setNavActive(favoritesOnly ? "fav" : "all"); renderList(); }
+    function showAllBhajans() { selectedCategory = ""; favoritesOnly = false; clearAllFilters(); setNavActive("all"); currentViewId = null; showOnly("home"); }
+    function showFavorites() { selectedCategory = ""; favoritesOnly = true; clearAllFilters(); setNavActive("fav"); currentViewId = null; showOnly("home"); }
 
-    function goHome(push = true) {
-      currentViewId = null;
-      showOnly("home", push);
-      setNavActive(favoritesOnly ? "navFav" : "navAll");
-      renderList();
-    }
-
-    function showAllBhajans() {
-      selectedCategory = ""; favoritesOnly = false;
-      clearAllFilters();
-      setNavActive("navAll");
-      currentViewId = null;
-      showOnly("home");
-    }
-
-    function showFavorites() {
-      selectedCategory = ""; favoritesOnly = true;
-      clearAllFilters();
-      setNavActive("navFav");
-      currentViewId = null;
-      showOnly("home");
-    }
-
-    function showIndex() {
-      setNavActive("");
-      const ic = document.getElementById("indexCategoryFilter");
-      if (ic) {
-        ic.innerHTML = '<option value="">सभी श्रेणियाँ</option>' + getAllCategories().map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join("");
-      }
-      document.getElementById("indexSearch").value = "";
-      showOnly("indexPage");
-      renderIndex();
-    }
-
-    function renderIndex() {
-      const q = (document.getElementById("indexSearch").value || "").trim().toLowerCase();
-      const cat = (document.getElementById("indexCategoryFilter")?.value || "").trim();
-      const arr = bhajans.filter(x => (!q || x.title.toLowerCase().includes(q) || x.titleEnglish.toLowerCase().includes(q)) && (!cat || String(x.category || "").split(",").map(v => v.trim()).includes(cat)))
-        .slice().sort((a, b) => new Intl.Collator(["en", "hi"], { numeric: true, sensitivity: "base" }).compare(a.titleEnglish || a.title, b.titleEnglish || b.title));
-      document.getElementById("indexList").innerHTML = arr.length
-        ? arr.map((x, i) => `
-          <article class="bhajan-card" onclick="viewBhajan('${escJs(x.id)}')">
-            <div class="card-titles"><h3>${i + 1}. ${esc(x.title)}</h3>${x.titleEnglish ? `<div class="card-eng">${esc(x.titleEnglish)}</div>` : ""}</div>
-            <div class="card-pills"><span class="pill">${esc(x.category || "बिना श्रेणी")}</span>${x.scale ? `<span class="pill scale">🎼 ${esc(x.scale)}</span>` : ""}</div>
-          </article>`).join("")
-        : '<div class="empty-state">कोई भजन नहीं मिला।</div>';
-    }
-
-    /* ---------- View / Reader ---------- */
-    function scaleEnglish(v) {
-      return ({ C: "First White", "C#": "First Black", D: "Second White", "D#": "Second Black", E: "Third White", F: "Fourth White", "F#": "Third Black", G: "Fifth White", "G#": "Fourth Black", A: "Sixth White", "A#": "Fifth Black", B: "Seventh White" })[v] || v || "";
-    }
-    function scaleHindi(v) {
-      return ({ C: "पहला सफ़ेद", "C#": "पहला काला", D: "दूसरा सफ़ेद", "D#": "दूसरा काला", E: "तीसरा सफ़ेद", F: "चौथा सफ़ेद", "F#": "तीसरा काला", G: "पाँचवाँ सफ़ेद", "G#": "चौथा काला", A: "छठा सफ़ेद", "A#": "पाँचवाँ काला", B: "सातवाँ सफ़ेद" })[v] || "";
-    }
+    function scaleEnglish(v) { return ({ C: "First White", "C#": "First Black", D: "Second White", "D#": "Second Black", E: "Third White", F: "Fourth White", "F#": "Third Black", G: "Fifth White", "G#": "Fourth Black", A: "Sixth White", "A#": "Fifth Black", B: "Seventh White" })[v] || v || ""; }
+    function scaleHindi(v) { return ({ C: "पहला सफ़ेद", "C#": "पहला काला", D: "दूसरा सफ़ेद", "D#": "दूसरा काला", E: "तीसरा सफ़ेद", F: "चौथा सफ़ेद", "F#": "तीसरा काला", G: "पाँचवाँ सफ़ेद", "G#": "चौथा काला", A: "छठा सफ़ेद", "A#": "पाँचवाँ काला", B: "सातवाँ सफ़ेद" })[v] || ""; }
 
     function viewBhajan(id, silent = false) {
       id = String(id);
       const x = bhajans.find(b => String(b.id) === id);
       if (!x) return;
-      currentViewId = id;
-      setNavActive("");
+      currentViewId = id; setNavActive("");
       if (!silent) showOnly("view", true);
 
-      const idJs = escJs(x.id);
-      const inToday = isInToday(x.id);
-      const yt = safeUrl(x.youtube);
-      const antaraHtml = getAntaraKeys(x).map(k => section("अंतरा " + k.slice(6), x[k])).join("");
+      const idJs = escJs(x.id), inToday = isInToday(x.id), yt = safeUrl(x.youtube);
+      const stanzas = [];
+      if (x.sthayi) stanzas.push(`<div class="stanza-label">स्थायी • Sthayi</div><div class="lyrics-text">${esc(x.sthayi)}</div>`);
+      getAntaraKeys(x).forEach(k => stanzas.push(`<div class="stanza-label">अंतरा ${esc(k.slice(6))}</div><div class="lyrics-text">${esc(x[k])}</div>`));
+
+      const refs = [x.reference1Id, x.reference2Id, x.reference3Id, x.reference4Id, x.reference5Id]
+        .map(v => String(v || "").trim()).filter(Boolean).map(rid => bhajans.find(b => String(b.id) === rid)).filter(Boolean);
 
       document.getElementById("viewContent").innerHTML = `
-        <div class="page-toolbar">
-          <button type="button" class="secondary" onclick="goHome()">←</button>
-          <h2>भजन विवरण</h2>
-          <button type="button" class="gold" onclick="editBhajan('${idJs}')">✏️ Edit</button>
+        <div class="lyrics-hero">
+          <div class="lyrics-hero-top">
+            <button type="button" class="ghost btn-sm" onclick="goHome()">← Back</button>
+            <button type="button" class="ghost btn-sm" onclick="editBhajan('${idJs}')">✎ Edit</button>
+          </div>
+          <div class="lyrics-hero-grid">
+            <div class="lyrics-cover">ॐ</div>
+            <div class="lyrics-meta-head">
+              <div class="lyrics-kicker">${esc(x.category || "Bhajan")}</div>
+              <h2 class="lyrics-title">${esc(x.title)}</h2>
+              ${x.titleEnglish ? `<div class="lyrics-eng">${esc(x.titleEnglish)}</div>` : ""}
+            </div>
+          </div>
+          <div class="lyrics-bar">
+            <button type="button" id="autoScrollBtn" class="btn-sm" onclick="toggleAutoScroll()">▶ Auto-Scroll</button>
+            <button type="button" class="${x.favorite ? "gold" : "ghost"} btn-sm" onclick="toggleFav('${idJs}')">${x.favorite ? "♥ Liked" : "♡ Like"}</button>
+            <button type="button" class="${inToday ? "btn-sm" : "ghost btn-sm"}" onclick="${inToday ? `removeFromToday('${idJs}')` : `addToToday('${idJs}')`}">${inToday ? "✓ In Queue" : "＋ Queue"}</button>
+            <button type="button" class="ghost btn-sm" onclick="copyLyrics('${idJs}')">Copy Lyrics</button>
+            <button type="button" class="danger btn-sm" onclick="deleteBhajan('${idJs}')">Delete</button>
+          </div>
         </div>
 
-        <div class="reader-header">
-          <h2 class="reader-title">${esc(x.title)}</h2>
-          ${x.titleEnglish ? `<div class="reader-eng">${esc(x.titleEnglish)}</div>` : ""}
+        <div class="meta-strip">
+          <div class="meta-card-dark"><b>Scale / सुर</b>${x.scale ? esc(x.scale) + (x.scaleType ? " " + esc(x.scaleType) : "") : "—"}${x.scale ? ` (${esc(x.scaleIdentity || scaleHindi(x.scale))})` : ""}</div>
+          ${x.bpm ? `<div class="meta-card-dark"><b>BPM</b>${esc(x.bpm)}</div>` : ""}
+          ${x.singer ? `<div class="meta-card-dark"><b>Singer</b>${esc(x.singer)}</div>` : ""}
+          ${x.raag ? `<div class="meta-card-dark"><b>Raag</b>${esc(x.raag)}</div>` : ""}
+          ${x.taal ? `<div class="meta-card-dark"><b>Taal</b>${esc(x.taal)}</div>` : ""}
+          ${x.tarz ? `<div class="meta-card-dark"><b>Tarz / तर्ज</b>${esc(x.tarz)}</div>` : ""}
         </div>
 
-        <div class="meta-grid">
-          <div class="meta-tile"><b>श्रेणी / Category</b>${esc(x.category || "—")}${x.categoryEnglish ? " / " + esc(x.categoryEnglish) : ""}</div>
-          <div class="meta-tile"><b>सुर / Scale</b>${x.scale ? esc(x.scale) + (x.scaleType ? " " + esc(x.scaleType) : "") : "—"}${x.scale ? ` (${esc(x.scaleIdentity || scaleHindi(x.scale))} / ${esc(scaleEnglish(x.scale))})` : ""}</div>
-          ${x.bpm ? `<div class="meta-tile"><b>BPM</b>${esc(x.bpm)}</div>` : ""}
-          ${x.singer ? `<div class="meta-tile"><b>गायक / Singer</b>${esc(x.singer)}${x.singerEnglish ? " / " + esc(x.singerEnglish) : ""}</div>` : ""}
-          ${x.raag ? `<div class="meta-tile"><b>राग / Raag</b>${esc(x.raag)}</div>` : ""}
-          ${x.taal ? `<div class="meta-tile"><b>ताल / Taal</b>${esc(x.taal)}</div>` : ""}
-          ${x.tarz ? `<div class="meta-tile span-all"><b>🎵 तर्ज / Tarz</b>${esc(x.tarz)}</div>` : ""}
+        <div class="lyrics-controls">
+          <span style="font-size:12px;color:var(--text-sub);font-weight:700;margin-right:4px">Lyrics Size</span>
+          <button type="button" class="ghost btn-sm" onclick="changeFontSize(-1)">A−</button>
+          <span class="font-lbl" id="fontSizeLbl">100%</span>
+          <button type="button" class="ghost btn-sm" onclick="changeFontSize(1)">A+</button>
+          <button type="button" class="ghost btn-sm" onclick="resetFontSize()">Reset</button>
         </div>
 
-        <div class="view-actions">
-          <button type="button" class="${x.favorite ? "gold" : "secondary"}" onclick="toggleFav('${idJs}')">${x.favorite ? "⭐ Favourite" : "☆ Favourite"}</button>
-          <button type="button" class="${inToday ? "sage" : "secondary"}" onclick="${inToday ? `removeFromToday('${idJs}')` : `addToToday('${idJs}')`}">${inToday ? "🗓️ Today में है" : "📋 Today में जोड़ें"}</button>
-          <button type="button" class="secondary" onclick="copyLyrics('${idJs}')">📄 Copy Lyrics</button>
-          <button type="button" class="danger" onclick="deleteBhajan('${idJs}')">🗑️ Delete</button>
+        <div class="lyrics-stage">
+          ${stanzas.join("")}
+          ${yt ? `<a class="youtube-btn" href="${esc(yt)}" target="_blank" rel="noopener noreferrer">▶ Watch on YouTube</a>` : ""}
         </div>
 
-        ${section("स्थायी", x.sthayi)}
-        ${antaraHtml}
-        ${renderReferenceLinks(x)}
-        ${yt ? `<a class="youtube-cta" href="${esc(yt)}" target="_blank" rel="noopener noreferrer">▶️ YouTube पर भजन खोलें</a>` : ""}
+        ${refs.length ? `<div class="ref-panel"><h3>Related Bhajans</h3>${refs.map(r => `<button type="button" class="ghost" style="width:100%;justify-content:space-between;display:flex;margin-top:6px" onclick="viewBhajan('${escJs(r.id)}')"><span>${esc(r.title)}</span><span>›</span></button>`).join("")}</div>` : ""}
       `;
       applyFontSize();
     }
 
-    function section(name, text) {
-      return text ? `<div class="ornament-divider">✦ ${esc(name)} ✦</div><div class="lyrics-paper">${esc(text)}</div>` : "";
-    }
-
-    function renderReferenceLinks(x) {
-      const ids = [x.reference1Id, x.reference2Id, x.reference3Id, x.reference4Id, x.reference5Id].map(v => String(v || "").trim()).filter(Boolean);
-      const refs = ids.map(id => bhajans.find(b => String(b.id) === id)).filter(Boolean);
-      if (!refs.length) return "";
-      return `<div class="ref-card"><div class="ref-card-title">🔗 Reference Bhajan</div>${refs.map(r =>
-        `<button type="button" class="ref-link" onclick="viewBhajan('${escJs(r.id)}')"><span>🎵 ${esc(r.title)}</span><span>›</span></button>`
-      ).join("")}</div>`;
-    }
-
     function copyLyrics(id) {
-      const x = bhajans.find(b => String(b.id) === String(id));
-      if (!x) return;
-      const lines = [x.title];
-      if (x.titleEnglish) lines.push(x.titleEnglish);
-      const meta = [];
-      if (x.scale) meta.push("Scale: " + x.scale + (x.scaleType ? " " + x.scaleType : ""));
-      if (x.bpm) meta.push("BPM: " + x.bpm);
-      if (x.tarz) meta.push("तर्ज: " + x.tarz);
-      if (meta.length) lines.push(meta.join(" | "));
+      const x = bhajans.find(b => String(b.id) === String(id)); if (!x) return;
+      const lines = [x.title]; if (x.titleEnglish) lines.push(x.titleEnglish);
+      const m = []; if (x.scale) m.push("Scale: " + x.scale + (x.scaleType ? " " + x.scaleType : "")); if (x.bpm) m.push("BPM: " + x.bpm); if (x.tarz) m.push("तर्ज: " + x.tarz);
+      if (m.length) lines.push(m.join(" | "));
       if (x.sthayi) lines.push("", "【स्थायी】", x.sthayi.trim());
       getAntaraKeys(x).forEach(k => lines.push("", `【अंतरा ${k.slice(6)}】`, x[k].trim()));
-      copyText(lines.join("\n"), "✓ Lyrics copy हो गए!");
+      copyText(lines.join("\n"), "✓ Lyrics copied!");
     }
-
     function copyText(text, okMsg) {
-      if (navigator.clipboard?.writeText) {
-        navigator.clipboard.writeText(text).then(() => showToast(okMsg)).catch(() => fallbackCopy(text, okMsg));
-      } else fallbackCopy(text, okMsg);
+      if (navigator.clipboard?.writeText) navigator.clipboard.writeText(text).then(() => showToast(okMsg)).catch(() => fallbackCopy(text, okMsg));
+      else fallbackCopy(text, okMsg);
     }
     function fallbackCopy(text, okMsg) {
-      const ta = document.createElement("textarea");
-      ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
-      document.body.appendChild(ta); ta.select();
-      try { document.execCommand("copy"); showToast(okMsg); } catch { showToast("Copy नहीं हो पाया"); }
-      ta.remove();
+      const ta = document.createElement("textarea"); ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select(); try { document.execCommand("copy"); showToast(okMsg); } catch { showToast("Copy failed"); } ta.remove();
     }
 
-    function isBhajanViewVisible() { return !document.getElementById("view")?.classList.contains("hidden"); }
     function applyFontSize() {
       const size = Math.max(80, Math.min(140, 100 + fontSizeLevel * 10));
-      document.querySelectorAll("#viewFontControls .font-size-label").forEach(el => el.textContent = size + "%");
-      if (!isBhajanViewVisible()) return;
-      document.querySelectorAll("#viewContent .lyrics-paper").forEach(el => { el.style.fontSize = (18 * size / 100) + "px"; });
+      const lbl = document.getElementById("fontSizeLbl"); if (lbl) lbl.textContent = size + "%";
+      document.querySelectorAll("#viewContent .lyrics-text").forEach(el => { el.style.fontSize = (21 * size / 100) + "px"; });
     }
     function changeFontSize(step) { fontSizeLevel = Math.max(-2, Math.min(4, fontSizeLevel + step)); localStorage.setItem(FONT_KEY, String(fontSizeLevel)); applyFontSize(); }
     function resetFontSize() { fontSizeLevel = 0; localStorage.setItem(FONT_KEY, "0"); applyFontSize(); }
 
-    /* ---------- Today Setlist ---------- */
-    function showTodayList() {
-      currentViewId = null;
-      setNavActive("navToday");
-      showOnly("todayPage");
-      renderTodayList();
-    }
+    /* ---------- Queue / Today ---------- */
+    function showTodayList() { currentViewId = null; setNavActive("today"); showOnly("todayPage"); renderTodayList(); }
     function addToToday(id) {
       id = String(id);
-      if (!todayList.some(x => String(x) === id)) { todayList.push(id); saveToday(); showToast("✓ Today List में जोड़ा गया"); }
+      if (!todayList.some(x => String(x) === id)) { todayList.push(id); saveToday(); showToast("✓ Added to Queue"); }
       updateNavCounts(); renderList();
       if (!document.getElementById("todayPage").classList.contains("hidden")) renderTodayList();
-      if (currentViewId === id && isBhajanViewVisible()) viewBhajan(id, true);
+      if (currentViewId === id && !document.getElementById("view").classList.contains("hidden")) viewBhajan(id, true);
     }
     function removeFromToday(id) {
-      id = String(id);
-      todayList = todayList.filter(x => String(x) !== id);
-      saveToday(); showToast("Today List से हटाया गया");
+      id = String(id); todayList = todayList.filter(x => String(x) !== id); saveToday(); showToast("Removed from Queue");
       updateNavCounts(); renderList();
       if (!document.getElementById("todayPage").classList.contains("hidden")) renderTodayList();
-      if (currentViewId === id && isBhajanViewVisible()) viewBhajan(id, true);
+      if (currentViewId === id && !document.getElementById("view").classList.contains("hidden")) viewBhajan(id, true);
     }
     function moveToday(id, delta) {
-      id = String(id);
-      const i = todayList.findIndex(x => String(x) === id), j = i + Number(delta);
+      id = String(id); const i = todayList.findIndex(x => String(x) === id), j = i + Number(delta);
       if (i < 0 || j < 0 || j >= todayList.length) return;
-      [todayList[i], todayList[j]] = [todayList[j], todayList[i]];
-      saveToday(); renderTodayList();
+      [todayList[i], todayList[j]] = [todayList[j], todayList[i]]; saveToday(); renderTodayList();
     }
-    function clearTodayList() {
-      if (!todayList.length) return;
-      if (confirm("आज की पूरी List खाली करें?")) {
-        todayList = []; saveToday(); updateNavCounts(); renderTodayList(); renderList();
-        showToast("Today List खाली हो गई");
-      }
-    }
+    function clearTodayList() { if (todayList.length && confirm("Clear entire Today Queue?")) { todayList = []; saveToday(); updateNavCounts(); renderTodayList(); renderList(); showToast("Queue cleared"); } }
     function shareTodayList() {
       const arr = todayList.map(id => bhajans.find(x => String(x.id) === String(id))).filter(Boolean);
-      if (!arr.length) { showToast("Today List खाली है"); return; }
+      if (!arr.length) { showToast("Queue is empty"); return; }
       const lines = ["📋 आज की भजन List", ""];
-      arr.forEach((x, i) => {
-        const extra = [];
-        if (x.scale) extra.push(x.scale + (x.scaleType ? " " + x.scaleType : ""));
-        if (x.bpm) extra.push("BPM " + x.bpm);
-        lines.push(`${i + 1}. ${x.title}${extra.length ? " (" + extra.join(", ") + ")" : ""}`);
-      });
-      copyText(lines.join("\n"), "✓ Today List copy हो गई!");
+      arr.forEach((x, i) => { const e = []; if (x.scale) e.push(x.scale + (x.scaleType ? " " + x.scaleType : "")); if (x.bpm) e.push(x.bpm + " BPM"); lines.push(`${i + 1}. ${x.title}${e.length ? " (" + e.join(", ") + ")" : ""}`); });
+      copyText(lines.join("\n"), "✓ Queue copied!");
     }
     function renderTodayList() {
-      const el = document.getElementById("todayList"), clearBtn = document.getElementById("clearTodayBtn");
+      const el = document.getElementById("todayList"), clr = document.getElementById("clearTodayBtn");
       const valid = todayList.filter(id => bhajans.some(x => String(x.id) === String(id)));
       if (bhajans.length && valid.length !== todayList.length) { todayList = valid; saveToday(); }
       updateNavCounts();
       const arr = todayList.map(id => bhajans.find(x => String(x.id) === String(id))).filter(Boolean);
-      clearBtn?.classList.toggle("hidden", !arr.length);
-      if (!arr.length) {
-        el.innerHTML = '<div class="empty-state"><span class="emoji">📋</span>आज की List अभी खाली है। किसी भजन पर 📋 दबाकर जोड़ें।</div>';
-        return;
-      }
+      clr?.classList.toggle("hidden", !arr.length);
+      if (!arr.length) { el.innerHTML = '<div class="empty-state"><span class="emoji">≡</span>Your queue is empty. Tap <b>＋</b> on any bhajan to add it.</div>'; return; }
       el.innerHTML = arr.map((x, i) => {
         const idJs = escJs(x.id);
         return `
-        <div class="setlist-item">
-          <div class="setlist-top" onclick="viewBhajan('${idJs}')">
-            <span class="setlist-num">${i + 1}</span>
-            <div class="card-titles" style="flex:1">
-              <h3>${esc(x.title)}</h3>
-              ${x.titleEnglish ? `<div class="card-eng">${esc(x.titleEnglish)}</div>` : ""}
-              <div class="card-pills">
-                <span class="pill">${esc(x.category || "बिना श्रेणी")}</span>
-                ${x.scale ? `<span class="pill scale">🎼 ${esc(x.scale)}${x.scaleType ? " " + esc(x.scaleType) : ""}</span>` : ""}
-                ${x.bpm ? `<span class="pill bpm">BPM ${esc(x.bpm)}</span>` : ""}
-              </div>
+        <div class="queue-row">
+          <div class="queue-num">${i + 1}</div>
+          <div class="track-info" style="cursor:pointer" onclick="viewBhajan('${idJs}')">
+            <div class="track-title">${esc(x.title)}</div>
+            <div class="track-sub">
+              <span class="badge">${esc(x.category || "Uncategorized")}</span>
+              ${x.scale ? `<span class="badge scale">${esc(x.scale)}${x.scaleType ? " " + esc(x.scaleType) : ""}</span>` : ""}
+              ${x.bpm ? `<span class="badge bpm">${esc(x.bpm)} BPM</span>` : ""}
             </div>
           </div>
-          <div class="setlist-controls">
-            <button type="button" class="secondary" ${i === 0 ? "disabled" : ""} onclick="moveToday('${idJs}', -1)">↑</button>
-            <button type="button" class="secondary" ${i === arr.length - 1 ? "disabled" : ""} onclick="moveToday('${idJs}', 1)">↓</button>
-            <button type="button" class="${x.favorite ? "gold" : "secondary"}" onclick="toggleFav('${idJs}')">${x.favorite ? "⭐" : "☆"}</button>
+          <div class="queue-controls">
+            <button type="button" class="ghost" ${i === 0 ? "disabled" : ""} onclick="moveToday('${idJs}', -1)">↑</button>
+            <button type="button" class="ghost" ${i === arr.length - 1 ? "disabled" : ""} onclick="moveToday('${idJs}', 1)">↓</button>
+            <button type="button" class="${x.favorite ? "gold" : "ghost"}" onclick="toggleFav('${idJs}')">${x.favorite ? "♥" : "♡"}</button>
             <button type="button" class="danger" onclick="removeFromToday('${idJs}')">✕</button>
           </div>
         </div>`;
       }).join("");
     }
 
-    /* ---------- Fav & Delete ---------- */
     function toggleFav(id) {
-      id = String(id);
-      const x = bhajans.find(b => String(b.id) === id);
-      if (!x) return;
-      x.favorite = !x.favorite;
-      saveLocal(); updateNavCounts();
-      showToast(x.favorite ? "⭐ Favourite में जोड़ा गया" : "Favourite से हटाया गया");
+      id = String(id); const x = bhajans.find(b => String(b.id) === id); if (!x) return;
+      x.favorite = !x.favorite; saveLocal(); updateNavCounts();
+      showToast(x.favorite ? "♥ Added to Liked Bhajans" : "Removed from Liked");
       postToSheet(makePayload(x, "save")).catch(() => {});
-      if (currentViewId === id && isBhajanViewVisible()) viewBhajan(id, true);
+      if (currentViewId === id && !document.getElementById("view").classList.contains("hidden")) viewBhajan(id, true);
       if (!document.getElementById("todayPage").classList.contains("hidden")) renderTodayList();
       renderList();
     }
 
     function deleteBhajan(id) {
-      id = String(id);
-      const x = bhajans.find(b => String(b.id) === id);
-      if (!x || !confirm(`"${x.title}" को delete करना है?`)) return;
+      id = String(id); const x = bhajans.find(b => String(b.id) === id);
+      if (!x || !confirm(`Delete "${x.title}"?`)) return;
       postToSheet(makePayload(x, "delete")).catch(() => {});
-      bhajans = bhajans.filter(b => String(b.id) !== id);
-      todayList = todayList.filter(tid => String(tid) !== id);
-      saveLocal(); saveToday();
-      showToast("🗑️ भजन delete हो गया");
-      goHome();
+      bhajans = bhajans.filter(b => String(b.id) !== id); todayList = todayList.filter(tid => String(tid) !== id);
+      saveLocal(); saveToday(); showToast("Deleted"); goHome();
     }
 
     /* ---------- Form ---------- */
     function addAntara() {
-      const container = document.getElementById("antaraContainer");
-      const nums = [...container.querySelectorAll("textarea")].map(t => Number((t.id.match(/antara(\d+)/) || [])[1])).filter(Boolean);
+      const c = document.getElementById("antaraContainer");
+      const nums = [...c.querySelectorAll("textarea")].map(t => Number((t.id.match(/antara(\d+)/) || [])[1])).filter(Boolean);
       const n = (nums.length ? Math.max(...nums) : 0) + 1;
-      const label = document.createElement("label"); label.htmlFor = "antara" + n; label.textContent = "अंतरा " + n;
-      const ta = document.createElement("textarea"); ta.id = "antara" + n; ta.placeholder = `अंतरा ${n} यहाँ लिखें...`;
-      container.append(label, ta); ta.focus();
+      const l = document.createElement("label"); l.htmlFor = "antara" + n; l.textContent = "अंतरा " + n;
+      const ta = document.createElement("textarea"); ta.id = "antara" + n; c.append(l, ta); ta.focus();
     }
     function renderAntaras(obj, count) {
-      const container = document.getElementById("antaraContainer"); container.innerHTML = "";
+      const c = document.getElementById("antaraContainer"); c.innerHTML = "";
       for (let n = 1; n <= Math.max(4, count || 4); n++) {
-        const label = document.createElement("label"); label.htmlFor = "antara" + n; label.textContent = "अंतरा " + n;
-        const ta = document.createElement("textarea"); ta.id = "antara" + n; ta.value = (obj && obj["antara" + n]) || "";
-        container.append(label, ta);
+        const l = document.createElement("label"); l.htmlFor = "antara" + n; l.textContent = "अंतरा " + n;
+        const ta = document.createElement("textarea"); ta.id = "antara" + n; ta.value = (obj && obj["antara" + n]) || ""; c.append(l, ta);
       }
     }
     function populateReferenceOptions(selected = []) {
@@ -2024,13 +1875,9 @@
         const el = document.getElementById(id); if (!el) return;
         const q = String(document.getElementById("referenceSearch" + (i + 1))?.value || "").trim().toLowerCase();
         const filtered = all.filter(x => !q || [x.title, x.titleEnglish].join(" ").toLowerCase().includes(q));
-        const curId = current[i];
-        if (curId && !filtered.some(x => String(x.id) === curId)) {
-          const curObj = all.find(x => String(x.id) === curId);
-          if (curObj) filtered.unshift(curObj);
-        }
-        el.innerHTML = `<option value="">Reference Bhajan ${i + 1} चुनें</option>` + filtered.map(x => `<option value="${esc(x.id)}">${esc(x.title)}${x.titleEnglish ? " / " + esc(x.titleEnglish) : ""}</option>`).join("");
-        el.value = curId || "";
+        if (current[i] && !filtered.some(x => String(x.id) === current[i])) { const o = all.find(x => String(x.id) === current[i]); if (o) filtered.unshift(o); }
+        el.innerHTML = `<option value="">Reference ${i + 1}</option>` + filtered.map(x => `<option value="${esc(x.id)}">${esc(x.title)}${x.titleEnglish ? " / " + esc(x.titleEnglish) : ""}</option>`).join("");
+        el.value = current[i] || "";
       });
     }
     function filterReferenceOptions() { populateReferenceOptions([1, 2, 3, 4, 5].map(i => document.getElementById("reference" + i + "Id")?.value || "")); }
@@ -2038,76 +1885,55 @@
 
     function showAdd() {
       setNavActive(""); editId = null; currentViewId = null; editWasInToday = false; clearFormErrors();
-      document.getElementById("formTitle").textContent = "➕ नया भजन";
+      document.getElementById("formTitle").textContent = "New Bhajan";
       ["title", "titleEnglish", "categoryEnglish", "tarz", "singer", "singerEnglish", "scaleKey", "scaleType", "bpm", "raag", "taal", "youtube", "sthayi", "reference1Id", "reference2Id", "reference3Id", "reference4Id", "reference5Id", "referenceSearch1", "referenceSearch2", "referenceSearch3", "referenceSearch4", "referenceSearch5"]
         .forEach(id => { const el = document.getElementById(id); if (el) el.value = ""; });
       document.getElementById("titleSuggestion")?.classList.add("hidden");
-      populateReferenceOptions(["", "", "", "", ""]);
-      [...document.getElementById("category").options].forEach(o => o.selected = false);
+      populateReferenceOptions(["", "", "", "", ""]); [...document.getElementById("category").options].forEach(o => o.selected = false);
       renderAntaras(null, 4);
       const te = document.getElementById("titleEnglish"); if (te) { te.dataset.lastAuto = ""; te.dataset.manualEdited = "false"; }
-      syncMasterEnglish(); syncSurIdentity();
-      showOnly("form");
+      syncMasterEnglish(); syncSurIdentity(); showOnly("form");
     }
 
     function editBhajan(id) {
-      id = String(id);
-      const x = bhajans.find(b => String(b.id) === id);
-      if (!x) return;
+      id = String(id); const x = bhajans.find(b => String(b.id) === id); if (!x) return;
       editId = id; editWasInToday = isInToday(id); clearFormErrors();
-      document.getElementById("formTitle").textContent = "✏️ भजन Edit करें";
+      document.getElementById("formTitle").textContent = "Edit Bhajan";
       ["title", "titleEnglish", "tarz", "singer", "singerEnglish", "scaleKey", "scaleType", "bpm", "raag", "taal", "youtube", "sthayi"]
         .forEach(k => { const el = document.getElementById(k); if (el) el.value = x[k] || ""; });
       document.getElementById("titleSuggestion")?.classList.add("hidden");
       const catEl = document.getElementById("category");
       const ids = String(x.categoryIds || "").split(",").map(v => v.trim()).filter(Boolean);
       const names = String(x.category || "").split(",").map(v => v.trim()).filter(Boolean);
-      [...catEl.options].forEach(o => {
-        const m = categoryMaster.find(r => String(r["Category Hindi"] || "") === o.value);
-        o.selected = (m && ids.includes(String(m.ID || ""))) || names.includes(o.value);
-      });
+      [...catEl.options].forEach(o => { const m = categoryMaster.find(r => String(r["Category Hindi"] || "") === o.value); o.selected = (m && ids.includes(String(m.ID || ""))) || names.includes(o.value); });
       const nums = Object.keys(x).filter(k => /^antara\d+$/.test(k)).map(k => Number(k.replace("antara", ""))).filter(Boolean);
       renderAntaras(x, Math.max(4, nums.length ? Math.max(...nums) : 4));
       [1, 2, 3, 4, 5].forEach(i => { const el = document.getElementById("referenceSearch" + i); if (el) el.value = ""; });
       populateReferenceOptions([x.reference1Id || "", x.reference2Id || "", x.reference3Id || "", x.reference4Id || "", x.reference5Id || ""]);
       const te = document.getElementById("titleEnglish"); if (te) { te.dataset.lastAuto = x.titleEnglish || ""; te.dataset.manualEdited = "true"; }
-      syncMasterEnglish(); syncSurIdentity();
-      showOnly("form");
+      syncMasterEnglish(); syncSurIdentity(); showOnly("form");
     }
 
-    function cancelForm() {
-      if (currentViewId && bhajans.some(b => String(b.id) === String(currentViewId))) viewBhajan(currentViewId);
-      else goHome();
-    }
+    function cancelForm() { if (currentViewId && bhajans.some(b => String(b.id) === String(currentViewId))) viewBhajan(currentViewId); else goHome(); }
 
     function normalizeTitleForMatch(v) { return String(v || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[.,!?;:'"“”‘’()\[\]{}|\/\\_-]+/g, " ").replace(/\s+/g, " ").trim(); }
     function titleSimilarity(a, b) {
-      a = normalizeTitleForMatch(a); b = normalizeTitleForMatch(b);
-      if (!a || !b) return 0; if (a === b) return 1;
+      a = normalizeTitleForMatch(a); b = normalizeTitleForMatch(b); if (!a || !b) return 0; if (a === b) return 1;
       if (a.includes(b) || b.includes(a)) return Math.min(a.length, b.length) / Math.max(a.length, b.length) + 0.18;
       const wa = [...new Set(a.split(" ").filter(Boolean))], wb = [...new Set(b.split(" ").filter(Boolean))];
       const wordScore = wa.filter(w => wb.includes(w)).length / Math.max(wa.length, wb.length);
       const prev = Array.from({ length: b.length + 1 }, (_, i) => i);
-      for (let i = 1; i <= a.length; i++) {
-        const cur = [i];
-        for (let j = 1; j <= b.length; j++) cur[j] = a[i - 1] === b[j - 1] ? prev[j - 1] : Math.min(prev[j - 1] + 1, prev[j] + 1, cur[j - 1] + 1);
-        for (let j = 0; j <= b.length; j++) prev[j] = cur[j];
-      }
+      for (let i = 1; i <= a.length; i++) { const cur = [i]; for (let j = 1; j <= b.length; j++) cur[j] = a[i - 1] === b[j - 1] ? prev[j - 1] : Math.min(prev[j - 1] + 1, prev[j] + 1, cur[j - 1] + 1); for (let j = 0; j <= b.length; j++) prev[j] = cur[j]; }
       return Math.max(wordScore, 1 - prev[b.length] / Math.max(a.length, b.length));
     }
     function checkSimilarTitles() {
-      const input = document.getElementById("title"), box = document.getElementById("titleSuggestion");
-      if (!input || !box) return;
-      const t = input.value.trim();
-      if (t.length < 4 || !bhajans.length) { box.classList.add("hidden"); box.innerHTML = ""; return; }
-      const matches = bhajans.filter(x => String(x.id) !== String(editId)).map(x => ({ x, score: titleSimilarity(t, x.title) }))
-        .filter(o => o.score >= 0.72).sort((a, b) => b.score - a.score).slice(0, 3);
+      const input = document.getElementById("title"), box = document.getElementById("titleSuggestion"); if (!input || !box) return;
+      const t = input.value.trim(); if (t.length < 4 || !bhajans.length) { box.classList.add("hidden"); box.innerHTML = ""; return; }
+      const matches = bhajans.filter(x => String(x.id) !== String(editId)).map(x => ({ x, score: titleSimilarity(t, x.title) })).filter(o => o.score >= 0.72).sort((a, b) => b.score - a.score).slice(0, 3);
       if (!matches.length) { box.classList.add("hidden"); box.innerHTML = ""; return; }
-      box.innerHTML = `<div class="title-suggestion-head">⚠️ मिलता-जुलता भजन पहले से मौजूद है</div>` +
-        matches.map(({ x }) => `<button type="button" class="title-suggestion-item" onclick="openSuggestedBhajan('${escJs(x.id)}')"><span>🎵</span><span style="flex:1">${esc(x.title)}</span><span>›</span></button>`).join("");
+      box.innerHTML = `<div class="title-suggestion-head">Similar bhajan already exists</div>` + matches.map(({ x }) => `<button type="button" class="title-suggestion-item" onclick="viewBhajan('${escJs(x.id)}')"><span>${esc(x.title)}</span><span>›</span></button>`).join("");
       box.classList.remove("hidden");
     }
-    function openSuggestedBhajan(id) { document.getElementById("titleSuggestion")?.classList.add("hidden"); viewBhajan(id); }
 
     const DEV_CONSONANTS = { "क": "k", "ख": "kh", "ग": "g", "घ": "gh", "ङ": "ng", "च": "ch", "छ": "chh", "ज": "j", "झ": "jh", "ञ": "ny", "ट": "t", "ठ": "th", "ड": "d", "ढ": "dh", "ण": "n", "त": "t", "थ": "th", "द": "d", "ध": "dh", "न": "n", "प": "p", "फ": "ph", "ब": "b", "भ": "bh", "म": "m", "य": "y", "र": "r", "ल": "l", "व": "v", "श": "sh", "ष": "sh", "स": "s", "ह": "h", "क़": "q", "ख़": "kh", "ग़": "gh", "ज़": "z", "ड़": "r", "ढ़": "rh", "फ़": "f" };
     const DEV_VOWELS = { "अ": "a", "आ": "aa", "इ": "i", "ई": "ee", "उ": "u", "ऊ": "oo", "ऋ": "ri", "ए": "e", "ऐ": "ai", "ओ": "o", "औ": "au" };
@@ -2126,11 +1952,11 @@
       if (pending) out += "a";
       return out.replace(/\s+/g, " ").trim().replace(/(^|\s)([a-z])/g, (_, sp, c) => sp + c.toUpperCase());
     }
-    function autoTranslateTitle(force = false) {
+    function autoTranslateTitle() {
       const e = document.getElementById("titleEnglish"); if (!e) return;
-      const translated = transliterateHindi(document.getElementById("title")?.value || "");
-      const current = e.value.trim(), lastAuto = String(e.dataset.lastAuto || "").trim();
-      if (force || !current || current === lastAuto) { e.value = translated; e.dataset.lastAuto = translated; }
+      const t = transliterateHindi(document.getElementById("title")?.value || "");
+      const cur = e.value.trim(), last = String(e.dataset.lastAuto || "").trim();
+      if (!cur || cur === last) { e.value = t; e.dataset.lastAuto = t; }
     }
     function markEnglishTitleEdited() { const e = document.getElementById("titleEnglish"); if (e) { e.dataset.lastAuto = e.value; e.dataset.manualEdited = "true"; } }
     function handleTitleInput() { autoTranslateTitle(); checkSimilarTitles(); }
@@ -2139,11 +1965,7 @@
       h = String(h || "").trim().toLowerCase(); e = String(e || "").trim().toLowerCase();
       return bhajans.some(x => String(x.id) !== String(ignoreId) && ((h && (x.title.toLowerCase() === h || x.titleEnglish.toLowerCase() === h)) || (e && (x.title.toLowerCase() === e || x.titleEnglish.toLowerCase() === e))));
     }
-    function flagField(id, msg) {
-      const el = document.getElementById(id);
-      if (el) { el.classList.add("input-error"); el.focus(); el.scrollIntoView({ behavior: "smooth", block: "center" }); }
-      showToast(msg, 2800);
-    }
+    function flagField(id, msg) { const el = document.getElementById(id); if (el) { el.classList.add("input-error"); el.focus(); el.scrollIntoView({ behavior: "smooth", block: "center" }); } showToast(msg, 2800); }
 
     function saveBhajan() {
       clearFormErrors();
@@ -2151,75 +1973,51 @@
       const titleEnglish = document.getElementById("titleEnglish").value.trim();
       const categoryValues = [...document.getElementById("category").selectedOptions].map(o => o.value).filter(Boolean);
       const sthayi = document.getElementById("sthayi").value.trim();
-      if (!title) return flagField("title", "भजन का नाम (Hindi) लिखें");
-      if (!titleEnglish) return flagField("titleEnglish", "भजन का नाम (English) लिखें");
-      if (!categoryValues.length) return flagField("category", "कम से कम एक श्रेणी चुनें");
-      if (!sthayi) return flagField("sthayi", "स्थायी लिखें");
-      if (duplicateTitleExists(title, titleEnglish, editId)) return flagField("title", "यह भजन पहले से मौजूद है (duplicate title)");
+      if (!title) return flagField("title", "Enter Hindi Bhajan Name");
+      if (!titleEnglish) return flagField("titleEnglish", "Enter English Bhajan Name");
+      if (!categoryValues.length) return flagField("category", "Select at least one Category");
+      if (!sthayi) return flagField("sthayi", "Enter Sthayi lyrics");
+      if (duplicateTitleExists(title, titleEnglish, editId)) return flagField("title", "Duplicate bhajan title");
       syncMasterEnglish();
       const surRow = surMaster.find(x => String(x["Sur / सुर"] || "") === document.getElementById("scaleKey").value);
       const singerRow = singerMaster.find(x => String(x["Singer Hindi"] || "") === document.getElementById("singer").value);
       const data = {
-        title, titleEnglish,
-        category: categoryValues.join(", "),
+        title, titleEnglish, category: categoryValues.join(", "),
         categoryEnglish: document.getElementById("categoryEnglish").value,
         categoryIds: categoryValues.map(v => String((categoryMaster.find(x => String(x["Category Hindi"] || "") === v) || {}).ID || "")).filter(Boolean).join(","),
-        reference1Id: document.getElementById("reference1Id")?.value || "",
-        reference2Id: document.getElementById("reference2Id")?.value || "",
-        reference3Id: document.getElementById("reference3Id")?.value || "",
-        reference4Id: document.getElementById("reference4Id")?.value || "",
-        reference5Id: document.getElementById("reference5Id")?.value || "",
-        tarz: document.getElementById("tarz")?.value.trim() || "",
-        singer: document.getElementById("singer").value,
-        singerEnglish: document.getElementById("singerEnglish").value,
-        singerId: singerRow ? String(singerRow.ID || "") : "",
-        scale: document.getElementById("scaleKey").value,
-        scaleKey: document.getElementById("scaleKey").value,
-        scaleIdentity: surRow ? String(surRow["पहचान"] || "") : "",
-        surId: surRow ? String(surRow.ID || "") : "",
-        scaleType: document.getElementById("scaleType").value,
-        bpm: document.getElementById("bpm")?.value.trim() || "",
-        raag: document.getElementById("raag")?.value.trim() || "",
-        taal: document.getElementById("taal")?.value.trim() || "",
-        youtube: document.getElementById("youtube")?.value.trim() || "",
-        sthayi: document.getElementById("sthayi").value
+        reference1Id: document.getElementById("reference1Id")?.value || "", reference2Id: document.getElementById("reference2Id")?.value || "",
+        reference3Id: document.getElementById("reference3Id")?.value || "", reference4Id: document.getElementById("reference4Id")?.value || "", reference5Id: document.getElementById("reference5Id")?.value || "",
+        tarz: document.getElementById("tarz")?.value.trim() || "", singer: document.getElementById("singer").value,
+        singerEnglish: document.getElementById("singerEnglish").value, singerId: singerRow ? String(singerRow.ID || "") : "",
+        scale: document.getElementById("scaleKey").value, scaleKey: document.getElementById("scaleKey").value,
+        scaleIdentity: surRow ? String(surRow["पहचान"] || "") : "", surId: surRow ? String(surRow.ID || "") : "",
+        scaleType: document.getElementById("scaleType").value, bpm: document.getElementById("bpm")?.value.trim() || "",
+        raag: document.getElementById("raag")?.value.trim() || "", taal: document.getElementById("taal")?.value.trim() || "",
+        youtube: document.getElementById("youtube")?.value.trim() || "", sthayi: document.getElementById("sthayi").value
       };
       document.querySelectorAll("#antaraContainer textarea").forEach(t => { data[t.id] = t.value; });
       let saved;
-      if (editId) {
-        saved = bhajans.find(b => String(b.id) === String(editId));
-        if (saved) { const orig = String(saved.id); Object.assign(saved, data); saved.id = orig; }
-      } else {
-        saved = { id: Date.now().toString(), ...data, favorite: false };
-        bhajans.unshift(saved);
-      }
+      if (editId) { saved = bhajans.find(b => String(b.id) === String(editId)); if (saved) { const orig = String(saved.id); Object.assign(saved, data); saved.id = orig; } }
+      else { saved = { id: Date.now().toString(), ...data, favorite: false }; bhajans.unshift(saved); }
       if (editWasInToday && saved && !isInToday(saved.id)) { todayList.push(String(saved.id)); saveToday(); }
-      editWasInToday = false;
-      saveLocal(); updateNavCounts();
-      showToast(editId ? "✓ भजन update हो गया" : "✓ नया भजन save हो गया");
+      editWasInToday = false; saveLocal(); updateNavCounts();
+      showToast(editId ? "✓ Bhajan updated" : "✓ Bhajan saved");
       if (saved) postToSheet(makePayload(saved, "save")).catch(() => {});
       const goId = saved?.id; editId = null;
       if (goId) viewBhajan(goId); else goHome();
     }
 
-    /* ---------- Backup & Restore ---------- */
     function exportData() {
       const blob = new Blob([JSON.stringify(bhajans, null, 2)], { type: "application/json" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a"); a.href = url; a.download = `bhajan-diary-backup-${new Date().toISOString().slice(0, 10)}.json`; a.click();
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
-      showToast("✓ Backup download हो रहा है");
+      const url = URL.createObjectURL(blob); const a = document.createElement("a");
+      a.href = url; a.download = `bhajan-diary-backup-${new Date().toISOString().slice(0, 10)}.json`; a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000); showToast("✓ Backup downloading");
     }
     function importData(e) {
       const file = e.target.files[0]; if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        try {
-          const data = JSON.parse(reader.result); if (!Array.isArray(data)) throw 0;
-          if (confirm(`${data.length} भजन restore करें?`)) { bhajans = data; saveLocal(); goHome(); showToast("✓ Backup restore हो गया"); }
-        } catch { showToast("Invalid backup JSON file"); }
-      };
-      reader.readAsText(file); e.target.value = "";
+      const r = new FileReader();
+      r.onload = () => { try { const d = JSON.parse(r.result); if (!Array.isArray(d)) throw 0; if (confirm(`Restore ${d.length} bhajans?`)) { bhajans = d; saveLocal(); goHome(); showToast("✓ Backup restored"); } } catch { showToast("Invalid JSON"); } };
+      r.readAsText(file); e.target.value = "";
     }
 
     document.getElementById("category")?.addEventListener("change", syncMasterEnglish);
@@ -2227,12 +2025,7 @@
     document.getElementById("scaleKey")?.addEventListener("change", syncSurIdentity);
     window.addEventListener("popstate", () => { if (!document.getElementById("home").classList.contains("hidden")) return; goHome(false); });
 
-    async function initApp() {
-      applyFontSize();
-      renderList();
-      await loadMasterLists();
-      await loadFromSheet(false);
-    }
+    async function initApp() { applyFontSize(); renderList(); await loadMasterLists(); await loadFromSheet(false); }
     initApp();
   </script>
 </body>

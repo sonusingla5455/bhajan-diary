@@ -1,54 +1,69 @@
-<header class="hero-header">
-  <div class="hero-inner">
-    <div class="deity-badge">
-      <img
-        src="https://drive.google.com/thumbnail?id=1h3Z8fBTXkt_EcR9x57OOl1A3ehsUBNbo&sz=w500"
-        alt="गणपति जी"
-        onerror="this.style.display='none'"
-      />
-      <span>ॐ गणेशाय नमः</span>
+<div class="app-shell">
+  <aside class="sidebar">
+    <div class="side-box">
+      <div class="brand-row">
+        <img
+          class="brand-deity"
+          src="https://drive.google.com/thumbnail?id=1h3Z8fBTXkt_EcR9x57OOl1A3ehsUBNbo&sz=w500"
+          alt="गणपति जी"
+          onerror="this.style.display='none'"
+        />
+        <div>
+          <div class="brand-title">मेरी भजन डायरी</div>
+          <div class="brand-sub">ॐ गणेशाय नमः</div>
+        </div>
+      </div>
+      <nav class="side-nav" aria-label="Sidebar navigation">
+        <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" class="side-link">
+          <span>🏠 Home</span><span class="side-count">{{ svc.totalCount() }}</span>
+        </a>
+        <a routerLink="/favorites" routerLinkActive="active" class="side-link">
+          <span>♥ Liked Bhajans</span><span class="side-count">{{ svc.favCount() }}</span>
+        </a>
+        <a routerLink="/today" routerLinkActive="active" class="side-link">
+          <span>≡ Today Queue</span><span class="side-count">{{ svc.todayCount() }}</span>
+        </a>
+      </nav>
+      <a routerLink="/add" class="side-add">＋ New Bhajan</a>
     </div>
-    <div class="hero-center">
-      <div class="hero-mantra">✦ भजन • कीर्तन • जागरण ✦</div>
-      <h1>मेरी भजन डायरी</h1>
-      <div class="hero-contact"><b>Doly Aggarwal</b> · <a href="tel:6002870499">📞 60028 70499</a></div>
+
+    <div class="side-box side-footer-info">
+      <div><b>Doly Aggarwal</b></div>
+      <div><a href="tel:6002870499">📞 60028 70499</a></div>
+      <div style="margin-top:6px;color:var(--text-dim)">ॐ हनुमते नमः • भजन • कीर्तन</div>
     </div>
-    <div class="deity-badge">
-      <img
-        src="https://drive.google.com/thumbnail?id=1yZVfQrOU0fVHZc5l7H2FSl918PFeEjkx&sz=w500"
-        alt="हनुमान जी"
-        onerror="this.style.display='none'"
-      />
-      <span>ॐ हनुमते नमः</span>
+  </aside>
+
+  <div class="main-panel">
+    <div class="mobile-header">
+      <div class="mobile-brand">
+        <img
+          src="https://drive.google.com/thumbnail?id=1h3Z8fBTXkt_EcR9x57OOl1A3ehsUBNbo&sz=w500"
+          alt="गणपति जी"
+          onerror="this.style.display='none'"
+        />
+        <div>
+          <h1>मेरी भजन डायरी</h1>
+          <div class="sub">Doly Aggarwal · 60028 70499</div>
+        </div>
+      </div>
+      <span class="sync-pill" [class.ok]="svc.syncState() === 'ok'" [class.err]="svc.syncState() === 'err'">{{ svc.syncLabel() }}</span>
     </div>
+
+    <main class="content">
+      <router-outlet></router-outlet>
+    </main>
   </div>
-</header>
-
-<div class="nav-shell">
-  <nav class="app-nav" aria-label="Primary navigation">
-    <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" class="nav-link">
-      All Bhajan <span class="nav-count">{{ svc.totalCount() }}</span>
-    </a>
-    <a routerLink="/favorites" routerLinkActive="active" class="nav-link">
-      ⭐ Fav <span class="nav-count">{{ svc.favCount() }}</span>
-    </a>
-    <a routerLink="/today" routerLinkActive="active" class="nav-link">
-      Today <span class="nav-count">{{ svc.todayCount() }}</span>
-    </a>
-  </nav>
 </div>
 
-<main>
-  <router-outlet></router-outlet>
-</main>
-
-<div class="dock-wrap">
-  <footer class="dock" aria-label="Quick actions">
-    <a routerLink="/" class="dock-btn">🏠 Home</a>
-    <a routerLink="/today" class="dock-btn">📋 Today</a>
-    <a routerLink="/add" class="dock-btn dock-cta">＋ नया भजन</a>
-  </footer>
-</div>
+<nav class="player-bar" aria-label="Mobile navigation">
+  <div class="player-inner">
+    <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" class="player-link">🏠 Home</a>
+    <a routerLink="/favorites" routerLinkActive="active" class="player-link">♥ Liked</a>
+    <a routerLink="/today" routerLinkActive="active" class="player-link">≡ Queue</a>
+    <a routerLink="/add" class="player-link new-cta">＋ Add</a>
+  </div>
+</nav>
 
 <div class="toast" [class.show]="toast.visible()" role="status" aria-live="polite">
   {{ toast.message() }}
