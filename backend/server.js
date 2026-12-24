@@ -74,7 +74,18 @@ function requireDb(_req, res, next) {
   next();
 }
 
-/* ---------- Health ---------- */
+/* ---------- Root & Health ---------- */
+app.get("/", (_req, res) => {
+  res.json({
+    ok: true,
+    service: "bhajan-diary-api",
+    database: mongoose.connection.readyState === 1 ? "mongodb-connected" : "mongodb-disconnected",
+    health: "/api/health",
+    bhajans: "/api/bhajans",
+    masters: "/api/masters",
+  });
+});
+
 app.get("/api/health", (_req, res) => {
   res.json({
     ok: true,

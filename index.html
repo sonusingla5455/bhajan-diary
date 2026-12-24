@@ -1533,7 +1533,9 @@
 
   <script>
     const API_URL = "https://script.google.com/macros/s/AKfycbziof2Fy2vPBIhCt-V8ASUE-YW6VOZzblnLOYs1yCQka3BqD4-l3yWcu-4dyrw0p5U/exec";
-    const BACKEND_API_URL = (location.hostname === "localhost" || location.hostname === "127.0.0.1") ? "http://localhost:3000/api" : "";
+    const BACKEND_API_URL = (location.hostname === "localhost" || location.hostname === "127.0.0.1")
+      ? "http://localhost:3000/api"
+      : "https://bhajan-diary-api.onrender.com/api";
     const LOCAL_KEY = "meri_bhajan_diary_v3";
     const MASTER_CACHE_KEY = "bhajan_master_cache_v1";
     const TODAY_KEY = "meri_bhajan_today_list_v1";
@@ -1846,6 +1848,18 @@
         populateMasterDropdowns();
       }
       try {
+        if (BACKEND_API_URL) {
+          const mRes = await fetch(`${BACKEND_API_URL}/masters`, { cache: "no-store" });
+          if (mRes.ok) {
+            const m = await mRes.json();
+            categoryMaster = Array.isArray(m.categories) ? m.categories : [];
+            singerMaster = Array.isArray(m.singers) ? m.singers : [];
+            surMaster = Array.isArray(m.surs) ? m.surs : [];
+            localStorage.setItem(MASTER_CACHE_KEY, JSON.stringify({ categories: categoryMaster, singers: singerMaster, surs: surMaster }));
+            populateMasterDropdowns();
+            return;
+          }
+        }
         const [c, s, r] = await Promise.all([
           fetch(API_URL + "?sheet=Category%20List", { cache: "no-store" }).then(x => x.json()),
           fetch(API_URL + "?sheet=Singer%20List", { cache: "no-store" }).then(x => x.json()),
@@ -1903,19 +1917,29 @@
       setSyncStatus("● Syncing…");
       if (!bhajans.length) document.getElementById("list").innerHTML = '<div class="empty-state"><span class="emoji">⏳</span>Loading bhajans…</div>';
       try {
-        const res = await fetch(API_URL + "?t=" + Date.now(), { cache: "no-store" });
-        if (!res.ok) throw new Error("HTTP " + res.status);
-        const data = await res.json();
+        let data = null;
+        if (BACKEND_API_URL) {
+          const bRes = await fetch(`${BACKEND_API_URL}/bhajans`, { cache: "no-store" });
+          if (bRes.ok) {
+            const bData = await bRes.json();
+            if (Array.isArray(bData)) data = bData;
+          }
+        }
+        if (!data) {
+          const res = await fetch(API_URL + "?t=" + Date.now(), { cache: "no-store" });
+          if (!res.ok) throw new Error("HTTP " + res.status);
+          data = await res.json();
+        }
         if (!Array.isArray(data)) throw new Error("Invalid data");
         bhajans = data.map(sheetToBhajan).filter(x => x.title.trim());
         saveLocal(); renderList();
         if (currentViewId && !document.getElementById("view").classList.contains("hidden")) viewBhajan(currentViewId, true);
         setSyncStatus("● Synced", "ok");
-        if (manual) showToast("✓ Synced with Google Sheet");
+        if (manual) showToast("✓ Synced with MongoDB");
       } catch {
         renderList(); setSyncStatus("Offline", "err");
         if (manual) showToast("Offline: could not sync");
-        if (!bhajans.length) document.getElementById("list").innerHTML = '<div class="empty-state"><span class="emoji">📡</span>Could not load from Google Sheet. Check internet and tap <b>↻ Sync</b>.</div>';
+        if (!bhajans.length) document.getElementById("list").innerHTML = '<div class="empty-state"><span class="emoji">📡</span>Could not load bhajans. Check internet and tap <b>↻ Sync</b>.</div>';
       }
     }
 
