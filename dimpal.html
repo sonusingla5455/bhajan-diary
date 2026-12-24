@@ -1436,6 +1436,24 @@
     </div>
   </div>
 
+  <div id="editPhotoModal" class="lightbox hidden" onclick="if(event.target===this) closeEditPhotoModal()">
+    <div class="card" style="width:100%;max-width:420px" onclick="event.stopPropagation()">
+      <h3 style="margin:0 0 10px;font-family:var(--font-display);font-size:22px;color:var(--maroon-deep)">✏️ Edit Photo Name</h3>
+      <form onsubmit="submitEditPhoto(event)">
+        <input type="hidden" id="epFile">
+        <label for="epTitle">Photo Title <span class="required">*</span></label>
+        <input id="epTitle" placeholder="जैसे: खाटू श्याम दरबार श्रृंगार" required>
+        <label for="epCaption">Caption (optional)</label>
+        <input id="epCaption" placeholder="e.g. Baba Shyam Darbar">
+        <div id="epErr" class="form-err hidden"></div>
+        <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:16px">
+          <button type="button" class="btn btn-soft" onclick="closeEditPhotoModal()">Cancel</button>
+          <button type="submit" id="epSaveBtn" class="btn btn-maroon">Save Name</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <div id="photoLightbox" class="lightbox hidden" onclick="closeLightbox()">
     <img id="lbImg" src="" alt="Preview" onclick="event.stopPropagation()">
     <div id="lbCap" class="lb-cap"></div>
@@ -2112,6 +2130,17 @@
           if (Array.isArray(data)) galleryPhotos = data;
         }
       } catch {}
+      try {
+        const mRes = await fetch(`${BACKEND_API_URL}/photos/meta`, { cache: "no-store" });
+        if (mRes.ok) {
+          const mData = await mRes.json();
+          const map = new Map((mData.items || []).map(x => [x.file, x]));
+          galleryPhotos = galleryPhotos.map(p => {
+            const ov = map.get(p.file);
+            return ov ? { ...p, title: ov.title || p.title, caption: ov.caption ?? p.caption } : p;
+          });
+        }
+      } catch {}
       renderPhotos();
     }
 
@@ -2132,14 +2161,59 @@
         </div>`;
         return;
       }
+      const admin = isAdmin();
       grid.innerHTML = arr.map((p, i) => `
         <article class="photo-card" onclick="openLightbox(${i}, '${escJs(photoTab)}')">
           <img src="${esc(p.file)}" alt="${esc(p.title || "Photo")}" loading="lazy">
-          <div class="p-body">
-            <h4>${esc(p.title || PHOTO_LABELS[p.category] || "Photo")}</h4>
-            ${p.caption ? `<p>${esc(p.caption)}</p>` : `<p>${esc(PHOTO_LABELS[p.category] || "")}</p>`}
+          <div class="p-body" style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px">
+            <div style="min-width:0">
+              <h4>${esc(p.title || PHOTO_LABELS[p.category] || "Photo")}</h4>
+              ${p.caption ? `<p>${esc(p.caption)}</p>` : `<p>${esc(PHOTO_LABELS[p.category] || "")}</p>`}
+            </div>
+            ${admin ? `<button type="button" class="btn btn-gold btn-sm" style="flex-shrink:0;padding:4px 10px;min-height:30px;font-size:11.5px" onclick="event.stopPropagation(); openEditPhotoModal('${escJs(p.file)}')">✎ Edit</button>` : ""}
           </div>
         </article>`).join("");
+    }
+
+    function openEditPhotoModal(file) {
+      if (!isAdmin()) return;
+      const p = galleryPhotos.find(x => x.file === file); if (!p) return;
+      document.getElementById("epFile").value = p.file;
+      document.getElementById("epTitle").value = p.title || "";
+      document.getElementById("epCaption").value = p.caption || "";
+      document.getElementById("epErr")?.classList.add("hidden");
+      document.getElementById("editPhotoModal")?.classList.remove("hidden");
+      setTimeout(() => document.getElementById("epTitle")?.focus(), 40);
+    }
+    function closeEditPhotoModal() { document.getElementById("editPhotoModal")?.classList.add("hidden"); }
+
+    async function submitEditPhoto(e) {
+      e.preventDefault();
+      const file = document.getElementById("epFile").value;
+      const title = document.getElementById("epTitle").value.trim();
+      const caption = document.getElementById("epCaption").value.trim();
+      const errEl = document.getElementById("epErr"), btn = document.getElementById("epSaveBtn");
+      errEl.classList.add("hidden");
+      if (!title) { errEl.textContent = "Photo title is required"; errEl.classList.remove("hidden"); return; }
+      btn.disabled = true; btn.textContent = "Saving…";
+      try {
+        const res = await fetch(`${BACKEND_API_URL}/admin/photos/meta`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json", Authorization: `Bearer ${authSession.token}` },
+          body: JSON.stringify({ file, title, caption })
+        });
+        const d = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(d.error || "Could not save photo name");
+        galleryPhotos = galleryPhotos.map(p => p.file === file ? { ...p, title: d.item.title, caption: d.item.caption } : p);
+        closeEditPhotoModal();
+        renderPhotos();
+        showToast("✓ Photo name updated!");
+      } catch (ex) {
+        errEl.textContent = ex.message || "Save failed";
+        errEl.classList.remove("hidden");
+      } finally {
+        btn.disabled = false; btn.textContent = "Save Name";
+      }
     }
 
     function openLightbox(idx, tab) {

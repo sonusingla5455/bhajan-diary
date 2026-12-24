@@ -8,6 +8,7 @@ const bcrypt = require("bcryptjs");
 const Bhajan = require("./models/Bhajan");
 const { Category, Singer, Sur } = require("./models/Master");
 const User = require("./models/User");
+const PhotoMeta = require("./models/PhotoMeta");
 
 const app = express();
 const PORT = Number(process.env.PORT || 3000);
@@ -213,6 +214,36 @@ app.delete("/api/admin/users/:username", requireDb, requireAuth, requireAdmin, a
   } catch (err) {
     console.error("DELETE /api/admin/users/:username failed:", err.message);
     res.status(500).json({ error: "Failed to delete user" });
+  }
+});
+
+/* ---------- Photo Metadata Overrides (tiny titles/captions in MongoDB; images stay in GitHub) ---------- */
+app.get("/api/photos/meta", requireDb, async (_req, res) => {
+  try {
+    const items = await PhotoMeta.find({}, { _id: 0 }).lean();
+    res.json({ ok: true, items });
+  } catch (err) {
+    console.error("GET /api/photos/meta failed:", err.message);
+    res.status(500).json({ error: "Failed to load photo metadata" });
+  }
+});
+
+app.put("/api/admin/photos/meta", requireDb, requireAuth, requireAdmin, async (req, res) => {
+  const file = String(req.body?.file || "").trim();
+  const title = String(req.body?.title || "").trim();
+  const caption = String(req.body?.caption || "").trim();
+  if (!file) return res.status(400).json({ error: "Photo file path is required" });
+  if (!title) return res.status(400).json({ error: "Photo title is required" });
+  try {
+    const saved = await PhotoMeta.findOneAndUpdate(
+      { file },
+      { $set: { file, title, caption } },
+      { new: true, upsert: true, projection: { _id: 0 } }
+    ).lean();
+    res.json({ ok: true, item: saved });
+  } catch (err) {
+    console.error("PUT /api/admin/photos/meta failed:", err.message);
+    res.status(500).json({ error: "Failed to save photo name" });
   }
 });
 
