@@ -303,8 +303,8 @@ app.delete("/api/admin/users/:username", requireDb, requireAuth, requireAdmin, a
   }
 });
 
-/* ---------- Photo Metadata Overrides (tiny titles/captions in MongoDB; images stay in GitHub) ---------- */
-app.get("/api/photos/meta", requireDb, async (_req, res) => {
+/* ---------- Photo Metadata Overrides (details + date + active status in MongoDB; images in GitHub) ---------- */
+app.get("/api/photos/meta", requireDb, async (req, res) => {
   try {
     const items = await PhotoMeta.find({}, { _id: 0 }).lean();
     res.json({ ok: true, items });
@@ -316,20 +316,28 @@ app.get("/api/photos/meta", requireDb, async (_req, res) => {
 
 app.put("/api/admin/photos/meta", requireDb, requireAuth, requireAdmin, async (req, res) => {
   const file = String(req.body?.file || "").trim();
-  const title = String(req.body?.title || "").trim();
-  const caption = String(req.body?.caption || "").trim();
+  const update = {};
+  if (typeof req.body?.title === "string") {
+    const t = req.body.title.trim();
+    if (!t) return res.status(400).json({ error: "Photo title is required" });
+    update.title = t;
+  }
+  if (typeof req.body?.caption === "string") update.caption = req.body.caption.trim();
+  if (typeof req.body?.eventDate === "string") update.eventDate = req.body.eventDate.trim();
+  if (typeof req.body?.category === "string" && req.body.category.trim()) update.category = req.body.category.trim().toLowerCase();
+  if (typeof req.body?.active === "boolean") update.active = req.body.active;
   if (!file) return res.status(400).json({ error: "Photo file path is required" });
-  if (!title) return res.status(400).json({ error: "Photo title is required" });
+  if (!Object.keys(update).length) return res.status(400).json({ error: "Nothing to update" });
   try {
     const saved = await PhotoMeta.findOneAndUpdate(
       { file },
-      { $set: { file, title, caption } },
+      { $set: { file, ...update } },
       { new: true, upsert: true, projection: { _id: 0 } }
     ).lean();
     res.json({ ok: true, item: saved });
   } catch (err) {
     console.error("PUT /api/admin/photos/meta failed:", err.message);
-    res.status(500).json({ error: "Failed to save photo name" });
+    res.status(500).json({ error: "Failed to save photo details" });
   }
 });
 
@@ -426,6 +434,7 @@ app.post("/api/admin/photos", requireAuth, requireAdmin, async (req, res) => {
   const mimeType = String(req.body?.mimeType || "image/jpeg").trim();
   const rawB64 = String(req.body?.dataBase64 || "").replace(/^data:image\/[a-zA-Z0-9+.-]+;base64,/, "");
 
+  const eventDate = String(req.body?.eventDate || new Date().toISOString().slice(0, 10)).trim();
   if (!category) return res.status(400).json({ error: "Category is required" });
   if (!title) return res.status(400).json({ error: "Photo title is required" });
   if (!rawB64) return res.status(400).json({ error: "Image data is required" });
@@ -439,13 +448,40 @@ app.post("/api/admin/photos", requireAuth, requireAdmin, async (req, res) => {
   }
 
   try {
+    // 1. Save image file to GitHub repo
     const entry = await commitPhotoToGitHub({ category, title, caption, dataBase64: rawB64 });
-    // Return GitHub raw URL so the photo previews immediately before Pages rebuild finishes
+
+    // 2. Save photo details (title, caption, date, uploader, active status) in MongoDB
+    if (mongoose.connection.readyState === 1) {
+      await PhotoMeta.findOneAndUpdate(
+        { file: entry.file },
+        {
+          $set: {
+            file: entry.file,
+            category,
+            title,
+            caption,
+            eventDate,
+            uploadedBy: req.user.username,
+            active: true,
+          },
+        },
+        { upsert: true, new: true }
+      );
+    }
+
     const previewUrl = `https://raw.githubusercontent.com/${GITHUB_REPO}/${GITHUB_BRANCH}/${entry.file.split("/").map(encodeURIComponent).join("/")}`;
     res.status(201).json({
       ok: true,
-      storage: "github",
-      item: { ...entry, previewUrl, uploaded: false },
+      storage: "github+mongodb-meta",
+      item: {
+        ...entry,
+        eventDate,
+        uploadedBy: req.user.username,
+        active: true,
+        previewUrl,
+        uploaded: false,
+      },
     });
   } catch (err) {
     console.error("POST /api/admin/photos (GitHub) failed:", err.message);

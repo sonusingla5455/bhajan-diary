@@ -1465,6 +1465,8 @@
         <input id="upTitle" placeholder="जैसे: खाटू श्याम दरबार श्रृंगार" required>
         <label for="upCaption">Caption (optional)</label>
         <input id="upCaption" placeholder="e.g. Kirtan Night">
+        <label for="upDate">Date</label>
+        <input id="upDate" type="date">
         <label for="upFile">Choose Image <span class="required">*</span></label>
         <input id="upFile" type="file" accept="image/*" required onchange="previewUploadPhoto(event)">
         <img id="upPreview" alt="Preview" class="hidden" style="width:100%;max-height:200px;object-fit:cover;border-radius:10px;margin-top:10px;border:1px solid var(--line-gold)">
@@ -1487,6 +1489,19 @@
         <input id="epTitle" placeholder="जैसे: खाटू श्याम दरबार श्रृंगार" required>
         <label for="epCaption">Caption (optional)</label>
         <input id="epCaption" placeholder="e.g. Baba Shyam Darbar">
+        <div class="form-grid-2">
+          <div>
+            <label for="epDate">Date</label>
+            <input id="epDate" type="date">
+          </div>
+          <div>
+            <label for="epActive">Status</label>
+            <select id="epActive">
+              <option value="true">Active</option>
+              <option value="false">Deactivated</option>
+            </select>
+          </div>
+        </div>
         <div id="epErr" class="form-err hidden"></div>
         <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:16px">
           <button type="button" class="btn btn-soft" onclick="closeEditPhotoModal()">Cancel</button>
@@ -2227,7 +2242,14 @@
           const map = new Map((mData.items || []).map(x => [x.file, x]));
           galleryPhotos = galleryPhotos.map(p => {
             const ov = map.get(p.file);
-            return ov ? { ...p, title: ov.title || p.title, caption: ov.caption ?? p.caption } : p;
+            return ov ? {
+              ...p,
+              title: ov.title || p.title,
+              caption: ov.caption ?? p.caption,
+              eventDate: ov.eventDate || p.eventDate || "",
+              active: ov.active !== false,
+              uploadedBy: ov.uploadedBy || p.uploadedBy || ""
+            } : { ...p, active: p.active !== false };
           });
         }
       } catch {}
@@ -2241,6 +2263,7 @@
       compressedUpload = null;
       document.getElementById("upTitle").value = "";
       document.getElementById("upCaption").value = "";
+      document.getElementById("upDate").value = new Date().toISOString().slice(0, 10);
       document.getElementById("upFile").value = "";
       document.getElementById("upPreview")?.classList.add("hidden");
       document.getElementById("upErr")?.classList.add("hidden");
@@ -2303,6 +2326,7 @@
       const category = document.getElementById("upCat").value;
       const title = document.getElementById("upTitle").value.trim();
       const caption = document.getElementById("upCaption").value.trim();
+      const eventDate = document.getElementById("upDate").value || new Date().toISOString().slice(0, 10);
       if (!title) { errEl.textContent = "Photo title is required"; errEl.classList.remove("hidden"); return; }
       if (!compressedUpload) { errEl.textContent = "Please choose an image file"; errEl.classList.remove("hidden"); return; }
       btn.disabled = true; btn.textContent = "Uploading…";
@@ -2310,7 +2334,7 @@
         const res = await fetch(`${BACKEND_API_URL}/admin/photos`, {
           method: "POST",
           headers: { "Content-Type": "application/json", Authorization: `Bearer ${authSession.token}` },
-          body: JSON.stringify({ category, title, caption, mimeType: compressedUpload.mimeType, dataBase64: compressedUpload.dataBase64 })
+          body: JSON.stringify({ category, title, caption, eventDate, mimeType: compressedUpload.mimeType, dataBase64: compressedUpload.dataBase64 })
         });
         const d = await res.json().catch(() => ({}));
         if (!res.ok) throw new Error(d.error || "Upload failed");
@@ -2351,7 +2375,11 @@
     function renderPhotos() {
       const grid = document.getElementById("photoGrid"); if (!grid) return;
       const activeKeys = new Set(photoCategories.map(c => c.key));
-      const arr = galleryPhotos.filter(p => (photoTab === "all" ? activeKeys.has(p.category) : p.category === photoTab));
+      const admin = isAdmin();
+      const arr = galleryPhotos.filter(p =>
+        (photoTab === "all" ? activeKeys.has(p.category) : p.category === photoTab) &&
+        (admin || p.active !== false)
+      );
       if (!arr.length) {
         const folder = photoTab === "all" ? "photos/" : `photos/${photoTab}/`;
         grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:30px;color:var(--muted)">
@@ -2360,13 +2388,13 @@
         </div>`;
         return;
       }
-      const admin = isAdmin();
       grid.innerHTML = arr.map((p, i) => `
-        <article class="photo-card" onclick="openLightbox(${i}, '${escJs(photoTab)}')">
+        <article class="photo-card" style="${p.active === false ? "opacity:0.62;border-style:dashed" : ""}" onclick="openLightbox(${i}, '${escJs(photoTab)}')">
           <img src="${esc(p.file)}" alt="${esc(p.title || "Photo")}" loading="lazy">
           <div class="p-body" style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px">
             <div style="min-width:0">
-              <h4>${esc(p.title || PHOTO_LABELS[p.category] || "Photo")}</h4>
+              <h4>${esc(p.title || PHOTO_LABELS[p.category] || "Photo")} ${p.active === false ? `<span class="badge status-off" style="font-size:10px">Inactive</span>` : ""}</h4>
+              ${p.eventDate ? `<p style="font-size:11px;color:var(--maroon);font-weight:700">📅 ${esc(p.eventDate)}</p>` : ""}
               ${p.caption ? `<p>${esc(p.caption)}</p>` : `<p>${esc(PHOTO_LABELS[p.category] || "")}</p>`}
             </div>
             ${admin ? `<div style="display:flex;gap:4px;flex-shrink:0"><button type="button" class="btn btn-gold btn-sm" style="padding:4px 9px;min-height:30px;font-size:11px" onclick="event.stopPropagation(); openEditPhotoModal('${escJs(p.file)}')">✎</button>${p.uploaded && p.id ? `<button type="button" class="btn btn-danger btn-sm" style="padding:4px 9px;min-height:30px;font-size:11px" onclick="event.stopPropagation(); deleteUploadedPhoto('${escJs(p.id)}')">✕</button>` : ""}</div>` : ""}
@@ -2380,6 +2408,8 @@
       document.getElementById("epFile").value = p.file;
       document.getElementById("epTitle").value = p.title || "";
       document.getElementById("epCaption").value = p.caption || "";
+      document.getElementById("epDate").value = p.eventDate || "";
+      document.getElementById("epActive").value = String(p.active !== false);
       document.getElementById("epErr")?.classList.add("hidden");
       document.getElementById("editPhotoModal")?.classList.remove("hidden");
       setTimeout(() => document.getElementById("epTitle")?.focus(), 40);
@@ -2391,6 +2421,8 @@
       const file = document.getElementById("epFile").value;
       const title = document.getElementById("epTitle").value.trim();
       const caption = document.getElementById("epCaption").value.trim();
+      const eventDate = document.getElementById("epDate").value || "";
+      const active = document.getElementById("epActive").value === "true";
       const errEl = document.getElementById("epErr"), btn = document.getElementById("epSaveBtn");
       errEl.classList.add("hidden");
       if (!title) { errEl.textContent = "Photo title is required"; errEl.classList.remove("hidden"); return; }
@@ -2399,14 +2431,14 @@
         const res = await fetch(`${BACKEND_API_URL}/admin/photos/meta`, {
           method: "PUT",
           headers: { "Content-Type": "application/json", Authorization: `Bearer ${authSession.token}` },
-          body: JSON.stringify({ file, title, caption })
+          body: JSON.stringify({ file, title, caption, eventDate, active })
         });
         const d = await res.json().catch(() => ({}));
-        if (!res.ok) throw new Error(d.error || "Could not save photo name");
-        galleryPhotos = galleryPhotos.map(p => p.file === file ? { ...p, title: d.item.title, caption: d.item.caption } : p);
+        if (!res.ok) throw new Error(d.error || "Could not save photo details");
+        galleryPhotos = galleryPhotos.map(p => p.file === file ? { ...p, title: d.item.title, caption: d.item.caption, eventDate: d.item.eventDate, active: d.item.active !== false } : p);
         closeEditPhotoModal();
         renderPhotos();
-        showToast("✓ Photo name updated!");
+        showToast("✓ Photo details updated!");
       } catch (ex) {
         errEl.textContent = ex.message || "Save failed";
         errEl.classList.remove("hidden");
