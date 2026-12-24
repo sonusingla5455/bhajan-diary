@@ -15,6 +15,7 @@ const CORS_ORIGIN = process.env.CORS_ORIGIN || "*";
 const MONGODB_URI = process.env.MONGODB_URI || "";
 const AUTH_SECRET = process.env.AUTH_SECRET || crypto.randomBytes(32).toString("hex");
 const TOKEN_TTL_MS = Number(process.env.TOKEN_TTL_HOURS || 24) * 60 * 60 * 1000;
+let lastDbError = "";
 
 app.use(
   cors({
@@ -87,10 +88,13 @@ app.get("/", (_req, res) => {
 });
 
 app.get("/api/health", (_req, res) => {
+  const connected = mongoose.connection.readyState === 1;
   res.json({
     ok: true,
     service: "bhajan-diary-backend",
-    database: mongoose.connection.readyState === 1 ? "mongodb-connected" : "mongodb-disconnected",
+    database: connected ? "mongodb-connected" : "mongodb-disconnected",
+    hasMongoUri: !!MONGODB_URI,
+    ...(connected || !lastDbError ? {} : { dbError: lastDbError }),
     timestamp: new Date().toISOString(),
   });
 });
@@ -264,11 +268,14 @@ async function start() {
   if (MONGODB_URI) {
     try {
       await mongoose.connect(MONGODB_URI);
+      lastDbError = "";
       console.log("Connected to MongoDB Atlas");
     } catch (err) {
+      lastDbError = String(err.message || "Connection failed").slice(0, 200);
       console.error("MongoDB connection failed:", err.message);
     }
   } else {
+    lastDbError = "MONGODB_URI environment variable is empty";
     console.warn("WARNING: MONGODB_URI is not set in backend/.env");
   }
 
