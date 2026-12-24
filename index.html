@@ -144,6 +144,20 @@
       color: var(--maroon-deep);
       box-shadow: 0 3px 10px rgba(0, 0, 0, 0.25);
     }
+    .lang-toggle {
+      border: 1px solid rgba(240, 203, 114, 0.55) !important;
+      background: rgba(255, 250, 240, 0.12) !important;
+      color: var(--gold-light) !important;
+      padding: 6px 12px !important;
+      font-size: 12px !important;
+      border-radius: 999px !important;
+      font-weight: 800 !important;
+      letter-spacing: 0.3px;
+    }
+    .lang-toggle:hover {
+      background: var(--gold-light) !important;
+      color: var(--maroon-deep) !important;
+    }
     .menu-toggle {
       display: none;
       width: 42px;
@@ -934,13 +948,14 @@
       </a>
       <button class="menu-toggle" type="button" aria-label="Toggle Menu" onclick="toggleMobileMenu()">☰</button>
       <div id="navLinks" class="nav-links">
-        <a href="#home" id="nav-home" class="active" onclick="navigate('home'); return false;">Home</a>
-        <a href="#photos" id="nav-photos" onclick="navigate('photos'); return false;">Photos</a>
-        <a href="#bhajan-diary" id="nav-bhajan-diary" onclick="navigate('bhajan-diary'); return false;">Bhajan Diary</a>
-        <a href="#contact" id="nav-contact" onclick="navigate('contact'); return false;">Contact Us</a>
-        <a href="#admin" id="nav-admin" class="hidden" onclick="navigate('admin'); return false;">Users</a>
-        <a href="#login" id="nav-login" onclick="navigate('login'); return false;">Login</a>
-        <button id="nav-logout" type="button" class="hidden" onclick="logout()">Logout</button>
+        <a href="#home" id="nav-home" class="active" data-i18n="nav_home" onclick="navigate('home'); return false;">Home</a>
+        <a href="#photos" id="nav-photos" data-i18n="nav_photos" onclick="navigate('photos'); return false;">Photos</a>
+        <a href="#bhajan-diary" id="nav-bhajan-diary" data-i18n="nav_diary" onclick="navigate('bhajan-diary'); return false;">Bhajan Diary</a>
+        <a href="#contact" id="nav-contact" data-i18n="nav_contact" onclick="navigate('contact'); return false;">Contact Us</a>
+        <a href="#admin" id="nav-admin" class="hidden" data-i18n="nav_users" onclick="navigate('admin'); return false;">Users</a>
+        <a href="#login" id="nav-login" data-i18n="nav_login" onclick="navigate('login'); return false;">Login</a>
+        <button id="nav-logout" type="button" class="hidden" data-i18n="nav_logout" onclick="logout()">Logout</button>
+        <button id="langToggleBtn" type="button" class="lang-toggle" onclick="toggleLanguage()">English</button>
       </div>
     </div>
   </nav>
@@ -953,13 +968,13 @@
         <div>
           <div class="hero-mantra">🙏 जय श्री श्याम • जय माता दी • जय बजरंग बली 🙏</div>
           <h1>SINGLA JAGRAN MANDAL</h1>
-          <div class="hero-tagline">भक्ति • श्रद्धा • विश्वास</div>
+          <div class="hero-tagline" data-i18n="tagline">भक्ति • श्रद्धा • विश्वास</div>
           <div class="hero-owner">SONU SINGLA</div>
           <a class="hero-phone" href="tel:+919034715455">📞 9034715455</a>
-          <div class="hero-jay">माता रानी की चौकी • जागरण • बाबा श्याम कीर्तन • बालाजी कीर्तन • सुंदरकांड पाठ</div>
+          <div class="hero-jay" data-i18n="hero_services">माता रानी की चौकी • जागरण • बाबा श्याम कीर्तन • बालाजी कीर्तन • सुंदरकांड पाठ</div>
           <div class="hero-actions">
-            <a href="#contact" class="btn btn-gold" onclick="navigate('contact'); return false;">📞 Contact Now</a>
-            <a href="#bhajan-diary" class="btn btn-outline-gold" onclick="navigate('bhajan-diary'); return false;">📖 Explore Bhajan Diary</a>
+            <a href="#contact" class="btn btn-gold" data-i18n="btn_contact_now" onclick="navigate('contact'); return false;">📞 Contact Now</a>
+            <a href="#bhajan-diary" class="btn btn-outline-gold" data-i18n="btn_explore_diary" onclick="navigate('bhajan-diary'); return false;">📖 Explore Bhajan Diary</a>
           </div>
           <div class="hero-deities">
             <div class="deity-mini">
@@ -992,52 +1007,52 @@
     <section class="section">
       <div class="container">
         <div class="section-head">
-          <span class="kicker">Our Religious Services</span>
-          <h2>🙏 हमारी प्रमुख धार्मिक सेवाएं 🙏</h2>
-          <p>पूरे भक्ति भाव, मधुर संगीत और अनुभवी कलाकारों के साथ हर धार्मिक कार्यक्रम का भव्य आयोजन।</p>
+          <span class="kicker" data-i18n="srv_kicker">Our Religious Services</span>
+          <h2 data-i18n="srv_heading">🙏 हमारी प्रमुख धार्मिक सेवाएं 🙏</h2>
+          <p data-i18n="srv_sub">पूरे भक्ति भाव, मधुर संगीत और अनुभवी कलाकारों के साथ हर धार्मिक कार्यक्रम का भव्य आयोजन।</p>
         </div>
         <div class="services-grid">
           <article class="service-card">
             <span class="service-icon">🪔</span>
-            <h3>माता रानी की चौकी एवं जागरण</h3>
-            <p>संपूर्ण भक्तिमय माहौल और भव्य दरबार सज्जा के साथ माता रानी की चौकी एवं विशाल जागरण।</p>
-            <a class="service-link" href="https://wa.me/919034715455?text=Booking%20enquiry%20for%20Mata%20Rani%20Ki%20Chowki%20%2F%20Jagran" target="_blank" rel="noopener">Book Now →</a>
+            <h3 data-i18n="s1_t">माता रानी की चौकी एवं जागरण</h3>
+            <p data-i18n="s1_d">संपूर्ण भक्तिमय माहौल और भव्य दरबार सज्जा के साथ माता रानी की चौकी एवं विशाल जागरण।</p>
+            <a class="service-link" data-i18n="book_now" href="https://wa.me/919034715455?text=Booking%20enquiry%20for%20Mata%20Rani%20Ki%20Chowki%20%2F%20Jagran" target="_blank" rel="noopener">Book Now →</a>
           </article>
           <article class="service-card">
             <span class="service-icon">🦚</span>
-            <h3>संकीर्तन – बाबा श्याम, बालाजी</h3>
-            <p>खाटू श्याम बाबा एवं श्री बालाजी महाराज का भव्य और मधुर संकीर्तन आयोजन।</p>
-            <a class="service-link" href="https://wa.me/919034715455?text=Booking%20enquiry%20for%20Baba%20Shyam%20%2F%20Balaji%20Kirtan" target="_blank" rel="noopener">Book Now →</a>
+            <h3 data-i18n="s2_t">संकीर्तन – बाबा श्याम, बालाजी</h3>
+            <p data-i18n="s2_d">खाटू श्याम बाबा एवं श्री बालाजी महाराज का भव्य और मधुर संकीर्तन आयोजन।</p>
+            <a class="service-link" data-i18n="book_now" href="https://wa.me/919034715455?text=Booking%20enquiry%20for%20Baba%20Shyam%20%2F%20Balaji%20Kirtan" target="_blank" rel="noopener">Book Now →</a>
           </article>
           <article class="service-card">
             <span class="service-icon">📖</span>
-            <h3>सुंदरकांड पाठ</h3>
-            <p>संगीतमय एवं विधि-विधान सहित संगीतमय सुंदरकांड पाठ का आयोजन।</p>
-            <a class="service-link" href="https://wa.me/919034715455?text=Booking%20enquiry%20for%20Sundarkand%20Path" target="_blank" rel="noopener">Book Now →</a>
+            <h3 data-i18n="s3_t">सुंदरकांड पाठ</h3>
+            <p data-i18n="s3_d">संगीतमय एवं विधि-विधान सहित संगीतमय सुंदरकांड पाठ का आयोजन।</p>
+            <a class="service-link" data-i18n="book_now" href="https://wa.me/919034715455?text=Booking%20enquiry%20for%20Sundarkand%20Path" target="_blank" rel="noopener">Book Now →</a>
           </article>
           <article class="service-card">
             <span class="service-icon">🙏</span>
-            <h3>हनुमान चालीसा पाठ</h3>
-            <p>सामूहिक संगीतमय हनुमान चालीसा पाठ एवं बालाजी आराधना।</p>
-            <a class="service-link" href="https://wa.me/919034715455?text=Booking%20enquiry%20for%20Hanuman%20Chalisa%20Path" target="_blank" rel="noopener">Book Now →</a>
+            <h3 data-i18n="s4_t">हनुमान चालीसा पाठ</h3>
+            <p data-i18n="s4_d">सामूहिक संगीतमय हनुमान चालीसा पाठ एवं बालाजी आराधना।</p>
+            <a class="service-link" data-i18n="book_now" href="https://wa.me/919034715455?text=Booking%20enquiry%20for%20Hanuman%20Chalisa%20Path" target="_blank" rel="noopener">Book Now →</a>
           </article>
           <article class="service-card">
             <span class="service-icon">🎵</span>
-            <h3>भजन संध्या</h3>
-            <p>परिवारिक एवं सामाजिक अवसरों पर मधुर भजन संध्या का विशेष आयोजन।</p>
-            <a class="service-link" href="https://wa.me/919034715455?text=Booking%20enquiry%20for%20Bhajan%20Sandhya" target="_blank" rel="noopener">Book Now →</a>
+            <h3 data-i18n="s5_t">भजन संध्या</h3>
+            <p data-i18n="s5_d">परिवारिक एवं सामाजिक अवसरों पर मधुर भजन संध्या का विशेष आयोजन।</p>
+            <a class="service-link" data-i18n="book_now" href="https://wa.me/919034715455?text=Booking%20enquiry%20for%20Bhajan%20Sandhya" target="_blank" rel="noopener">Book Now →</a>
           </article>
           <article class="service-card">
             <span class="service-icon">✨</span>
-            <h3>धार्मिक उत्सव एवं विशेष आयोजन</h3>
-            <p>नवरात्रि, जन्माष्टमी, एकादशी, शिवरात्रि व अन्य पावन उत्सवों पर विशेष भजन कार्यक्रम।</p>
-            <a class="service-link" href="https://wa.me/919034715455?text=Booking%20enquiry%20for%20Religious%20Festival%20Event" target="_blank" rel="noopener">Book Now →</a>
+            <h3 data-i18n="s6_t">धार्मिक उत्सव एवं विशेष आयोजन</h3>
+            <p data-i18n="s6_d">नवरात्रि, जन्माष्टमी, एकादशी, शिवरात्रि व अन्य पावन उत्सवों पर विशेष भजन कार्यक्रम।</p>
+            <a class="service-link" data-i18n="book_now" href="https://wa.me/919034715455?text=Booking%20enquiry%20for%20Religious%20Festival%20Event" target="_blank" rel="noopener">Book Now →</a>
           </article>
           <article class="service-card">
             <span class="service-icon">🌺</span>
-            <h3>अन्य सभी प्रकार के धार्मिक कार्यक्रम</h3>
-            <p>गृह प्रवेश, शुभ अवसर एवं सभी प्रकार के आध्यात्मिक आयोजनों के लिए संपर्क करें।</p>
-            <a class="service-link" href="https://wa.me/919034715455?text=Booking%20enquiry%20for%20Religious%20Program" target="_blank" rel="noopener">Book Now →</a>
+            <h3 data-i18n="s7_t">अन्य सभी प्रकार के धार्मिक कार्यक्रम</h3>
+            <p data-i18n="s7_d">गृह प्रवेश, शुभ अवसर एवं सभी प्रकार के आध्यात्मिक आयोजनों के लिए संपर्क करें।</p>
+            <a class="service-link" data-i18n="book_now" href="https://wa.me/919034715455?text=Booking%20enquiry%20for%20Religious%20Program" target="_blank" rel="noopener">Book Now →</a>
           </article>
         </div>
       </div>
@@ -1047,9 +1062,9 @@
     <section class="section" style="padding-top:10px">
       <div class="container">
         <div class="section-head">
-          <span class="kicker">Upcoming Events</span>
-          <h2>🙏 आगामी कार्यक्रम 🙏</h2>
-          <p>हमारे आने वाले जागरण, चौकी, संकीर्तन एवं पाठ कार्यक्रमों की जानकारी।</p>
+          <span class="kicker" data-i18n="ev_kicker">Upcoming Events</span>
+          <h2 data-i18n="ev_heading">🙏 आगामी कार्यक्रम 🙏</h2>
+          <p data-i18n="ev_sub">हमारे आने वाले जागरण, चौकी, संकीर्तन एवं पाठ कार्यक्रमों की जानकारी।</p>
         </div>
         <div id="programsList" class="program-grid"></div>
       </div>
@@ -1059,12 +1074,12 @@
     <section class="section" style="padding-top:10px">
       <div class="container">
         <div class="cta-banner">
-          <h2>किसी भी धार्मिक कार्यक्रम का आयोजन करवाने के लिए संपर्क करें।</h2>
-          <div class="sub">आपकी सेवा में सदैव तत्पर</div>
+          <h2 data-i18n="cta_heading">किसी भी धार्मिक कार्यक्रम का आयोजन करवाने के लिए संपर्क करें।</h2>
+          <div class="sub" data-i18n="cta_sub">आपकी सेवा में सदैव तत्पर</div>
           <div class="org">SINGLA JAGRAN MANDAL</div>
           <div class="ph">📞 9034715455</div>
           <div class="cta-btns">
-            <a href="tel:+919034715455" class="btn btn-gold">📞 Call Now</a>
+            <a href="tel:+919034715455" class="btn btn-gold" data-i18n="btn_call">📞 Call Now</a>
             <a href="https://wa.me/919034715455?text=Jai%20Shri%20Shyam!%20I%20want%20to%20enquire%20about%20a%20Jagran%20%2F%20Kirtan%20booking." target="_blank" rel="noopener noreferrer" class="btn btn-wa">💬 WhatsApp</a>
           </div>
         </div>
@@ -1076,8 +1091,8 @@
       <div class="container">
         <div class="section-head">
           <span class="kicker">YouTube Channel</span>
-          <h2>SCAN TO WATCH OUR BHAJANS</h2>
-          <p>हमारे नए भजन, लाइव कीर्तन और जागरण वीडियो देखने के लिए YouTube चैनल से जुड़ें।</p>
+          <h2 data-i18n="yt_heading">SCAN TO WATCH OUR BHAJANS</h2>
+          <p data-i18n="yt_sub">हमारे नए भजन, लाइव कीर्तन और जागरण वीडियो देखने के लिए YouTube चैनल से जुड़ें।</p>
         </div>
         <div class="yt-card">
           <div class="qr-box">
@@ -1121,9 +1136,9 @@
   <section id="page-photos" class="hidden section" style="padding-top:28px">
     <div class="container">
       <div class="section-head" style="margin-bottom:18px">
-        <span class="kicker">Photo Gallery</span>
-        <h2>📸 दरबार एवं कीर्तन झलकियाँ</h2>
-        <p>बाबा श्याम दरबार, माता रानी दरबार और हमारे कीर्तन कार्यक्रमों की तस्वीरें।</p>
+        <span class="kicker" data-i18n="ph_kicker">Photo Gallery</span>
+        <h2 data-i18n="ph_heading">📸 दरबार एवं कीर्तन झलकियाँ</h2>
+        <p data-i18n="ph_sub">बाबा श्याम दरबार, माता रानी दरबार और हमारे कीर्तन कार्यक्रमों की तस्वीरें।</p>
       </div>
       <div class="card">
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px">
@@ -1405,7 +1420,7 @@
   <footer class="site-footer">
     <div class="footer-inner">
       <div class="footer-left">SINGLA JAGRAN MANDAL</div>
-      <div class="footer-center">भक्ति • श्रद्धा • विश्वास</div>
+      <div class="footer-center" data-i18n="tagline">भक्ति • श्रद्धा • विश्वास</div>
       <div class="footer-right">Sonu Singla • <a href="tel:+919034715455">📞 9034715455</a></div>
     </div>
   </footer>
@@ -2874,8 +2889,117 @@
       } catch (e) { showToast(e.message); }
     }
 
+    /* ---------- Language Toggle (Hindi <-> English) ---------- */
+    const LANG_KEY = "sjm_lang";
+    let currentLang = localStorage.getItem(LANG_KEY) || "hi";
+
+    const I18N = {
+      hi: {
+        nav_home: "होम",
+        nav_photos: "फोटो",
+        nav_diary: "भजन डायरी",
+        nav_contact: "संपर्क",
+        nav_users: "यूज़र्स",
+        nav_login: "लॉगिन",
+        nav_logout: "लॉगआउट",
+        tagline: "भक्ति • श्रद्धा • विश्वास",
+        hero_services: "माता रानी की चौकी • जागरण • बाबा श्याम कीर्तन • बालाजी कीर्तन • सुंदरकांड पाठ",
+        btn_contact_now: "📞 संपर्क करें",
+        btn_explore_diary: "📖 भजन डायरी देखें",
+        srv_kicker: "हमारी सेवाएं",
+        srv_heading: "🙏 हमारी प्रमुख धार्मिक सेवाएं 🙏",
+        srv_sub: "पूरे भक्ति भाव, मधुर संगीत और अनुभवी कलाकारों के साथ हर धार्मिक कार्यक्रम का भव्य आयोजन।",
+        s1_t: "माता रानी की चौकी एवं जागरण",
+        s1_d: "संपूर्ण भक्तिमय माहौल और भव्य दरबार सज्जा के साथ माता रानी की चौकी एवं विशाल जागरण।",
+        s2_t: "संकीर्तन – बाबा श्याम, बालाजी",
+        s2_d: "खाटू श्याम बाबा एवं श्री बालाजी महाराज का भव्य और मधुर संकीर्तन आयोजन।",
+        s3_t: "सुंदरकांड पाठ",
+        s3_d: "संगीतमय एवं विधि-विधान सहित सुंदरकांड पाठ का आयोजन।",
+        s4_t: "हनुमान चालीसा पाठ",
+        s4_d: "सामूहिक संगीतमय हनुमान चालीसा पाठ एवं बालाजी आराधना।",
+        s5_t: "भजन संध्या",
+        s5_d: "पारिवारिक एवं सामाजिक अवसरों पर मधुर भजन संध्या का विशेष आयोजन।",
+        s6_t: "धार्मिक उत्सव एवं विशेष आयोजन",
+        s6_d: "नवरात्रि, जन्माष्टमी, एकादशी, शिवरात्रि व अन्य पावन उत्सवों पर विशेष भजन कार्यक्रम।",
+        s7_t: "अन्य सभी प्रकार के धार्मिक कार्यक्रम",
+        s7_d: "गृह प्रवेश, शुभ अवसर एवं सभी प्रकार के आध्यात्मिक आयोजनों के लिए संपर्क करें।",
+        book_now: "बुक करें →",
+        ev_kicker: "आगामी आयोजन",
+        ev_heading: "🙏 आगामी कार्यक्रम 🙏",
+        ev_sub: "हमारे आने वाले जागरण, चौकी, संकीर्तन एवं पाठ कार्यक्रमों की जानकारी।",
+        cta_heading: "किसी भी धार्मिक कार्यक्रम का आयोजन करवाने के लिए संपर्क करें।",
+        cta_sub: "आपकी सेवा में सदैव तत्पर",
+        btn_call: "📞 कॉल करें",
+        yt_heading: "भजन देखने के लिए स्कैन करें",
+        yt_sub: "हमारे नए भजन, लाइव कीर्तन और जागरण वीडियो देखने के लिए YouTube चैनल से जुड़ें।",
+        ph_kicker: "फोटो गैलरी",
+        ph_heading: "📸 दरबार एवं कीर्तन झलकियाँ",
+        ph_sub: "बाबा श्याम दरबार, माता रानी दरबार और हमारे कीर्तन कार्यक्रमों की तस्वीरें।"
+      },
+      en: {
+        nav_home: "Home",
+        nav_photos: "Photos",
+        nav_diary: "Bhajan Diary",
+        nav_contact: "Contact Us",
+        nav_users: "Users",
+        nav_login: "Login",
+        nav_logout: "Logout",
+        tagline: "Devotion • Faith • Trust",
+        hero_services: "Mata Rani Ki Chowki • Jagran • Baba Shyam Kirtan • Balaji Kirtan • Sundarkand Path",
+        btn_contact_now: "📞 Contact Now",
+        btn_explore_diary: "📖 Explore Bhajan Diary",
+        srv_kicker: "Our Religious Services",
+        srv_heading: "🙏 Our Major Religious Services 🙏",
+        srv_sub: "Grand devotional programs with soulful music and experienced artists.",
+        s1_t: "Mata Rani Ki Chowki & Jagran",
+        s1_d: "Grand Mata Rani Ki Chowki and Jagran with complete devotional ambience and darbar decor.",
+        s2_t: "Sankirtan – Baba Shyam & Balaji",
+        s2_d: "Soulful and majestic sankirtan programs of Khatu Shyam Baba and Shri Balaji Maharaj.",
+        s3_t: "Sundarkand Path",
+        s3_d: "Musical and traditional recitation of Sundarkand Path.",
+        s4_t: "Hanuman Chalisa Path",
+        s4_d: "Collective musical Hanuman Chalisa Path and Balaji worship.",
+        s5_t: "Bhajan Sandhya",
+        s5_d: "Melodious Bhajan Sandhya for family and community occasions.",
+        s6_t: "Religious Festivals & Special Events",
+        s6_d: "Special programs for Navratri, Janmashtami, Ekadashi, Shivratri and sacred festivals.",
+        s7_t: "All Other Religious Programs",
+        s7_d: "Contact us for Griha Pravesh, auspicious occasions, and spiritual gatherings.",
+        book_now: "Book Now →",
+        ev_kicker: "Upcoming Events",
+        ev_heading: "🙏 Upcoming Programs 🙏",
+        ev_sub: "Schedule of our upcoming Jagran, Chowki, Sankirtan and Path events.",
+        cta_heading: "Contact us to organize any religious program.",
+        cta_sub: "Always at your devotional service",
+        btn_call: "📞 Call Now",
+        yt_heading: "SCAN TO WATCH OUR BHAJANS",
+        yt_sub: "Subscribe to our YouTube channel for new bhajans, live kirtans, and jagran videos.",
+        ph_kicker: "Photo Gallery",
+        ph_heading: "📸 Darbar & Kirtan Highlights",
+        ph_sub: "Photos of Baba Shyam Darbar, Mata Rani Darbar, and our kirtan events."
+      }
+    };
+
+    function applyLanguage(lang) {
+      currentLang = lang === "en" ? "en" : "hi";
+      localStorage.setItem(LANG_KEY, currentLang);
+      document.documentElement.lang = currentLang;
+      const dict = I18N[currentLang];
+      document.querySelectorAll("[data-i18n]").forEach(el => {
+        const key = el.getAttribute("data-i18n");
+        if (dict[key]) el.textContent = dict[key];
+      });
+      const btn = document.getElementById("langToggleBtn");
+      if (btn) btn.textContent = currentLang === "hi" ? "English" : "हिंदी";
+    }
+
+    function toggleLanguage() {
+      applyLanguage(currentLang === "hi" ? "en" : "hi");
+    }
+
     /* ---------- Init ---------- */
     (async function init() {
+      applyLanguage(currentLang);
       updateAuthUI();
       const h = (location.hash || "#home").replace(/^#/, "");
       if (["home", "photos", "bhajan-diary", "contact", "admin", "login"].includes(h)) navigate(h, false);
