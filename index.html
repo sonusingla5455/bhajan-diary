@@ -1772,7 +1772,7 @@
     let categoryMaster = [], singerMaster = [], surMaster = [];
     let editId = null, currentViewId = null, favoritesOnly = false, selectedCategory = "", editWasInToday = false;
     let fontSizeLevel = Number(localStorage.getItem(FONT_KEY) || 0);
-    let toastTimer = null, lastPage = "home", autoScrollTimer = null;
+    let toastTimer = null, lastPage = "home", autoScrollTimer = null, speechRate = 0.95, isSpeaking = false;
 
     function safeParse(raw, fallback) { try { const v = JSON.parse(raw || "null"); return v === null ? fallback : v; } catch { return fallback; } }
     function saveLocal() { try { localStorage.setItem(LOCAL_KEY, JSON.stringify(bhajans)); } catch {} }
@@ -2106,8 +2106,68 @@
       }).join("");
     }
 
+    function stopVoiceRead() {
+      if ("speechSynthesis" in window) {
+        try { window.speechSynthesis.cancel(); } catch {}
+      }
+      isSpeaking = false;
+      const btn = document.getElementById("voiceReadBtn");
+      if (btn) { btn.textContent = "🔊 Read Aloud"; btn.className = "ghost btn-sm"; }
+    }
+
+    function pickHindiVoice() {
+      if (!("speechSynthesis" in window)) return null;
+      const voices = window.speechSynthesis.getVoices() || [];
+      return voices.find(v => /^hi(-|_)/i.test(v.lang))
+        || voices.find(v => /hindi|भारत/i.test(v.name))
+        || voices.find(v => /^en-IN/i.test(v.lang))
+        || null;
+    }
+
+    function toggleVoiceRead(id) {
+      if (!("speechSynthesis" in window)) {
+        showToast("Voice read is not supported in this browser");
+        return;
+      }
+      if (isSpeaking) {
+        stopVoiceRead();
+        return;
+      }
+      const x = bhajans.find(b => String(b.id) === String(id));
+      if (!x) return;
+
+      const parts = [x.title];
+      if (x.sthayi) parts.push("स्थायी। " + x.sthayi.trim());
+      getAntaraKeys(x).forEach(k => parts.push(`अंतरा ${k.slice(6)}। ` + String(x[k]).trim()));
+      const fullText = parts.join("\n\n");
+
+      stopVoiceRead();
+      const utter = new SpeechSynthesisUtterance(fullText);
+      utter.lang = "hi-IN";
+      utter.rate = speechRate;
+      const hv = pickHindiVoice();
+      if (hv) utter.voice = hv;
+
+      utter.onend = () => stopVoiceRead();
+      utter.onerror = () => { stopVoiceRead(); showToast("Could not start voice read"); };
+
+      isSpeaking = true;
+      const btn = document.getElementById("voiceReadBtn");
+      if (btn) { btn.textContent = "⏹ Stop Voice"; btn.className = "gold btn-sm"; }
+      window.speechSynthesis.speak(utter);
+    }
+
+    function setVoiceRate(rate) {
+      speechRate = Number(rate) || 0.95;
+      if (isSpeaking && currentViewId) {
+        toggleVoiceRead(currentViewId); // stop
+        toggleVoiceRead(currentViewId); // restart at new speed
+      }
+    }
+
     function showOnly(pageId, push = true) {
       stopAutoScroll();
+      stopVoiceRead();
       ["home", "todayPage", "form", "view"].forEach(id => document.getElementById(id)?.classList.toggle("hidden", id !== pageId));
       if (push && lastPage !== pageId) { try { history.pushState({ page: pageId }, "", ""); } catch {} }
       lastPage = pageId; window.scrollTo(0, 0);
@@ -2152,6 +2212,7 @@
           </div>
           <div class="lyrics-bar">
             <button type="button" id="autoScrollBtn" class="btn-sm" onclick="toggleAutoScroll()">▶ Auto-Scroll</button>
+            <button type="button" id="voiceReadBtn" class="ghost btn-sm" onclick="toggleVoiceRead('${idJs}')">🔊 Read Aloud</button>
             <button type="button" class="${x.favorite ? "gold" : "ghost"} btn-sm" onclick="toggleFav('${idJs}')">${x.favorite ? "♥ Liked" : "♡ Like"}</button>
             <button type="button" class="${inToday ? "btn-sm" : "ghost btn-sm"}" onclick="${inToday ? `removeFromToday('${idJs}')` : `addToToday('${idJs}')`}">${inToday ? "✓ In Queue" : "＋ Queue"}</button>
             <button type="button" class="ghost btn-sm" onclick="copyLyrics('${idJs}')">Copy Lyrics</button>
@@ -2174,6 +2235,12 @@
           <span class="font-lbl" id="fontSizeLbl">100%</span>
           <button type="button" class="ghost btn-sm" onclick="changeFontSize(1)">A+</button>
           <button type="button" class="ghost btn-sm" onclick="resetFontSize()">Reset</button>
+          <span style="font-size:12px;color:var(--text-sub);font-weight:700;margin-left:auto">Voice Speed</span>
+          <select aria-label="Voice speed" style="width:auto;padding:4px 8px;height:32px;font-size:12px;border-radius:999px" onchange="setVoiceRate(this.value)">
+            <option value="0.75" ${speechRate === 0.75 ? "selected" : ""}>0.75x</option>
+            <option value="0.95" ${speechRate === 0.95 ? "selected" : ""}>1x</option>
+            <option value="1.2" ${speechRate === 1.2 ? "selected" : ""}>1.2x</option>
+          </select>
         </div>
 
         <div class="lyrics-stage">
