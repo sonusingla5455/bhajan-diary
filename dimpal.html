@@ -1,0 +1,3124 @@
+<!DOCTYPE html>
+<html lang="hi">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>मेरी भजन डायरी</title>
+  <style>
+    :root {
+      --brand: #9b1c31;
+      --brand2: #b3293d;
+      --cream: #fbf7ee;
+      --ink: #2f2521;
+      --muted: #756a63;
+      --gold: #e8b23b;
+      --green: #2e8b57
+    }
+
+    * {
+      box-sizing: border-box
+    }
+
+    html {
+      scroll-behavior: smooth
+    }
+
+    body {
+      margin: 0;
+      font-family: Arial, "Noto Sans Devanagari", sans-serif;
+      background: var(--cream);
+      color: var(--ink);
+      padding-bottom: 74px
+    }
+
+    header {
+      background: linear-gradient(135deg, #fffaf0, #f7e9dc);
+      color: var(--brand);
+      padding: 10px 10px 8px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      border-bottom: 1px solid #ead7c6;
+      box-shadow: 0 2px 12px #6b302018
+    }
+
+    .header-inner {
+      max-width: 850px;
+      margin: auto;
+      display: grid;
+      grid-template-columns: 72px 1fr 72px;
+      align-items: center;
+      gap: 8px;
+      text-align: center
+    }
+
+    .header-side {
+      font-size: 10px;
+      font-weight: bold;
+      line-height: 1.2;
+      color: #8a1e2f
+    }
+
+    .header-deity {
+      width: 62px;
+      height: 62px;
+      object-fit: cover;
+      border-radius: 50%;
+      border: 2px solid #d5a13a;
+      background: #fff;
+      box-shadow: 0 2px 8px #0002
+    }
+
+    .header-center h1 {
+      margin: 0;
+      font-size: 24px;
+      line-height: 1.15;
+      color: var(--brand)
+    }
+
+    .header-center p {
+      margin: 3px 0 0;
+      font-size: 13px;
+      font-weight: bold;
+      color: #172b55
+    }
+
+    .contact {
+      font-size: 12px;
+      margin-top: 3px;
+      color: #172b55
+    }
+
+    .contact b {
+      color: var(--brand)
+    }
+
+    main {
+      max-width: 850px;
+      margin: auto;
+      padding: 10px
+    }
+
+    .card {
+      background: #fff;
+      border-radius: 15px;
+      padding: 12px;
+      margin-bottom: 10px;
+      box-shadow: 0 2px 10px #0000000d;
+      border: 1px solid #f0e6dc
+    }
+
+    input,
+    textarea,
+    select,
+    button {
+      width: 100%;
+      padding: 11px 12px;
+      border: 1px solid #ddd2c8;
+      border-radius: 10px;
+      font-size: 15px;
+      background: #fff;
+      color: var(--ink)
+    }
+
+    textarea {
+      min-height: 92px;
+      resize: vertical
+    }
+
+    button {
+      border: 0;
+      background: var(--brand);
+      color: #fff;
+      font-weight: bold;
+      cursor: pointer;
+      min-height: 44px
+    }
+
+    button.secondary {
+      background: #f4eee7;
+      color: #4b403a;
+      border: 1px solid #dfd4c9
+    }
+
+    button.danger {
+      background: #b3261e
+    }
+
+    .row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px
+    }
+
+    .hidden {
+      display: none
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
+      margin: 10px 0
+    }
+
+    .stat {
+      padding: 9px 5px;
+      border-radius: 12px;
+      text-align: center;
+      font-weight: bold;
+      background: #fff1c9;
+      border: 1px solid #f1dca1
+    }
+
+    .stat:nth-child(2) {
+      background: #fff0c8
+    }
+
+    .stat:nth-child(3) {
+      background: #def3df
+    }
+
+    .stat b {
+      font-size: 22px;
+      display: block;
+      color: #263f72
+    }
+
+    .home-nav {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
+      margin-bottom: 10px
+    }
+
+    .home-nav button {
+      background: #fff;
+      border: 1px solid #eadfd6;
+      color: #382d28;
+      box-shadow: 0 2px 8px #0000000a
+    }
+
+    .home-nav button strong {
+      display: block;
+      font-size: 18px;
+      color: var(--brand)
+    }
+
+    .search-box {
+      position: relative
+    }
+
+    .search-box input {
+      padding-left: 40px
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 13px;
+      top: 10px;
+      font-size: 21px
+    }
+
+    .filter-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 10px
+    }
+
+    .item {
+      background: #fff;
+      padding: 12px;
+      border: 1px solid #eee4dc;
+      border-radius: 13px;
+      margin: 8px 0;
+      cursor: pointer;
+      box-shadow: 0 2px 8px #00000008
+    }
+
+    .item h3 {
+      margin: 0 0 3px;
+      color: #182e5a;
+      font-size: 18px;
+      line-height: 1.35
+    }
+
+    .small {
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.55
+    }
+
+    .item .small strong {
+      color: #443831
+    }
+
+    .item-scale {
+      margin-top: 4px;
+      font-weight: bold;
+      color: #3e4c65
+    }
+
+    .list-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+      margin-top: 9px
+    }
+
+    .list-actions button {
+      min-height: 38px;
+      padding: 7px 8px;
+      font-size: 12px
+    }
+
+    .fav {
+      float: right;
+      font-size: 23px;
+      cursor: pointer
+    }
+
+    .today-added {
+      background: var(--green) !important;
+      color: #fff !important
+    }
+
+    .section-title {
+      color: #174f8a;
+      margin: 14px 0 7px;
+      font-size: 18px
+    }
+
+    .lyrics-box {
+      white-space: pre-wrap;
+      line-height: 1.95;
+      font-size: 17px;
+      background: #f9e9e5;
+      border-radius: 12px;
+      padding: 12px;
+      border: 1px solid #f0d8d2
+    }
+
+    .meta-card {
+      background: #fff;
+      border-radius: 15px;
+      padding: 14px;
+      border: 1px solid #eee4dc;
+      box-shadow: 0 2px 10px #0000000b
+    }
+
+    .view-head {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+      align-items: start
+    }
+
+    .view-title {
+      font-size: 23px;
+      line-height: 1.35;
+      color: #172e5a;
+      margin: 0
+    }
+
+    .view-meta {
+      font-size: 13px;
+      line-height: 1.7;
+      margin-top: 8px;
+      color: #4d443e
+    }
+
+    .view-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 12px
+    }
+
+    .view-actions button {
+      width: auto;
+      flex: 1;
+      min-width: 120px
+    }
+
+    .form-section-title {
+      font-size: 18px;
+      color: #174f8a;
+      margin: 16px 0 8px;
+      border-bottom: 1px solid #eee0d5;
+      padding-bottom: 5px
+    }
+
+    .required {
+      color: #b3261e
+    }
+
+    .field-note {
+      font-size: 11px;
+      color: #82766f;
+      margin: 3px 0 8px
+    }
+
+    .category-summary {
+      margin-top: 5px;
+      color: #555;
+      font-size: 12px
+    }
+
+    .font-page-control {
+      display: none !important
+    }
+
+    .font-controls {
+      display: flex;
+      gap: 7px;
+      justify-content: center;
+      align-items: center
+    }
+
+    .font-controls button {
+      width: auto;
+      min-width: 44px;
+      padding: 8px 11px
+    }
+
+    .font-size-label {
+      font-weight: bold;
+      min-width: 48px;
+      text-align: center
+    }
+
+    .app-footer {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 30;
+      background: linear-gradient(135deg, #a51f36, #8d182c);
+      padding: 8px 9px;
+      box-shadow: 0 -3px 12px #0003
+    }
+
+    .footer-inner {
+      max-width: 850px;
+      margin: auto;
+      display: grid;
+      grid-template-columns: 1fr auto 1.25fr;
+      gap: 7px;
+      align-items: center
+    }
+
+    .footer-inner button {
+      background: transparent;
+      border: 1px solid #ffffff80;
+      color: #fff;
+      min-height: 44px;
+      padding: 7px 10px
+    }
+
+    .footer-font {
+      display: flex;
+      gap: 4px;
+      align-items: center
+    }
+
+    .footer-font button {
+      width: 38px;
+      min-width: 38px;
+      padding: 4px
+    }
+
+    .footer-font span {
+      color: #fff;
+      font-weight: bold;
+      font-size: 12px;
+      min-width: 42px;
+      text-align: center
+    }
+
+    .footer-new {
+      font-size: 13px
+    }
+
+    .page-back {
+      margin-bottom: 8px;
+      font-weight: bold
+    }
+
+    .category-buttons {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px
+    }
+
+    .category-btn {
+      background: #fff3d6;
+      color: var(--ink);
+      border: 1px solid #ead7b0
+    }
+
+    .category-btn.active {
+      background: var(--brand);
+      color: #fff
+    }
+
+    .datalist-note {
+      font-size: 12px;
+      color: #777;
+      margin-top: 4px
+    }
+
+    @media(max-width:600px) {
+      body {
+        padding-bottom: 68px
+      }
+
+      .header-inner {
+        grid-template-columns: 50px 1fr 50px;
+        gap: 4px
+      }
+
+      .header-deity {
+        width: 44px;
+        height: 44px
+      }
+
+      .header-side {
+        font-size: 8px
+      }
+
+      .header-center h1 {
+        font-size: 20px
+      }
+
+      .contact {
+        font-size: 11px
+      }
+
+      .header-center p {
+        font-size: 11px
+      }
+
+      .card {
+        padding: 10px;
+        border-radius: 12px
+      }
+
+      .stats {
+        gap: 5px
+      }
+
+      .stat {
+        font-size: 11px;
+        padding: 8px 3px
+      }
+
+      .stat b {
+        font-size: 20px
+      }
+
+      .home-nav button {
+        font-size: 12px;
+        padding: 8px 4px
+      }
+
+      .home-nav button strong {
+        font-size: 15px
+      }
+
+      .item {
+        padding: 11px
+      }
+
+      .item h3 {
+        font-size: 16px
+      }
+
+      .small {
+        font-size: 12px
+      }
+
+      .row {
+        grid-template-columns: 1fr
+      }
+
+      .list-actions {
+        grid-template-columns: 1fr 1fr
+      }
+
+      .view-title {
+        font-size: 20px
+      }
+
+      .lyrics-box {
+        font-size: 18px;
+        line-height: 2
+      }
+
+      .footer-inner {
+        grid-template-columns: .8fr auto 1.25fr
+      }
+
+      .footer-inner button {
+        font-size: 12px;
+        padding: 6px
+      }
+
+      .footer-font button {
+        font-size: 15px
+      }
+
+      .footer-new {
+        font-size: 12px
+      }
+    }
+
+    .app-nav {
+      position: sticky;
+      top: 82px;
+      z-index: 19;
+      background: rgba(255, 255, 255, .97);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid #ead7c6;
+      box-shadow: 0 3px 12px #00000012;
+      padding: 7px 8px;
+    }
+
+    .app-nav-inner {
+      max-width: 850px;
+      margin: auto;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .app-nav button {
+      border: 1px solid #ead7c6;
+      background: #fffaf3;
+      color: #6f1b2d;
+      border-radius: 13px;
+      padding: 7px 5px;
+      font-weight: 700;
+      font-size: 13px;
+      line-height: 1.15;
+      box-shadow: 0 2px 7px #0000000a;
+      transition: .15s;
+    }
+
+    .app-nav button.active {
+      background: linear-gradient(135deg, #9b1c31, #7f1729);
+      color: #fff;
+      border-color: #7f1729;
+      box-shadow: 0 3px 9px #8b1e1e35;
+    }
+
+    .app-nav button strong {
+      display: inline-block;
+      font-size: 17px;
+      margin-right: 4px;
+      vertical-align: -2px;
+    }
+
+    .app-nav button span {
+      font-weight: 800;
+      margin-left: 3px;
+    }
+
+    @media(max-width:600px) {
+      .app-nav {
+        top: 66px;
+        padding: 5px 6px
+      }
+
+      .app-nav-inner {
+        gap: 5px
+      }
+
+      .app-nav button {
+        font-size: 11px;
+        padding: 8px 3px;
+        border-radius: 10px
+      }
+
+      .app-nav button strong {
+        font-size: 15px;
+        margin-right: 2px
+      }
+
+      .app-nav button span {
+        font-size: 11px
+      }
+    }
+
+    /* Clean mobile-app look */
+    body {
+      background: #faf8f3;
+      color: #18233b;
+      padding-bottom: 78px
+    }
+
+    header {
+      background: #fffaf0;
+      padding: 7px 8px 6px;
+      box-shadow: 0 1px 8px #00000014;
+      border-bottom: 1px solid #eadfce
+    }
+
+    .header-inner {
+      max-width: 480px;
+      grid-template-columns: 62px 1fr 62px;
+      gap: 4px
+    }
+
+    .header-deity {
+      width: 55px;
+      height: 55px;
+      border: 0;
+      box-shadow: none;
+      background: transparent
+    }
+
+    .header-side {
+      font-size: 8px;
+      color: #8b1e2f
+    }
+
+    .header-center h1 {
+      font-size: 22px;
+      letter-spacing: .2px
+    }
+
+    .contact {
+      font-size: 12px;
+      line-height: 1.35;
+      color: #16315f
+    }
+
+    .header-center:after {
+      content: "ॐ गणेशाय नमः  •  भजन • कीर्तन • जागरण";
+      display: block;
+      font-size: 8px;
+      color: #8b1e2f;
+      margin-top: 2px
+    }
+
+    .app-nav {
+      position: sticky;
+      top: 0;
+      padding: 5px 7px;
+      background: #fff;
+      border-bottom: 1px solid #eadfce;
+      box-shadow: 0 2px 7px #00000010
+    }
+
+    .app-nav-inner {
+      max-width: 480px;
+      gap: 5px
+    }
+
+    .app-nav button {
+      min-height: 42px;
+      padding: 6px 3px;
+      border-radius: 10px;
+      background: #fff;
+      color: #24324e;
+      border: 1px solid #e8dfd5;
+      font-size: 12px;
+      box-shadow: none
+    }
+
+    .app-nav button strong {
+      display: block;
+      font-size: 17px;
+      margin: 0 0 1px;
+      color: #9b1c31
+    }
+
+    .app-nav button span {
+      font-size: 11px;
+      color: #7b6b60
+    }
+
+    .app-nav button.active {
+      background: #9b1c31;
+      color: #fff;
+      border-color: #9b1c31
+    }
+
+    .app-nav button.active strong,
+    .app-nav button.active span {
+      color: #fff
+    }
+
+    main {
+      max-width: 480px;
+      padding: 8px 9px
+    }
+
+    .stats {
+      gap: 6px;
+      margin: 7px 0 9px
+    }
+
+    .stat {
+      padding: 9px 3px;
+      border-radius: 11px;
+      cursor: pointer;
+      box-shadow: 0 1px 5px #0000000b
+    }
+
+    .stat b {
+      font-size: 22px
+    }
+
+    .stat:nth-child(1) {
+      background: #dceaff;
+      border-color: #c7dcfa
+    }
+
+    .stat:nth-child(2) {
+      background: #fff0c8;
+      border-color: #f0dca6
+    }
+
+    .stat:nth-child(3) {
+      background: #dff4df;
+      border-color: #c5e9c5
+    }
+
+    .search-box {
+      padding: 8px;
+      margin-bottom: 8px
+    }
+
+    .search-box input {
+      border: 1px solid #ddd6cd;
+      background: #fff;
+      padding: 10px 10px 10px 38px
+    }
+
+    .filter-row {
+      gap: 6px;
+      margin-bottom: 8px
+    }
+
+    .filter-row select {
+      padding: 10px;
+      font-size: 13px
+    }
+
+    .card {
+      border-radius: 12px;
+      padding: 10px;
+      margin-bottom: 9px;
+      box-shadow: 0 1px 7px #0000000b;
+      border: 1px solid #eee5db
+    }
+
+    .item {
+      padding: 10px 9px;
+      border-radius: 11px;
+      margin: 7px 0;
+      box-shadow: 0 1px 6px #00000009
+    }
+
+    .item h3 {
+      font-size: 16px;
+      color: #152c58
+    }
+
+    .item-scale {
+      font-size: 12px
+    }
+
+    .small {
+      font-size: 12px
+    }
+
+    .list-actions {
+      gap: 5px
+    }
+
+    .list-actions button {
+      font-size: 11px;
+      min-height: 36px
+    }
+
+    .page-toolbar {
+      display: grid;
+      grid-template-columns: 44px 1fr auto;
+      gap: 7px;
+      align-items: center;
+      margin: -2px 0 8px
+    }
+
+    .page-toolbar h2 {
+      margin: 0;
+      text-align: center;
+      font-size: 18px;
+      color: #8b1e2f
+    }
+
+    .page-toolbar button {
+      min-height: 42px;
+      padding: 7px 9px
+    }
+
+    .page-toolbar .save-top {
+      background: #9b1c31;
+      color: #fff;
+      width: auto;
+      min-width: 66px
+    }
+
+    .form-section-title {
+      font-size: 17px;
+      margin: 13px 0 7px;
+      color: #174f8a
+    }
+
+    .form-section-title:first-of-type {
+      margin-top: 10px
+    }
+
+    label {
+      font-size: 13px;
+      margin: 7px 0 4px
+    }
+
+    input,
+    textarea,
+    select,
+    button {
+      font-size: 14px
+    }
+
+    textarea {
+      min-height: 70px
+    }
+
+    .category-summary {
+      font-size: 11px
+    }
+
+    .meta-card {
+      padding: 11px;
+      border-radius: 12px
+    }
+
+    .view-title {
+      font-size: 19px
+    }
+
+    .view-meta {
+      font-size: 12px
+    }
+
+    .view-actions button {
+      min-width: 0;
+      font-size: 11px;
+      min-height: 38px
+    }
+
+    .section-title {
+      font-size: 17px;
+      margin: 12px 0 6px
+    }
+
+    .lyrics-box {
+      font-size: 16px;
+      line-height: 1.85;
+      padding: 11px;
+      background: #f8e9e5
+    }
+
+    .app-footer {
+      padding: 7px 8px;
+      background: #9b1c31
+    }
+
+    .footer-inner {
+      max-width: 480px;
+      grid-template-columns: .8fr auto 1.25fr
+    }
+
+    .footer-inner button {
+      min-height: 42px;
+      font-size: 12px
+    }
+
+    .footer-new {
+      background: #fff !important;
+      color: #9b1c31 !important;
+      border: 1px solid #fff !important
+    }
+
+    @media(max-width:600px) {
+      .header-inner {
+        grid-template-columns: 58px 1fr 58px
+      }
+
+      .header-deity {
+        width: 52px;
+        height: 52px
+      }
+
+      .header-center h1 {
+        font-size: 20px
+      }
+
+      .app-nav {
+        position: sticky;
+        top: 0
+      }
+
+      .app-nav button {
+        font-size: 11px
+      }
+
+      .app-nav button strong {
+        font-size: 16px
+      }
+
+      .main {}
+    }
+  
+  .title-suggestion {
+    margin: 5px 0 8px;
+    padding: 8px;
+    border: 1px solid #f0d39a;
+    background: #fffaf0;
+    border-radius: 9px;
+  }
+  .title-suggestion.hidden { display: none; }
+  .title-suggestion-head {
+    font-size: 12px;
+    font-weight: 700;
+    color: #8a5a00;
+    margin-bottom: 5px;
+  }
+  .title-suggestion-item {
+    width: 100%;
+    min-height: 34px;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 7px;
+    margin: 3px 0;
+    text-align: left;
+    background: #fff;
+    border: 1px solid #eadfca;
+    color: #17356b;
+  }
+  .title-suggestion-item span:nth-child(2) { flex: 1; }
+  .suggestion-arrow { font-size: 20px; }
+  .title-suggestion-note { font-size: 10px; color: #777; margin-top: 5px; }
+
+  .reference-select { margin: 4px 0; }
+  .reference-box { margin: 12px 0; padding: 9px; border: 1px solid #e8dfd5; border-radius: 10px; background: #fffdf8; }
+  .reference-title { font-weight: 700; color: #17356b; font-size: 13px; margin-bottom: 5px; }
+  .reference-link { width: 100%; display: flex; align-items: center; gap: 6px; justify-content: space-between; text-align: left; min-height: 36px; margin: 4px 0; padding: 6px 8px; background: #fff; border: 1px solid #eadfd2; color: #17356b; }
+  .reference-link span { font-size: 20px; }
+</style>
+  <style id="exact-image-ui">
+    /* Exact clean mobile-app styling based on supplied reference image */
+    :root {
+      --brand: #a91d35;
+      --navy: #15356b;
+      --gold: #e9ad21;
+      --green: #198b3b;
+      --cream: #fffdf8
+    }
+
+    body {
+      background: #fbfaf6;
+      color: #172b4d;
+      max-width: none;
+      padding-bottom: 72px
+    }
+
+    header {
+      background: #fffdf5;
+      padding: 5px 8px 4px;
+      border-bottom: 1px solid #eadfd2;
+      box-shadow: 0 1px 5px #0001
+    }
+
+    .header-inner {
+      max-width: 430px;
+      grid-template-columns: 64px 1fr 64px;
+      gap: 2px
+    }
+
+    .header-deity {
+      width: 55px;
+      height: 55px;
+      object-fit: contain;
+      border: 0;
+      border-radius: 0;
+      box-shadow: none
+    }
+
+    .header-side {
+      font-size: 7px;
+      line-height: 1.1;
+      color: #a31d32
+    }
+
+    .header-center h1 {
+      font-size: 21px;
+      color: var(--brand);
+      font-weight: 800;
+      margin: 0
+    }
+
+    .contact {
+      font-size: 12px;
+      color: #17356b;
+      line-height: 1.25;
+      margin-top: 2px
+    }
+
+    .reference-picker { margin: 6px 0; }
+    .reference-search { width: 100%; height: 34px; margin-bottom: 4px; font-size: 12px; }
+    .reference-select { width: 100%; height: 38px; font-size: 12px; }
+
+    /* Reference has no separate navigation strip; the three tiles are the navigation. */
+    .app-nav {
+      display: none !important
+    }
+
+    main {
+      max-width: 430px;
+      padding: 7px 9px
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin: 7px 0 9px
+    }
+
+    .stat {
+      min-height: 84px;
+      border-radius: 10px;
+      padding: 8px 3px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      border: 1px solid transparent;
+      box-shadow: none;
+      font-size: 14px;
+      font-weight: 700
+    }
+
+    .stat b {
+      font-size: 27px;
+      line-height: 1;
+      margin-bottom: 5px;
+      color: var(--navy)
+    }
+
+    .stat:nth-child(1) {
+      background: #dceaff;
+      border-color: #c8dcfb;
+      color: #17356b
+    }
+
+    .stat:nth-child(2) {
+      background: #fff0c8;
+      border-color: #f2dda7;
+      color: #805500
+    }
+
+    .stat:nth-child(3) {
+      background: #dff4df;
+      border-color: #c7e8c7;
+      color: #16712f
+    }
+
+    .search-box {
+      background: transparent;
+      border: 0;
+      box-shadow: none;
+      padding: 6px 3px;
+      margin-bottom: 4px
+    }
+
+    .search-box input {
+      height: 45px;
+      border: 1px solid #d7d7d7;
+      border-radius: 10px;
+      font-size: 14px;
+      background: #fff;
+      padding-left: 39px
+    }
+
+    .search-icon {
+      top: 20px;
+      left: 15px;
+    }
+
+    .filter-row {
+      gap: 6px;
+      margin-bottom: 8px
+    }
+
+    .filter-row select {
+      height: 42px;
+      font-size: 13px;
+      border-radius: 9px;
+      background: #fff
+    }
+
+    .card {
+      background: #fff;
+      border: 1px solid #eee8df;
+      border-radius: 11px;
+      padding: 9px;
+      margin-bottom: 8px;
+      box-shadow: 0 1px 6px #0000000a
+    }
+
+    #listTitle {
+      font-size: 17px !important;
+      color: var(--navy) !important;
+      margin: 1px 0 6px !important
+    }
+
+    .item {
+      padding: 10px 9px 9px;
+      margin: 6px 0;
+      border-radius: 10px;
+      border: 1px solid #eee8df;
+      box-shadow: 0 1px 5px #00000009;
+      position: relative
+    }
+
+    .item h3 {
+      font-size: 16px;
+      line-height: 1.35;
+      color: var(--navy);
+      margin: 0 42px 2px 0
+    }
+
+    .item .small {
+      font-size: 12px;
+      line-height: 1.5;
+      color: #263d61
+    }
+
+    .item-scale {
+      font-size: 12px;
+      color: #17356b;
+      margin-top: 2px
+    }
+
+    .fav {
+      position: absolute;
+      right: 35px;
+      top: 14px;
+      font-size: 25px;
+      float: none;
+      color: var(--gold)
+    }
+
+    .item:after {
+      content: '›';
+      position: absolute;
+      right: 10px;
+      top: 39px;
+      font-size: 27px;
+      color: var(--navy)
+    }
+
+    .list-actions {
+      grid-template-columns: 1fr 1fr;
+      gap: 5px;
+      margin-top: 7px
+    }
+
+    .list-actions button {
+      min-height: 34px;
+      font-size: 11px;
+      padding: 5px
+    }
+
+    .today-added {
+      background: var(--green) !important;
+      color: #fff !important
+    }
+
+    /* New Bhajan */
+    .page-toolbar {
+      height: 43px;
+      display: grid;
+      grid-template-columns: 40px 1fr 68px;
+      align-items: center;
+      gap: 6px;
+      margin: -2px -1px 7px;
+      border-bottom: 1px solid #eee1d7;
+      padding-bottom: 5px
+    }
+
+    .page-toolbar h2 {
+      font-size: 18px;
+      color: var(--brand);
+      margin: 0;
+      text-align: center
+    }
+
+    .page-toolbar button {
+      min-height: 37px;
+      padding: 5px 7px
+    }
+
+    .page-toolbar .save-top {
+      background: var(--brand);
+      border-radius: 9px
+    }
+
+    label {
+      font-size: 12px;
+      color: #1d2d48;
+      margin: 6px 0 3px
+    }
+
+    input,
+    select,
+    textarea,
+    button {
+      font-size: 13px;
+      border-radius: 8px
+    }
+
+    input,
+    select {
+      height: 38px;
+      padding: 8px 10px
+    }
+
+    textarea {
+      min-height: 62px;
+      padding: 8px 10px
+    }
+
+    .form-section-title {
+      font-size: 17px;
+      color: #17609a;
+      border: 0;
+      margin: 10px 0 5px;
+      padding: 0
+    }
+
+    .field-note {
+      font-size: 10px
+    }
+
+    .category-summary {
+      height: 34px
+    }
+
+    #category {
+      height: auto;
+      min-height: 38px
+    }
+
+    /* View */
+    .meta-card {
+      padding: 10px;
+      border-radius: 11px
+    }
+
+    .view-title {
+      font-size: 19px;
+      color: var(--navy);
+      line-height: 1.35
+    }
+
+    .view-meta {
+      font-size: 12px;
+      line-height: 1.65
+    }
+
+    .view-actions {
+      gap: 6px;
+      margin-top: 8px
+    }
+
+    .view-actions button {
+      min-height: 36px;
+      font-size: 11px;
+      padding: 5px
+    }
+
+    .section-title {
+      font-size: 17px;
+      color: #17619b;
+      margin: 11px 0 5px
+    }
+
+    .lyrics-box {
+      font-size: 16px;
+      line-height: 1.8;
+      background: #f8e8e4;
+      border: 0;
+      border-radius: 11px;
+      padding: 11px
+    }
+
+    /* Bottom toolbar */
+    .app-footer {
+      background: var(--brand);
+      padding: 7px 8px
+    }
+
+    .footer-inner {
+      max-width: 430px;
+      grid-template-columns: 1fr auto 1.25fr;
+      gap: 7px
+    }
+
+    .footer-inner button {
+      min-height: 42px;
+      border-radius: 9px;
+      border: 1px solid #fff9;
+      background: transparent;
+      color: #fff;
+      font-size: 12px
+    }
+
+    .footer-new {
+      background: #fff !important;
+      color: var(--brand) !important;
+      border: 1px solid #fff !important
+    }
+
+    .footer-font {
+      border: 1px solid #fff9;
+      border-radius: 20px;
+      padding: 2px 4px
+    }
+
+    .footer-font button {
+      width: 35px;
+      min-width: 35px;
+      min-height: 34px;
+      border: 0;
+      padding: 3px
+    }
+
+    .footer-font span {
+      font-size: 12px
+    }
+
+    @media(max-width:600px) {
+      header {
+        padding-top: 4px
+      }
+
+      .header-inner {
+        grid-template-columns: 58px 1fr 58px
+      }
+
+      .header-deity {
+        width: 50px;
+        height: 50px
+      }
+
+      .header-center h1 {
+        font-size: 20px
+      }
+
+      .contact {
+        font-size: 11px
+      }
+
+      .header-side {
+        font-size: 7px
+      }
+
+      .stat {
+        min-height: 80px;
+        font-size: 12px
+      }
+
+      .stat b {
+        font-size: 25px
+      }
+
+      .item h3 {
+        font-size: 15px
+      }
+
+      .item:after {
+        top: 37px
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="header-side"><img class="header-deity"
+          src="https://drive.google.com/thumbnail?id=1h3Z8fBTXkt_EcR9x57OOl1A3ehsUBNbo&sz=w500" alt="गणपति जी">
+        <div>ॐ गणेशाय नमः</div>
+      </div>
+      <div class="header-center">
+        <h1>मेरी भजन डायरी</h1>
+        <div class="contact"><b>Doly Aggarwal</b> • 📞 60028 70499</div>
+      </div>
+      <div class="header-side"><img class="header-deity"
+          src="https://drive.google.com/thumbnail?id=1yZVfQrOU0fVHZc5l7H2FSl918PFeEjkx&sz=w500" alt="हनुमान जी">
+        <div>ॐ हनुमते नमः</div>
+      </div>
+    </div>
+  </header>
+  <div class="top-shell">
+    <nav class="app-nav">
+      <div class="app-nav-inner">
+        <button id="navAll" onclick="showAllBhajans()"><strong>📖</strong>All Bhajan <span
+            id="navAllCount">0</span></button>
+        <button id="navFav" onclick="showFavorites()"><strong>⭐</strong>Favourite <span
+            id="navFavCount">0</span></button>
+        <button id="navToday" onclick="showTodayList()"><strong>📋</strong>Today List <span
+            id="navTodayCount">0</span></button>
+      </div>
+    </nav>
+  </div>
+
+  <main>
+    <div id="home">
+      <div class="card search-box"><span class="search-icon">🔍</span><input id="search"
+          placeholder="Search bhajan (Hindi / English)..." oninput="renderList()"></div>
+      <div class="filter-row"><select id="categoryFilter" onchange="renderList()">
+          <option value="">सभी श्रेणियाँ</option>
+        </select><select id="singerFilter" onchange="renderList()">
+          <option value="">सभी गायक</option>
+        </select></div>
+      <div class="card">
+        <h2 id="listTitle" style="margin:0 0 8px;font-size:18px;color:#7f1d30">📖 All Bhajan</h2>
+        <div id="list"></div>
+      </div>
+    </div>
+
+    <div id="indexPage" class="hidden">
+      <div class="card">
+        <button class="secondary page-back" onclick="goHome()">← Back</button>
+        <h2>📖 Bhajan Index</h2>
+        <input id="indexSearch" placeholder="🔍 Hindi / English में खोजें..." oninput="renderIndex()">
+        <label>श्रेणी</label>
+        <select id="indexCategoryFilter" onchange="renderIndex()">
+          <option value="">सभी श्रेणियाँ</option>
+        </select>
+        <div id="indexList"></div>
+      </div>
+    </div>
+
+    <div id="todayPage" class="hidden">
+      <div class="card">
+        <button class="secondary page-back" onclick="goHome()">← Back</button>
+        <h2>📋 आज की भजन List</h2>
+        <div class="small">आज के कीर्तन / जागरण के भजन क्रम में</div>
+        <div id="todayList"></div>
+        <button class="secondary" onclick="clearTodayList()">🗑️ आज की List खाली करें</button>
+      </div>
+    </div>
+
+    <div id="form" class="hidden">
+      <div class="card">
+        <div class="page-toolbar"><button class="secondary" onclick="goHome()">←</button>
+          <h2 id="formTitle">➕ New Bhajan</h2><button class="save-top" aria-label="Save" title="Save" onclick="saveBhajan()">💾</button>
+        </div>
+        <label>भजन का नाम (Hindi) <span class="required">*</span></label>
+        <input id="title" placeholder="जैसे: मेरे सिर पे रख दो हाथ, सांवरे" oninput="handleTitleInput()">
+        <div id="titleSuggestion" class="title-suggestion hidden"></div>
+        <label>भजन का नाम (English) <span class="required">*</span></label>
+        <input id="titleEnglish" placeholder="Mere Sir Pe Rakh Do Hath, Sanware" oninput="markEnglishTitleEdited()">
+        <label>भगवान / श्रेणी <span class="required">*</span></label>
+        <select id="category" multiple size="5">
+          <option value="">Category चुनें</option>
+        </select>
+        <div class="field-note">एक से अधिक Category चुन सकते हैं • Hindi / English नाम अपने-आप दिखेंगे</div>
+        <input id="categoryEnglish" class="category-summary" readonly
+          placeholder="Hindi Category select करने पर English दिखेगा">
+
+        <div class="form-section-title">📖 Lyrics / बोल</div>
+        <label>स्थायी <span class="required">*</span></label><textarea id="sthayi"
+          placeholder="स्थायी यहाँ लिखें..."></textarea>
+        <div id="antaraContainer">
+          <label>अंतरा 1</label><textarea id="antara1"></textarea>
+          <label>अंतरा 2</label><textarea id="antara2"></textarea>
+          <label>अंतरा 3</label><textarea id="antara3"></textarea>
+          <label>अंतरा 4</label><textarea id="antara4"></textarea>
+        </div>
+        <button type="button" class="secondary" aria-label="Add Antara" title="Add Antara" onclick="addAntara()">➕</button>
+
+        <div class="form-section-title">🔗 Reference Bhajan</div>
+        <div class="field-note">अधिकतम 3 reference भजन चुनें • Search करके चुन सकते हैं • ये View में सबसे नीचे दिखाई देंगे</div>
+        <div class="reference-picker"><input id="referenceSearch1" class="reference-search" placeholder="🔍 Reference 1 search..." oninput="filterReferenceOptions(1)"><select id="reference1Id" class="reference-select"><option value="">Reference Bhajan 1 चुनें</option></select></div>
+        <div class="reference-picker"><input id="referenceSearch2" class="reference-search" placeholder="🔍 Reference 2 search..." oninput="filterReferenceOptions(2)"><select id="reference2Id" class="reference-select"><option value="">Reference Bhajan 2 चुनें</option></select></div>
+        <div class="reference-picker"><input id="referenceSearch3" class="reference-search" placeholder="🔍 Reference 3 search..." oninput="filterReferenceOptions(3)"><select id="reference3Id" class="reference-select"><option value="">Reference Bhajan 3 चुनें</option></select></div>
+        <div class="reference-picker"><input id="referenceSearch4" class="reference-search" placeholder="🔍 Reference 4 search..." oninput="filterReferenceOptions(4)"><select id="reference4Id" class="reference-select"><option value="">Reference Bhajan 4 चुनें</option></select></div>
+        <div class="reference-picker"><input id="referenceSearch5" class="reference-search" placeholder="🔍 Reference 5 search..." oninput="filterReferenceOptions(5)"><select id="reference5Id" class="reference-select"><option value="">Reference Bhajan 5 चुनें</option></select></div>
+
+        <div class="form-section-title">🎵 तर्ज</div>
+        <input id="tarz" placeholder="यह भजन किस गीत / भजन की तर्ज पर है?">
+
+        <label>▶️ YouTube Link</label><input id="youtube" type="url" placeholder="https://youtube.com/...">
+        <label>🎤 भजन गायक</label>
+        <select id="singer">
+          <option value="">Singer चुनें</option>
+        </select>
+        <input id="singerEnglish" class="category-summary" readonly
+          placeholder="Hindi Singer select करने पर English दिखेगा">
+        <label>🎼 सुर / Sur</label>
+        <select id="scaleKey">
+          <option value="">सुर चुनें</option>
+        </select>
+        <div id="scaleIdentity" class="category-summary"></div>
+        <label>Scale Type</label><select id="scaleType">
+          <option value="">Major / Minor चुनें</option>
+          <option>Major</option>
+          <option>Minor</option>
+        </select>
+        <label>BPM</label><input id="bpm" type="number" min="1" placeholder="जैसे: 100">
+        <label>राग</label><input id="raag" placeholder="जैसे: भैरवी">
+        <label>ताल</label><input id="taal" placeholder="जैसे: कहरवा">
+      </div>
+    </div>
+
+    <div id="view" class="hidden">
+      <div class="card">
+        <div id="viewFontControls" class="font-controls" style="display:flex;justify-content:center;gap:6px;margin-bottom:8px">
+          <button type="button" class="secondary" onclick="changeFontSize(-1)">A−</button>
+          <span class="font-size-label" style="display:flex;align-items:center;min-width:48px;justify-content:center">100%</span>
+          <button type="button" class="secondary" onclick="changeFontSize(1)">A+</button>
+          <button type="button" class="secondary" onclick="resetFontSize()">Reset</button>
+        </div>
+        <div id="viewContent"></div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="app-footer">
+    <div class="footer-inner">
+      <button aria-label="Back" title="Back" onclick="goHome()">←</button>
+      <button class="footer-new" aria-label="New Bhajan" title="New Bhajan" onclick="showAdd()">＋</button>
+    </div>
+  </footer>
+
+  <script>
+    const API_URL = "https://script.google.com/macros/s/AKfycby0ePsF9IPGTJoKyqDsLwu6QqyCtpnQ0W-TNE1y7OSGIAhkUrCAR_u3bg4J4clBr0aCUg/exec";
+    const LOCAL_KEY = "meri_bhajan_diary_v3";
+    let bhajans = JSON.parse(localStorage.getItem(LOCAL_KEY) || "[]");
+    let editId = null, favoritesOnly = false, selectedCategory = "", editWasInToday = false;
+
+    function saveLocal() { localStorage.setItem(LOCAL_KEY, JSON.stringify(bhajans)); }
+    function esc(s) { return String(s || "").replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;" }[m])); }
+
+    function sheetToBhajan(x) {
+      // Supports Google Sheet rows as well as already-normalized local objects.
+      const rawCategoryIds = String(x["Category ID"] || x.categoryIds || "").split(",").map(v => v.trim()).filter(Boolean);
+      const categoryRows = rawCategoryIds.map(id => categoryMaster.find(m => String(m.ID || "") === id)).filter(Boolean);
+      const categoryHindi = categoryRows.map(m => m["Category Hindi"] || "").filter(Boolean);
+      const categoryEnglish = categoryRows.map(m => m["Category English"] || "").filter(Boolean);
+
+      const singerId = String(x["Singer ID"] || x.singerId || "");
+      const singerRow = singerMaster.find(m => String(m.ID || "") === singerId);
+      const surId = String(x["Sur ID"] || x.surId || "");
+      const surRow = surMaster.find(m => String(m.ID || "") === surId);
+
+      const antaras = {};
+      Object.keys(x).forEach(k => {
+        const m = String(k).match(/^Antara (\d+)$/i);
+        if (m) antaras["antara" + m[1]] = x[k] || "";
+      });
+      Object.keys(x).forEach(k => {
+        if (/^antara\d+$/i.test(k) && !antaras[k.toLowerCase()]) antaras[k.toLowerCase()] = x[k] || "";
+      });
+
+      const title = x["Bhajan Name Hindi"] || x["Bhajan Name"] || x.title || x.name || x.bhajanName || "";
+      const titleEnglish = x["Bhajan Name English"] || x.titleEnglish || x.nameEnglish || "";
+      const fallbackCategory = x.category || x["Category Hindi"] || x.Category || "";
+      const fallbackCategoryEnglish = x.categoryEnglish || x["Category English"] || "";
+      const fallbackSinger = x.singer || x["Singer Hindi"] || x.Singer || "";
+      const fallbackSingerEnglish = x.singerEnglish || x["Singer English"] || "";
+      const scale = surRow ? (surRow["Sur / सुर"] || "") : (x.scale || x.scaleKey || x.Sur || x.Scale || "");
+      const identity = surRow ? (surRow["पहचान"] || "") : (x.scaleIdentity || x["Sur Identity"] || "");
+
+      return {
+        id: String(x.ID || x.id || ""),
+        title: String(title),
+        titleEnglish: String(titleEnglish),
+        category: categoryHindi.length ? categoryHindi.join(", ") : String(fallbackCategory),
+        categoryEnglish: categoryEnglish.length ? categoryEnglish.join(", ") : String(fallbackCategoryEnglish),
+        categoryIds: rawCategoryIds.join(","),
+        singer: singerRow ? (singerRow["Singer Hindi"] || "") : String(fallbackSinger),
+        singerEnglish: singerRow ? (singerRow["Singer English"] || "") : String(fallbackSingerEnglish),
+        singerId: singerId,
+        scale: String(scale),
+        scaleKey: String(scale),
+        scaleIdentity: String(identity),
+        surId: surId,
+        scaleType: String(x["Scale Type"] || x.scaleType || ""),
+        bpm: x.BPM || x.bpm || "",
+        sthayi: x.Sthayi || x.sthayi || "",
+        ...antaras,
+        favorite: String(x.Favourite ?? x.favorite ?? "").toUpperCase() === "TRUE" || x.favorite === true,
+        reference1Id: String(x["Reference 1 ID"] || x.reference1Id || x.reference1 || ""),
+        reference2Id: String(x["Reference 2 ID"] || x.reference2Id || x.reference2 || ""),
+        reference3Id: String(x["Reference 3 ID"] || x.reference3Id || x.reference3 || ""),
+        reference4Id: String(x["Reference 4 ID"] || x.reference4Id || x.reference4 || ""),
+        reference5Id: String(x["Reference 5 ID"] || x.reference5Id || x.reference5 || ""),
+        youtube: x.YouTube || x.youtube || "",
+        tarz: x.Tarz || x.tarz || x["तर्ज"] || "",
+        raag: x.Raag || x.raag || "",
+        taal: x.Taal || x.taal || ""
+      };
+    }
+
+    let categoryMaster = [];
+    let singerMaster = [];
+    let surMaster = [];
+
+    async function loadMasterLists() {
+      // Use cached master lists immediately for fast startup.
+      try {
+        const cached = JSON.parse(localStorage.getItem("bhajan_master_cache_v1") || "null");
+        if (cached) {
+          categoryMaster = Array.isArray(cached.categories) ? cached.categories : [];
+          singerMaster = Array.isArray(cached.singers) ? cached.singers : [];
+          surMaster = Array.isArray(cached.surs) ? cached.surs : [];
+          populateMasterDropdowns();
+        }
+      } catch (e) { console.warn("Master cache read failed", e); }
+
+      try {
+        const [c, s, r] = await Promise.all([
+          fetch(API_URL + "?sheet=Category%20List", { cache: "no-store" }).then(x => x.json()),
+          fetch(API_URL + "?sheet=Singer%20List", { cache: "no-store" }).then(x => x.json()),
+          fetch(API_URL + "?sheet=Sur%20List", { cache: "no-store" }).then(x => x.json())
+        ]);
+        categoryMaster = Array.isArray(c) ? c : [];
+        singerMaster = Array.isArray(s) ? s : [];
+        surMaster = Array.isArray(r) ? r : [];
+        localStorage.setItem("bhajan_master_cache_v1", JSON.stringify({
+          categories: categoryMaster, singers: singerMaster, surs: surMaster
+        }));
+        populateMasterDropdowns();
+      } catch (e) { console.error("Master list refresh failed", e); }
+    }
+
+    function populateMasterDropdowns() {
+      const cat = document.getElementById("category"), catEng = document.getElementById("categoryEnglish");
+      const singer = document.getElementById("singer"), singerEng = document.getElementById("singerEnglish");
+      const sur = document.getElementById("scaleKey"), identity = document.getElementById("scaleIdentity");
+      if (cat) {
+        cat.innerHTML = categoryMaster.slice().sort((a, b) => (Number(a["Sorting Order"] || 999) - Number(b["Sorting Order"] || 999)))
+          .map(x => `<option value="${esc(x["Category Hindi"] || "")}">${esc(x["Category Hindi"] || "")}</option>`).join("");
+      }
+      if (singer) { const old = singer.value; singer.innerHTML = '<option value="">Singer चुनें</option>' + singerMaster.sort((a, b) => (Number(a["Sorting Order"] || 999) - Number(b["Sorting Order"] || 999))).map(x => `<option value="${esc(x["Singer Hindi"] || "")}">${esc(x["Singer Hindi"] || "")}</option>`).join(""); singer.value = old; }
+      if (sur) { const old = sur.value; sur.innerHTML = '<option value="">सुर चुनें</option>' + surMaster.sort((a, b) => (Number(a["Sorting Order"] || 999) - Number(b["Sorting Order"] || 999))).map(x => `<option value="${esc(x["Sur / सुर"] || "")}">${esc(x["Sur / सुर"] || "")}</option>`).join(""); sur.value = old; }
+      syncMasterEnglish(); syncSurIdentity();
+    }
+    function syncMasterEnglish() {
+      const selected = [...document.getElementById("category").selectedOptions].map(o => o.value).filter(Boolean);
+      document.getElementById("categoryEnglish").value = selected.map(c => categoryMaster.find(x => String(x["Category Hindi"] || "") === c)).filter(Boolean).map(x => x["Category English"] || "").filter(Boolean).join(", ");
+      const s = document.getElementById("singer").value; const sm = singerMaster.find(x => String(x["Singer Hindi"] || "") === s); document.getElementById("singerEnglish").value = sm ? sm["Singer English"] || "" : "";
+    }
+    function syncSurIdentity() {
+      const v = document.getElementById("scaleKey").value; const sm = surMaster.find(x => String(x["Sur / सुर"] || "") === v); document.getElementById("scaleIdentity").textContent = sm ? "पहचान: " + (sm["पहचान"] || "") : "";
+    }
+    function addAntara() {
+      const container = document.getElementById("antaraContainer");
+      const nums = [...container.querySelectorAll("textarea")].map(t => Number((t.id.match(/antara(\d+)/) || [])[1])).filter(Boolean);
+      const n = (nums.length ? Math.max(...nums) : 0) + 1;
+      const label = document.createElement("label"); label.textContent = "अंतरा " + n;
+      const ta = document.createElement("textarea"); ta.id = "antara" + n;
+      container.append(label, ta);
+    }
+    function renderAntaras(obj, count) {
+      const container = document.getElementById("antaraContainer"); container.innerHTML = "";
+      const max = Math.max(4, count || 4);
+      for (let n = 1; n <= max; n++) {
+        const label = document.createElement("label"); label.textContent = "अंतरा " + n;
+        const ta = document.createElement("textarea"); ta.id = "antara" + n; ta.value = obj && obj["antara" + n] || "";
+        container.append(label, ta);
+      }
+    }
+    async function loadFromSheet() {
+      try {
+        if (!bhajans.length) {
+          document.getElementById("list").innerHTML = "<p>⏳ भजन load हो रहे हैं...</p>";
+        }
+        const response = await fetch(API_URL + "?t=" + Date.now(), { cache: "no-store" });
+        if (!response.ok) throw new Error("HTTP " + response.status);
+        const data = await response.json();
+        if (!Array.isArray(data)) throw new Error("Invalid data");
+        bhajans = data.map(sheetToBhajan).filter(x => x.title.trim());
+        saveLocal();
+        renderList();
+      } catch (err) {
+        console.error("Sheet load failed", err);
+        renderList();
+        if (!bhajans.length) {
+          document.getElementById("list").innerHTML = "<p>Google Sheet से data load नहीं हो पाया। कृपया internet और Web App URL check करें।</p>";
+        }
+      }
+    }
+
+function postToSheet(payload) {
+    return fetch(API_URL, {
+        method: "POST",
+        headers: {
+            "Content-Type": "text/plain;charset=utf-8"
+        },
+        body: JSON.stringify(payload)
+    })
+    .then(response => response.json())
+    .then(result => {
+        console.log("Google Sheet Response:", result);
+        return result;
+    })
+    .catch(error => {
+        console.error("Google Sheet Error:", error);
+        throw error;
+    });
+}
+
+    function makePayload(x, action = "save") {
+      const payload = {
+        action, id: x.id, title: x.title, titleEnglish: x.titleEnglish || "",
+        category: x.category || "", categoryEnglish: x.categoryEnglish || "", categoryIds: x.categoryIds || "",
+        singer: x.singer || "", singerEnglish: x.singerEnglish || "", singerId: x.singerId || "",
+        scale: x.scale || x.scaleKey || "", scaleKey: x.scaleKey || "", surId: x.surId || "", scaleType: x.scaleType || "",
+        bpm: x.bpm || "", sthayi: x.sthayi || "", favorite: !!x.favorite,
+        reference1Id: x.reference1Id || "", reference2Id: x.reference2Id || "", reference3Id: x.reference3Id || "", reference4Id: x.reference4Id || "", reference5Id: x.reference5Id || "",
+        youtube: x.youtube || "", tarz: x.tarz || "", raag: x.raag || "", taal: x.taal || ""
+      };
+      Object.keys(x).forEach(k => { if (/^antara\d+$/.test(k)) payload[k] = x[k] || ""; });
+      return payload;
+    }
+
+    function updateCategories() {
+      const cats = [...new Set(bhajans.flatMap(x => String(x.category || "").split(",").map(v => v.trim()).filter(Boolean)))].sort();
+      const el = document.getElementById("categoryFilter");
+      const old = el.value;
+      el.innerHTML = '<option value="">सभी श्रेणियाँ</option>' + cats.map(c => `<option>${esc(c)}</option>`).join("");
+      el.value = cats.includes(old) ? old : "";
+      const catCount = document.getElementById("catCount"); if (catCount) catCount.textContent = cats.length;
+      // document.getElementById("total").textContent=bhajans.length;
+      // document.getElementById("favCount").textContent=bhajans.filter(x=>x.favorite).length;
+      const sf = document.getElementById("singerFilter"); if (sf) { const oldS = sf.value; const singers = [...new Set(bhajans.map(x => String(x.singer || "").trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b, "hi")); sf.innerHTML = '<option value="">सभी गायक</option>' + singers.map(v => `<option value="${esc(v)}">${esc(v)}</option>`).join(""); sf.value = singers.includes(oldS) ? oldS : ""; }
+    }
+
+
+    function renderCategoryButtons() {
+      const el = document.getElementById("categoryButtons"); if (!el) return;
+      const cats = [...new Set(bhajans.flatMap(x => String(x.category || "").split(",").map(v => v.trim()).filter(Boolean)))].sort((a, b) => a.localeCompare(b, "hi"));
+      el.innerHTML = `<button class="category-btn ${selectedCategory === "" ? "active" : ""}" onclick="selectCategory('')">🏷️ सभी (${bhajans.length})</button>` + cats.map(c => { const n = bhajans.filter(x => String(x.category || "").split(",").map(v => v.trim()).includes(c)).length; return `<button class="category-btn ${selectedCategory === c ? "active" : ""}" onclick="selectCategory(${JSON.stringify(c)})">🏷️ ${esc(c)} (${n})</button>` }).join("");
+    }
+    function selectCategory(cat) { selectedCategory = cat; favoritesOnly = false; document.getElementById("search").value = ""; renderList(); }
+
+    function isInToday(id) { return todayList.some(x => String(x) === String(id)); }
+    function todayButton(id) { return isInToday(id) ? `<button class="today-added" onclick="event.stopPropagation(); removeFromToday('${id}')">✅ </button>` : `<button onclick="event.stopPropagation(); addToToday('${id}')">📋 Today में Add</button>`; }
+    function listActions(x) { return `<div class="quick-icons" onclick="event.stopPropagation()"><button class="quick-icon ${x.favorite ? "fav-on" : ""}" aria-label="Favourite" title="${x.favorite ? "Remove Favourite" : "Add Favourite"}" onclick="event.stopPropagation();toggleFav('${x.id}')">${x.favorite ? "★" : "☆"}</button><button class="quick-icon ${isInToday(x.id) ? "today-on" : ""}" aria-label="Today List" title="${isInToday(x.id) ? "Remove from Today" : "Add to Today"}" onclick="event.stopPropagation();${isInToday(x.id) ? `removeFromToday('${x.id}')` : `addToToday('${x.id}')`}">${isInToday(x.id) ? "▣" : "□"}</button></div>`; }
+    let fontSizeLevel = Number(localStorage.getItem("bhajan_font_size_level") || 0);
+    function isBhajanViewVisible() {
+      const root = document.getElementById("view");
+      return !!root && !root.classList.contains("hidden");
+    }
+    function applyFontSize() {
+      if (!isBhajanViewVisible()) return;
+      const root = document.getElementById("view");
+      const size = Math.max(80, Math.min(140, 100 + fontSizeLevel * 10));
+      root.querySelectorAll("#viewContent .lyrics-box").forEach(el => {
+        if (!el.dataset.baseFontSize) el.dataset.baseFontSize = getComputedStyle(el).fontSize;
+        const base = parseFloat(el.dataset.baseFontSize) || 16;
+        el.style.fontSize = (base * size / 100) + "px";
+      });
+      root.querySelectorAll("#viewFontControls .font-size-label").forEach(el => el.textContent = size + "%");
+    }
+    function changeFontSize(step) {
+      if (!isBhajanViewVisible()) return;
+      fontSizeLevel = Math.max(-2, Math.min(4, fontSizeLevel + step));
+      localStorage.setItem("bhajan_font_size_level", String(fontSizeLevel));
+      applyFontSize();
+    }
+    function resetFontSize() {
+      if (!isBhajanViewVisible()) return;
+      fontSizeLevel = 0;
+      localStorage.setItem("bhajan_font_size_level", "0");
+      document.querySelectorAll("#viewContent .lyrics-box").forEach(el => {
+        el.style.fontSize = "";
+        delete el.dataset.baseFontSize;
+      });
+      applyFontSize();
+    }
+
+    function renderList() {
+      updateCategories();
+      updateNavCounts();
+      const tc = document.getElementById("todayCount"); if (tc) tc.textContent = todayList.length;
+      const q = (document.getElementById("search")?.value || "").toLowerCase().trim();
+      const cat = document.getElementById("categoryFilter")?.value || "";
+      const singer = document.getElementById("singerFilter")?.value || "";
+      const arr = bhajans.filter(x =>
+        (!q || [x.title, x.titleEnglish, x.category, x.singer, x.sthayi, x.antara1, x.antara2, x.antara3, x.antara4, x.antara5].join(" ").toLowerCase().includes(q)) &&
+        (!cat || String(x.category || "").split(",").map(v => v.trim()).includes(cat)) &&
+        (!singer || String(x.singer || "") === singer) &&
+        (!selectedCategory || String(x.category || "").split(",").map(v => v.trim()).includes(selectedCategory)) &&
+        (!favoritesOnly || x.favorite)
+      );
+      const titleEl = document.getElementById("listTitle");
+      if (titleEl) titleEl.textContent = favoritesOnly ? "⭐ Favorites भजन" : "📖 मेरे भजन";
+      const listEl = document.getElementById("list");
+      if (!listEl) return;
+      listEl.innerHTML = arr.length ? arr.map(x => `
+        <div class="item" onclick="viewBhajan('${x.id}')">
+          <div class="item-icons" onclick="event.stopPropagation()">
+            <button class="icon-btn ${x.favorite ? "filled" : "empty"}" title="Favourite" onclick="toggleFav('${x.id}')">${x.favorite ? "⭐" : "☆"}</button>
+            <button class="icon-btn today-icon ${isInToday(x.id) ? "filled" : "empty"}" title="Today List" onclick="${isInToday(x.id) ? `removeFromToday('${x.id}')` : `addToToday('${x.id}')`}">${isInToday(x.id) ? "🗓️" : "📋"}</button>
+          </div>
+          <h3>${esc(x.title)}</h3>
+          ${x.titleEnglish ? `<div class="small">${esc(x.titleEnglish)}</div>` : ""}
+          <div class="small"><b>Category:</b> ${esc(x.category || "बिना श्रेणी")}${x.categoryEnglish ? " / " + esc(x.categoryEnglish) : ""}</div>
+          ${x.scale ? `<div class="small item-scale"><b>Scale:</b> ${esc(x.scale)}${x.scaleType ? " " + esc(x.scaleType) : ""}${x.bpm ? " • BPM - " + esc(x.bpm) : ""}</div>` : ""}
+        </div>`).join("") : "<p>कोई भजन नहीं मिला।</p>";
+    }
+
+    function setNavActive(which) {
+      ["navAll", "navFav", "navToday"].forEach(id => document.getElementById(id)?.classList.remove("active"));
+      if (which) document.getElementById(which)?.classList.add("active");
+    }
+    function updateNavCounts() {
+      const all = document.getElementById("navAllCount"), fav = document.getElementById("navFavCount"), today = document.getElementById("navTodayCount");
+      if (all) all.textContent = bhajans.length;
+      if (fav) fav.textContent = bhajans.filter(x => x.favorite).length;
+      if (today) today.textContent = todayList.length;
+    }
+    function showHomeList() {
+      document.getElementById("home").classList.remove("hidden");
+      document.getElementById("indexPage").classList.add("hidden");
+      document.getElementById("todayPage").classList.add("hidden");
+      document.getElementById("form").classList.add("hidden");
+      document.getElementById("view").classList.add("hidden");
+    }
+
+    function showIndex() {
+      setNavActive("");
+      const ic = document.getElementById("indexCategoryFilter");
+      if (ic) {
+        const cats = [...new Set(bhajans.flatMap(x => String(x.category || "").split(",").map(v => v.trim()).filter(Boolean)))].sort((a, b) => a.localeCompare(b, "hi"));
+        ic.innerHTML = '<option value="">सभी श्रेणियाँ</option>' + cats.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join("");
+      }
+      document.getElementById("home").classList.add("hidden");
+      document.getElementById("form").classList.add("hidden");
+      document.getElementById("view").classList.add("hidden");
+      document.getElementById("indexPage").classList.remove("hidden");
+      document.getElementById("indexSearch").value = "";
+      renderIndex();
+      window.scrollTo(0, 0);
+    }
+    function renderIndex() {
+      const q = (document.getElementById("indexSearch").value || "").trim().toLowerCase();
+      const cat = (document.getElementById("indexCategoryFilter")?.value || "").trim();
+      const arr = bhajans.filter(x => {
+        const h = String(x.title || "").toLowerCase();
+        const e = String(x.titleEnglish || "").toLowerCase();
+        return (!q || h.includes(q) || e.includes(q)) &&
+          (!cat || String(x.category || "").split(",").map(v => v.trim()).includes(cat));
+      }).slice().sort((a, b) => {
+        const A = String(a.titleEnglish || a.title || "").trim();
+        const B = String(b.titleEnglish || b.title || "").trim();
+        return new Intl.Collator(["en", "hi"], { numeric: true, sensitivity: "base" }).compare(A, B);
+      });
+      document.getElementById("indexList").innerHTML = arr.length
+        ? arr.map((x, i) => `<div class="item" onclick="viewBhajan('${x.id}')">
+      <b>${i + 1}. ${esc(x.title)}</b>
+      ${x.titleEnglish ? `<div class="small">English: ${esc(x.titleEnglish)}</div>` : ""}
+      <div class="small">${esc(x.category || "बिना श्रेणी")}${x.singer ? " • 🎤 " + esc(x.singer) + (x.singerEnglish ? " / " + esc(x.singerEnglish) : "") : ""}${x.scale ? " • 🎼 " + esc(x.scale) + " / " + esc(scaleEnglish(x.scale)) : ""}</div>
+    </div>`).join("")
+        : "<p>कोई भजन नहीं मिला।</p>";
+    }
+
+    function populateReferenceOptions(selected = []) {
+      const ids = ["reference1Id", "reference2Id", "reference3Id", "reference4Id", "reference5Id"];
+      const current = ids.map((id, i) => selected[i] != null ? String(selected[i]) : String(document.getElementById(id)?.value || ""));
+      const all = bhajans.filter(x => String(x.id) !== String(editId)).slice().sort((a, b) => String(a.title || "").localeCompare(String(b.title || ""), "hi"));
+      ids.forEach((id, i) => {
+        const el = document.getElementById(id); if (!el) return;
+        const search = document.getElementById("referenceSearch" + (i + 1));
+        const q = String(search?.value || "").trim().toLowerCase();
+        const options = '<option value="">Reference Bhajan ' + (i + 1) + ' चुनें</option>' + all
+          .filter(x => !q || [x.title, x.titleEnglish].join(" ").toLowerCase().includes(q))
+          .map(x => `<option value="${esc(x.id)}">${esc(x.title)}${x.titleEnglish ? " / " + esc(x.titleEnglish) : ""}</option>`).join("");
+        el.innerHTML = options;
+        el.value = current[i] || "";
+      });
+    }
+
+    function filterReferenceOptions(n) {
+      const selected = [1,2,3,4,5].map(i => document.getElementById("reference" + i + "Id")?.value || "");
+      populateReferenceOptions(selected);
+    }
+
+    function showAdd() {
+      setNavActive("");
+      editId = null;
+      document.getElementById("formTitle").textContent = "➕ New Bhajan";
+      ["title", "titleEnglish", "categoryEnglish", "tarz", "singer", "singerEnglish", "scaleKey", "scaleType", "bpm", "raag", "taal", "youtube", "sthayi", "reference1Id", "reference2Id", "reference3Id", "reference4Id", "reference5Id", "referenceSearch1", "referenceSearch2", "referenceSearch3", "referenceSearch4", "referenceSearch5"].forEach(id => { const el = document.getElementById(id); if (el) el.value = ""; });
+      populateReferenceOptions(["", "", "", "", ""]);
+      [...document.getElementById("category").options].forEach(o => o.selected = false);
+      renderAntaras(null, 4);
+      const te = document.getElementById("titleEnglish");
+      if (te) { te.dataset.lastAuto = ""; te.dataset.manualEdited = "false"; }
+      autoTranslateTitle(true); syncMasterEnglish(); syncSurIdentity();
+      document.getElementById("home").classList.add("hidden");
+      document.getElementById("view").classList.add("hidden");
+      document.getElementById("form").classList.remove("hidden");
+      window.scrollTo(0, 0);
+    }
+
+    function editBhajan(id) {
+      id = String(id);
+      const x = bhajans.find(b => String(b.id) === id); if (!x) return;
+      editId = id;
+      editWasInToday = isInToday(id);
+      document.getElementById("formTitle").textContent = "✏️ भजन Edit करें";
+      ["title", "titleEnglish", "category", "categoryEnglish", "tarz", "singer", "singerEnglish", "scaleKey", "scaleType", "bpm", "raag", "taal", "youtube", "sthayi", "reference1Id", "reference2Id", "reference3Id", "reference4Id", "reference5Id"]
+        .forEach(k => { const el = document.getElementById(k); if (el) el.value = x[k] || ""; });
+      const catEl = document.getElementById("category");
+      const ids = String(x.categoryIds || "").split(",").map(v => v.trim()).filter(Boolean);
+      const names = String(x.category || "").split(",").map(v => v.trim()).filter(Boolean);
+      [...catEl.options].forEach(o => { const m = categoryMaster.find(r => String(r["Category Hindi"] || "") === o.value); o.selected = (m && ids.includes(String(m.ID || ""))) || names.includes(o.value); });
+      const nums = Object.keys(x).filter(k => /^antara\d+$/.test(k)).map(k => Number(k.replace("antara", ""))).filter(Boolean);
+      renderAntaras(x, Math.max(4, nums.length ? Math.max(...nums) : 4));
+      autoTranslateTitle();
+      [1,2,3,4,5].forEach(i => { const el = document.getElementById("referenceSearch" + i); if (el) el.value = ""; });
+      populateReferenceOptions([x.reference1Id || "", x.reference2Id || "", x.reference3Id || "", x.reference4Id || "", x.reference5Id || ""]);
+      syncMasterEnglish(); syncSurIdentity();
+      document.getElementById("view").classList.add("hidden");
+      document.getElementById("form").classList.remove("hidden");
+      window.scrollTo(0, 0);
+    }
+    function fillOptions() { populateMasterDropdowns(); }
+
+
+
+
+    function normalizeTitleForMatch(value) {
+      return String(value || "")
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/[.,!?;:'"“”‘’()\[\]{}|\/\\_-]+/g, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+
+    function titleSimilarity(a, b) {
+      a = normalizeTitleForMatch(a);
+      b = normalizeTitleForMatch(b);
+      if (!a || !b) return 0;
+      if (a === b) return 1;
+      if (a.includes(b) || b.includes(a)) return Math.min(a.length, b.length) / Math.max(a.length, b.length) + 0.18;
+
+      const wa = [...new Set(a.split(" ").filter(Boolean))];
+      const wb = [...new Set(b.split(" ").filter(Boolean))];
+      const common = wa.filter(w => wb.includes(w)).length;
+      const wordScore = common / Math.max(wa.length, wb.length);
+
+      const prev = Array.from({length: b.length + 1}, (_, i) => i);
+      for (let i = 1; i <= a.length; i++) {
+        let cur = [i];
+        for (let j = 1; j <= b.length; j++) {
+          cur[j] = a[i - 1] === b[j - 1]
+            ? prev[j - 1]
+            : Math.min(prev[j - 1] + 1, prev[j] + 1, cur[j - 1] + 1);
+        }
+        for (let j = 0; j <= b.length; j++) prev[j] = cur[j];
+      }
+      const charScore = 1 - prev[b.length] / Math.max(a.length, b.length);
+      return Math.max(wordScore, charScore);
+    }
+
+    function checkSimilarTitles() {
+      const input = document.getElementById("title");
+      const box = document.getElementById("titleSuggestion");
+      if (!input || !box) return;
+      const title = input.value.trim();
+      if (title.length < 4 || !Array.isArray(bhajans) || !bhajans.length) {
+        box.classList.add("hidden");
+        box.innerHTML = "";
+        return;
+      }
+
+      const matches = bhajans
+        .filter(x => String(x.id) !== String(editId))
+        .map(x => ({ x, score: titleSimilarity(title, x.title) }))
+        .filter(o => o.score >= 0.72)
+        .sort((a, b) => b.score - a.score)
+        .slice(0, 3);
+
+      if (!matches.length) {
+        box.classList.add("hidden");
+        box.innerHTML = "";
+        return;
+      }
+
+      box.innerHTML = `
+        <div class="title-suggestion-head">⚠️ मिलता-जुलता भजन पहले से मौजूद है</div>
+        ${matches.map(({x}) => `
+          <button type="button" class="title-suggestion-item" onclick="openSuggestedBhajan('${String(x.id).replace(/'/g, "\\'")}')">
+            🎵 <span>${esc(x.title)}</span> <span class="suggestion-arrow">›</span>
+          </button>`).join("")}
+        <div class="title-suggestion-note">यह केवल suggestion है — आप फिर भी नया भजन save कर सकते हैं।</div>`;
+      box.classList.remove("hidden");
+    }
+
+    function openSuggestedBhajan(id) {
+      const x = bhajans.find(b => String(b.id) === String(id));
+      if (!x) return;
+      document.getElementById("titleSuggestion")?.classList.add("hidden");
+      viewBhajan(id);
+    }
+
+    const DEV_CONSONANTS = {"क":"k","ख":"kh","ग":"g","घ":"gh","ङ":"ng","च":"ch","छ":"chh","ज":"j","झ":"jh","ञ":"ny","ट":"t","ठ":"th","ड":"d","ढ":"dh","ण":"n","त":"t","थ":"th","द":"d","ध":"dh","न":"n","प":"p","फ":"ph","ब":"b","भ":"bh","म":"m","य":"y","र":"r","ल":"l","व":"v","श":"sh","ष":"sh","स":"s","ह":"h","क़":"q","ख़":"kh","ग़":"gh","ज़":"z","ड़":"r","ढ़":"rh","फ़":"f"};
+    const DEV_VOWELS = {"अ":"a","आ":"aa","इ":"i","ई":"ee","उ":"u","ऊ":"oo","ऋ":"ri","ए":"e","ऐ":"ai","ओ":"o","औ":"au"};
+    const MATRAS = {"ा":"aa","ि":"i","ी":"ee","ु":"u","ू":"oo","ृ":"ri","े":"e","ै":"ai","ो":"o","ौ":"au","ं":"n","ः":"h","ँ":"n","्":""};
+    const DEV_DIGITS = {"०":"0","१":"1","२":"2","३":"3","४":"4","५":"5","६":"6","७":"7","८":"8","९":"9"};
+    function transliterateHindi(text) {
+      const t = String(text || "").trim(); let out = "", pending = false;
+      for (const ch of t) {
+        if (DEV_DIGITS[ch]) { if (pending) { out += "a"; pending = false; } out += DEV_DIGITS[ch]; continue; }
+        if (DEV_VOWELS[ch]) { if (pending) { out += "a"; pending = false; } out += DEV_VOWELS[ch]; continue; }
+        if (DEV_CONSONANTS[ch]) { if (pending) out += "a"; out += DEV_CONSONANTS[ch]; pending = true; continue; }
+        if (MATRAS[ch] !== undefined) { out += MATRAS[ch]; pending = false; continue; }
+        if (ch === " ") { if (pending) { out += "a"; pending = false; } out += " "; continue; }
+        if (/[,.!?;:'"()\-]/.test(ch)) { if (pending) { out += "a"; pending = false; } out += ch; continue; }
+        if (pending) { out += "a"; pending = false; } out += ch;
+      }
+      if (pending) out += "a";
+      return out.replace(/\s+/g, " ").trim().replace(/(^|\s)([a-z])/g, (_,sp,c) => sp + c.toUpperCase());
+    }
+    function autoTranslateTitle(force = false) {
+      const h = document.getElementById("title")?.value || "";
+      const e = document.getElementById("titleEnglish");
+      if (!e) return;
+      const translated = transliterateHindi(h);
+      const current = String(e.value || "").trim();
+      const lastAuto = String(e.dataset.lastAuto || "").trim();
+      if (force || !current || current === lastAuto) {
+        e.value = translated;
+        e.dataset.lastAuto = translated;
+      }
+    }
+
+    function markEnglishTitleEdited() {
+      const e = document.getElementById("titleEnglish");
+      if (!e) return;
+      e.dataset.lastAuto = String(e.value || "");
+      e.dataset.manualEdited = "true";
+    }
+    function handleTitleInput() { autoTranslateTitle(); checkSimilarTitles(); }
+
+    function duplicateTitleExists(titleHindi, titleEnglish, ignoreId) {
+      const h = String(titleHindi || "").trim().toLowerCase();
+      const e = String(titleEnglish || "").trim().toLowerCase();
+      if (!h && !e) return false;
+      return bhajans.some(x => {
+        if (String(x.id) === String(ignoreId)) return false;
+        const xh = String(x.title || "").trim().toLowerCase();
+        const xe = String(x.titleEnglish || "").trim().toLowerCase();
+        return (h && (xh === h || xe === h)) || (e && (xh === e || xe === e));
+      });
+    }
+
+    function saveBhajan() {
+      const title = document.getElementById("title").value.trim();
+      const titleEnglish = document.getElementById("titleEnglish")?.value.trim() || "";
+      const categoryValues = [...document.getElementById("category").selectedOptions].map(o => o.value).filter(Boolean);
+      const sthayi = document.getElementById("sthayi").value.trim();
+      const antara1 = document.getElementById("antara1")?.value.trim() || "";
+      const antara2 = document.getElementById("antara2")?.value.trim() || "";
+      if (!title) { alert("भजन का नाम (Hindi) लिखें"); return; }
+      if (!titleEnglish) { alert("भजन का नाम (English) लिखें"); return; }
+      if (!categoryValues.length) { alert("भगवान / श्रेणी चुनें"); return; }
+      if (!sthayi) { alert("स्थायी लिखें"); return; }
+      if (duplicateTitleExists(title, titleEnglish, editId)) { alert("यह भजन पहले से मौजूद है। Hindi या English title duplicate है।"); return; }
+      syncMasterEnglish();
+      const data = {
+        title, titleEnglish,
+        category: [...document.getElementById("category").selectedOptions].map(o => o.value).filter(Boolean).join(", "),
+        categoryEnglish: document.getElementById("categoryEnglish").value,
+        categoryIds: [...document.getElementById("category").selectedOptions].map(o => { const m = categoryMaster.find(x => String(x["Category Hindi"] || "") === o.value); return m ? String(m.ID || "") : ""; }).filter(Boolean).join(","),
+        reference1Id: document.getElementById("reference1Id")?.value || "",
+        reference2Id: document.getElementById("reference2Id")?.value || "",
+        reference3Id: document.getElementById("reference3Id")?.value || "",
+        reference4Id: document.getElementById("reference4Id")?.value || "",
+        reference5Id: document.getElementById("reference5Id")?.value || "",
+        tarz: document.getElementById("tarz")?.value.trim() || "",
+        singer: document.getElementById("singer").value, singerEnglish: document.getElementById("singerEnglish").value,
+        scale: document.getElementById("scaleKey").value, scaleKey: document.getElementById("scaleKey").value, scaleType: document.getElementById("scaleType").value,
+        bpm: document.getElementById("bpm")?.value.trim() || "", raag: document.getElementById("raag")?.value.trim() || "", taal: document.getElementById("taal").value.trim(), youtube: document.getElementById("youtube")?.value.trim() || "", sthayi: document.getElementById("sthayi").value
+      };
+      document.querySelectorAll("#antaraContainer textarea").forEach(t => { data[t.id] = t.value; });
+      if (editId) {
+        const x = bhajans.find(b => String(b.id) === String(editId));
+        if (x) {
+          const originalId = String(x.id);
+          Object.assign(x, data);
+          x.id = originalId;
+          // Keep Today List membership/order untouched while editing a bhajan.
+          todayList = todayList.map(tid => String(tid) === originalId ? originalId : String(tid));
+          saveToday();
+        }
+      } else {
+        bhajans.unshift({ id: Date.now().toString(), ...data, favorite: false });
+      }
+      saveLocal();
+      const x = editId ? bhajans.find(b => String(b.id) === String(editId)) : bhajans[0];
+      if (x) postToSheet(makePayload(x, "save")).catch(console.error);
+      // Editing a bhajan must never remove it from Today List.
+      if (editWasInToday && x && !isInToday(x.id)) {
+        todayList.push(String(x.id));
+        saveToday();
+      }
+      editWasInToday = false;
+      updateNavCounts();
+      cancelForm();
+    }
+    function cancelForm() { document.getElementById("form").classList.add("hidden"); goHome(); }
+    function goHome() {
+      document.getElementById("form").classList.add("hidden");
+      document.getElementById("view").classList.add("hidden");
+      document.getElementById("indexPage").classList.add("hidden");
+      document.getElementById("todayPage").classList.add("hidden");
+      document.getElementById("home").classList.remove("hidden");
+      setNavActive("navAll");
+      renderList(); window.scrollTo(0, 0);
+    }
+
+    function viewBhajan(id) {
+      setNavActive("");
+      const x = bhajans.find(b => String(b.id) === String(id)); if (!x) return;
+      document.getElementById("home").classList.add("hidden");
+      document.getElementById("indexPage").classList.add("hidden");
+      document.getElementById("todayPage").classList.add("hidden");
+      document.getElementById("form").classList.add("hidden");
+      document.getElementById("view").classList.remove("hidden");
+      const scale = x.scale ? esc(x.scale) + (x.scaleType ? " " + esc(x.scaleType) : "") + (x.bpm ? " (BPM - " + esc(x.bpm) + ")" : "") : "";
+      document.getElementById("viewContent").innerHTML = `
+  <div class="meta-card">
+    <div class="page-toolbar"><button class="secondary" onclick="goHome()">←</button><h2>भजन विवरण</h2><button class="save-top" onclick="editBhajan('${id}')">Edit</button></div>
+    <div class="view-head"><div><h2 class="view-title">Hindi : ${esc(x.title)}</h2>${x.titleEnglish ? `<div style="font-weight:bold;margin-top:4px;color:#1c355f">English: ${esc(x.titleEnglish)}</div>` : ""}</div><div style="font-size:26px">${x.favorite ? "⭐" : "☆"}</div></div>
+    <div class="view-meta">
+      <b>Category:</b> ${esc(x.category || "—")}${x.categoryEnglish ? " / " + esc(x.categoryEnglish) : ""}<br>
+      <b>Scale:</b> ${scale || "—"}${x.scale ? " | " + esc(x.kala || "") : ""}
+      ${x.tarz ? `<br><b>🎵 तर्ज:</b> ${esc(x.tarz)}` : ""}
+      ${x.singer ? `<br><b>🎤 भजन गायक:</b> ${esc(x.singer)}${x.singerEnglish ? " / " + esc(x.singerEnglish) : ""}` : ""}
+      ${surDisplay(x)}
+    </div>
+    <div class="view-actions">
+      <button class="icon-btn ${x.favorite ? "filled" : "empty"}" title="${x.favorite ? "Remove Favourite" : "Add Favourite"}" aria-label="${x.favorite ? "Remove Favourite" : "Add Favourite"}" onclick="toggleFav('${id}')">${x.favorite ? "⭐" : "☆"}</button>
+      ${isInToday(id) ? `<button class="icon-btn today-icon filled" title="Remove from Today" aria-label="Remove from Today" onclick="removeFromToday('${id}')">🗓️</button>` : `<button class="icon-btn today-icon empty" title="Add to Today" aria-label="Add to Today" onclick="addToToday('${id}')">📋</button>`}
+      <button class="secondary" onclick="editBhajan('${id}')">✏️ Edit</button>
+    </div>
+  </div>
+  ${section("स्थायी", x.sthayi)}${Object.keys(x).filter(k => /^antara\d+$/.test(k)).sort((a, b) => Number(a.slice(6)) - Number(b.slice(6))).map(k => section("अंतरा " + k.slice(6), x[k])).join("")}
+  ${renderReferenceLinks(x)}
+  ${x.youtube ? `<p><a href="${esc(x.youtube)}" target="_blank" rel="noopener">▶️ YouTube पर भजन खोलें</a></p>` : ""}`;
+      applyFontSize();
+      window.scrollTo(0, 0);
+    }
+    function renderReferenceLinks(x) {
+      const ids = [x.reference1Id, x.reference2Id, x.reference3Id, x.reference4Id, x.reference5Id].map(v => String(v || "").trim()).filter(Boolean);
+      const refs = ids.map(id => bhajans.find(b => String(b.id) === id)).filter(Boolean);
+      if (!refs.length) return "";
+      return `<div class="reference-box"><div class="reference-title">🔗 Reference Bhajan</div>${refs.map(r => `<button type="button" class="reference-link" onclick="viewBhajan('${String(r.id).replace(/'/g, "\\'")}')">🎵 ${esc(r.title)}<span>›</span></button>`).join("")}</div>`;
+    }
+
+    function section(name, text) { return text ? `<div class="section-title">🎵 ${name}</div><div class="lyrics-box">${esc(text)}</div>` : ""; }
+
+
+    const TODAY_KEY = "meri_bhajan_today_list_v1";
+    let todayList = JSON.parse(localStorage.getItem(TODAY_KEY) || "[]").map(id => String(id));
+    setTimeout(updateNavCounts, 0);
+    function saveToday() {
+      todayList = todayList.map(id => String(id));
+      localStorage.setItem(TODAY_KEY, JSON.stringify(todayList));
+    }
+    function showTodayList() {
+      document.getElementById("home").classList.add("hidden");
+      document.getElementById("form").classList.add("hidden");
+      document.getElementById("view").classList.add("hidden");
+      document.getElementById("indexPage").classList.add("hidden");
+      document.getElementById("todayPage").classList.remove("hidden");
+      setNavActive("navToday");
+      updateNavCounts();
+      renderTodayList(); window.scrollTo(0, 0);
+    }
+    function addToToday(id) {
+      id = String(id);
+      if (todayList.some(x => String(x) === id)) return;
+      todayList.push(id);
+      saveToday();
+      updateNavCounts();
+      renderList();
+      renderTodayList();
+    }
+    function removeFromToday(id) {
+      id = String(id);
+      todayList = todayList.filter(x => String(x) !== id);
+      saveToday();
+      updateNavCounts();
+      renderTodayList();
+      renderList();
+      if (!document.getElementById("view").classList.contains("hidden")) viewBhajan(id);
+    }
+    function moveToday(id, direction) {
+      id = String(id);
+      direction = Number(direction);
+      const currentIndex = todayList.findIndex(x => String(x) === id);
+      if (currentIndex < 0 || !Number.isInteger(direction)) return;
+      const targetIndex = currentIndex + direction;
+      if (targetIndex < 0 || targetIndex >= todayList.length) return;
+      const tmp = todayList[currentIndex];
+      todayList[currentIndex] = todayList[targetIndex];
+      todayList[targetIndex] = tmp;
+      saveToday();
+      updateNavCounts();
+      renderTodayList();
+    }
+    function clearTodayList() {
+      if (confirm("आज की पूरी List खाली करें?")) {
+        todayList = [];
+        saveToday();
+        updateNavCounts();
+        renderTodayList();
+        renderList();
+      }
+    }
+    function scaleEnglish(v) { const m = { "C": "First White", "C#": "First Black", "D": "Second White", "D#": "Second Black", "E": "Third White", "F": "Fourth White", "F#": "Third Black", "G": "Fifth White", "G#": "Fourth Black", "A": "Sixth White", "A#": "Fifth Black", "B": "Seventh White" }; return m[v] || v || ""; }
+    function scaleHindi(v) { const m = { "C": "पहला सफ़ेद", "C#": "पहला काला", "D": "दूसरा सफ़ेद", "D#": "दूसरा काला", "E": "तीसरा सफ़ेद", "F": "चौथा सफ़ेद", "F#": "तीसरा काला", "G": "पाँचवाँ सफ़ेद", "G#": "चौथा काला", "A": "छठा सफ़ेद", "A#": "पाँचवाँ काला", "B": "सातवाँ सफ़ेद" }; return m[v] || ""; }
+    function surDisplay(x) { return x.scale ? `<div class="small">🎼 सुर / Sur: <b>${esc(x.scale)}</b> • Hindi: ${esc(x.scaleIdentity || scaleHindi(x.scale))} • English: ${esc(scaleEnglish(x.scale))}</div>` : ""; }
+    function renderTodayList() {
+      const el = document.getElementById("todayList");
+      // Keep the saved order, but remove IDs whose bhajan no longer exists.
+      const valid = todayList.filter(id => bhajans.some(x => String(x.id) === String(id)));
+      if (valid.length !== todayList.length) {
+        todayList = valid;
+        saveToday();
+      }
+      const arr = todayList.map(id => bhajans.find(x => String(x.id) === String(id))).filter(Boolean);
+      el.innerHTML = arr.length ? arr.map((x, i) => {
+        const id = String(x.id);
+        const pos = todayList.findIndex(tid => String(tid) === id);
+        const upDisabled = pos <= 0 ? "disabled" : "";
+        const downDisabled = pos >= todayList.length - 1 ? "disabled" : "";
+        return `<div class="item" onclick="viewBhajan('${id.replace(/'/g, "\\'")}')"><b>${i + 1}. ${esc(x.title)}</b>${x.titleEnglish ? `<div class="small">English: ${esc(x.titleEnglish)}</div>` : ""}<div class="small" style="margin-top:6px">${esc(x.category || "बिना श्रेणी")}${x.categoryEnglish ? " / " + esc(x.categoryEnglish) : ""}${x.singer ? " • 🎤 " + esc(x.singer) : ""}</div>${surDisplay(x)}<div class="actions"><button type="button" ${upDisabled} title="ऊपर" onclick="event.stopPropagation(); moveToday('${id.replace(/'/g, "\\'")}', -1); return false;">↑</button><button type="button" ${downDisabled} title="नीचे" onclick="event.stopPropagation(); moveToday('${id.replace(/'/g, "\\'")}', 1); return false;">↓</button>${x.favorite ? `<button type="button" onclick="event.stopPropagation();toggleFav('${id.replace(/'/g, "\\'")}')">⭐</button>` : `<button type="button" onclick="event.stopPropagation();toggleFav('${id.replace(/'/g, "\\'")}')">☆</button>`}${todayButton(id)}</div></div>`;
+      }).join("") : "<p>आज की List अभी खाली है। किसी भजन को खोलकर <b>आज की List में जोड़ें</b> करें।</p>";
+    }
+
+    function toggleFav(id) {
+      const x = bhajans.find(b => String(b.id) === String(id));
+      if (!x) return;
+      x.favorite = !x.favorite;
+      saveLocal();
+      updateNavCounts();
+      postToSheet(makePayload(x, "save")).catch(console.error);
+      // viewBhajan(id);
+      renderList();
+    }
+
+    function deleteBhajan(id) {
+      if (confirm("क्या यह भजन delete करना है?")) {
+        const x = bhajans.find(b => b.id === id);
+        if (x) postToSheet(makePayload(x, "delete")).catch(console.error);
+        bhajans = bhajans.filter(x => x.id !== id);
+        saveLocal();
+        goHome();
+      }
+    }
+    function showFavorites() {
+      selectedCategory = ""; favoritesOnly = true;
+      showHomeList();
+      document.getElementById("search").value = "";
+      setNavActive("navFav");
+      renderList();
+      window.scrollTo(0, 0);
+    }
+    function showAllBhajans() {
+      selectedCategory = ""; favoritesOnly = false;
+      showHomeList();
+      document.getElementById("search").value = "";
+      document.getElementById("categoryFilter").value = "";
+      setNavActive("navAll");
+      renderList();
+      window.scrollTo(0, 0);
+    }
+    document.getElementById("search").addEventListener("focus", () => favoritesOnly = false);
+
+    function exportData() {
+      const blob = new Blob([JSON.stringify(bhajans, null, 2)], { type: "application/json" });
+      const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "bhajan-diary-backup.json"; a.click();
+    }
+    function importData(e) {
+      const file = e.target.files[0]; if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const data = JSON.parse(reader.result);
+          if (!Array.isArray(data)) throw 0;
+          if (confirm("पुराने भजन replace करके backup restore करें?")) { bhajans = data; saveLocal(); goHome(); }
+        } catch { alert("Invalid backup file"); }
+      };
+      reader.readAsText(file); e.target.value = "";
+    }
+    async function initApp() {
+      document.querySelectorAll(".font-size-label").forEach(label => label.textContent = Math.max(80, Math.min(140, 100 + fontSizeLevel * 10)) + "%");
+      renderList(); // show local cached bhajans immediately
+      await loadMasterLists(); // cached masters first, then refresh in background
+      await loadFromSheet();   // now IDs can safely resolve to names
+      fillOptions();
+      renderList();
+    }
+    initApp();
+    document.getElementById("category")?.addEventListener("change", syncMasterEnglish);
+    document.getElementById("singer")?.addEventListener("change", syncMasterEnglish);
+    document.getElementById("scaleKey")?.addEventListener("change", syncSurIdentity);
+
+    // Page back button / browser back support
+    function browserBack() {
+      if (!document.getElementById("form").classList.contains("hidden") ||
+        !document.getElementById("view").classList.contains("hidden")) {
+        goHome();
+      } else {
+        window.history.back();
+      }
+    }
+    window.addEventListener("popstate", function () {
+      document.getElementById("form").classList.add("hidden");
+      document.getElementById("view").classList.add("hidden");
+      document.getElementById("home").classList.remove("hidden");
+      renderList();
+    });
+
+  </script>
+</body>
+
+</html>
+<style id="image-match-v5">
+  /* ===== Image-match clean mobile UI ===== */
+  :root {
+    --brand: #a51f35;
+    --navy: #17356b;
+    --cream: #fffdf8
+  }
+
+  body {
+    background: #faf9f5;
+    font-family: Arial, "Noto Sans Devanagari", sans-serif
+  }
+
+  header {
+    position: relative;
+    background: #fffdf5;
+    padding: 4px 6px 3px;
+    border-bottom: 1px solid #eee2d4;
+    box-shadow: 0 1px 5px #0001
+  }
+
+  .header-inner {
+    max-width: 480px;
+    grid-template-columns: 58px 1fr 58px;
+    gap: 2px
+  }
+
+  .header-deity {
+    width: 50px;
+    height: 50px;
+    object-fit: contain;
+    border-radius: 0
+  }
+
+  .header-side {
+    font-size: 8px;
+    color: #9a1e31;
+    white-space: nowrap
+  }
+
+  .header-center h1 {
+    font-size: 20px;
+    color: #a51f35;
+    margin: 0 0 1px;
+    font-weight: 800
+  }
+
+  .contact {
+    font-size: 12px;
+    color: #17356b;
+    margin: 0;
+    line-height: 1.35
+  }
+
+  .header-center:after {
+    content: ""
+  }
+
+  /* compact nav: same 3 actions everywhere */
+  .app-nav {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: #fff;
+    padding: 3px 6px;
+    border-bottom: 1px solid #eadfd4;
+    box-shadow: 0 1px 5px #0001
+  }
+
+  .app-nav-inner {
+    max-width: 480px;
+    gap: 4px
+  }
+
+  .app-nav button {
+    min-height: 36px;
+    border-radius: 8px;
+    background: #fff;
+    border: 1px solid #ddd5cb;
+    color: #17356b;
+    padding: 5px 3px;
+    font-size: 10px;
+    box-shadow: none
+  }
+
+  .app-nav button strong {
+    display: inline;
+    font-size: 14px;
+    margin-right: 2px;
+    color: #a51f35
+  }
+
+  .app-nav button span {
+    font-size: 10px;
+    color: #777
+  }
+
+  .app-nav button.active {
+    background: #a51f35;
+    border-color: #a51f35;
+    color: #fff
+  }
+
+  .app-nav button.active strong,
+  .app-nav button.active span {
+    color: #fff
+  }
+
+  main {
+    max-width: 480px;
+    padding: 5px 8px
+  }
+
+  /* home three tiles */
+  .stats {
+    gap: 5px;
+    margin: 4px 0 6px
+  }
+
+  .stat {
+    min-height: 70px;
+    padding: 8px 3px;
+    border-radius: 10px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    font-size: 14px;
+    box-shadow: none
+  }
+
+  .stat b {
+    font-size: 23px;
+    line-height: 1.05;
+    margin-bottom: 4px;
+    color: #17356b
+  }
+
+  .stat:nth-child(1) {
+    background: #dceaff;
+    border-color: #c7dbfa;
+    color: #17356b
+  }
+
+  .stat:nth-child(2) {
+    background: #fff0c8;
+    border-color: #f0dba4;
+    color: #805500
+  }
+
+  .stat:nth-child(3) {
+    background: #dcf4dc;
+    border-color: #c6e8c6;
+    color: #16702d
+  }
+
+  .search-box {
+    padding: 6px;
+    margin-bottom: 7px;
+    border: 0;
+    background: transparent;
+    box-shadow: none
+  }
+
+  .search-box input {
+    height: 40px;
+    border: 1px solid #d9d9d9;
+    border-radius: 10px;
+    font-size: 14px;
+    padding-left: 39px;
+    box-shadow: 0 1px 4px #00000008
+  }
+
+  .filter-row {
+    gap: 6px;
+    margin-bottom: 7px
+  }
+
+  .filter-row select {
+    height: 39px;
+    border: 1px solid #ddd8d1;
+    border-radius: 9px;
+    background: #fff;
+    font-size: 13px
+  }
+
+  .card {
+    border-radius: 11px;
+    padding: 9px;
+    margin-bottom: 8px;
+    border: 1px solid #eee8e0;
+    box-shadow: 0 1px 5px #00000008
+  }
+
+  #listTitle {
+    font-size: 18px !important;
+    color: #17356b !important;
+    margin: 1px 0 7px !important
+  }
+
+  .item {
+    padding: 10px 9px;
+    margin: 6px 0;
+    border-radius: 10px;
+    border: 1px solid #eee8e0;
+    box-shadow: 0 1px 5px #00000008;
+    position: relative
+  }
+
+  .item h3 {
+    font-size: 16px;
+    line-height: 1.35;
+    color: #17356b;
+    margin: 0 36px 2px 0
+  }
+
+  .item .small {
+    font-size: 12px;
+    line-height: 1.5;
+    color: #30435f
+  }
+
+  .item-scale {
+    font-size: 12px;
+    color: #17356b;
+    margin-top: 2px
+  }
+
+  .fav {
+    font-size: 25px;
+    position: absolute;
+    right: 30px;
+    top: 15px;
+    float: none
+  }
+
+  .item:after {
+    content: "›";
+    position: absolute;
+    right: 10px;
+    top: 42px;
+    font-size: 28px;
+    color: #17356b
+  }
+
+  .list-actions {
+    margin-top: 7px;
+    grid-template-columns: 1fr 1fr;
+    display: grid;
+    gap: 5px;
+    padding-right: 0
+  }
+
+  .list-actions button {
+    min-height: 34px;
+    font-size: 11px;
+    padding: 5px
+  }
+
+  /* form / view match screenshot */
+  .page-toolbar {
+    height: 44px;
+    display: grid;
+    grid-template-columns: 42px 1fr 68px;
+    align-items: center;
+    gap: 6px;
+    margin: -2px -1px 7px;
+    border-bottom: 1px solid #eee1d7;
+    padding-bottom: 5px
+  }
+
+  .page-toolbar h2 {
+    font-size: 18px;
+    color: #a51f35;
+    margin: 0;
+    text-align: center
+  }
+
+  .page-toolbar button {
+    min-height: 38px;
+    padding: 5px 7px
+  }
+
+  .page-toolbar .save-top {
+    min-width: 64px;
+    border-radius: 9px;
+    background: #a51f35
+  }
+
+  label {
+    font-size: 12px;
+    color: #1e2f4b;
+    margin: 6px 0 3px
+  }
+
+  input,
+  textarea,
+  select,
+  button {
+    font-size: 13px;
+    border-radius: 8px
+  }
+
+  input,
+  select {
+    height: 38px;
+    padding: 8px 10px
+  }
+
+  textarea {
+    min-height: 62px;
+    padding: 8px 10px
+  }
+
+  .form-section-title {
+    font-size: 17px;
+    color: #174f8a;
+    border: 0;
+    margin: 10px 0 5px;
+    padding: 0
+  }
+
+  .field-note {
+    font-size: 10px
+  }
+
+  .category-summary {
+    height: 34px
+  }
+
+  #category {
+    height: auto;
+    min-height: 38px
+  }
+
+  #categoryEnglish {
+    height: 34px
+  }
+
+  .meta-card {
+    padding: 10px;
+    border-radius: 11px
+  }
+
+  .view-title {
+    font-size: 19px;
+    color: #17356b
+  }
+
+  .view-meta {
+    font-size: 12px;
+    line-height: 1.65
+  }
+
+  .view-actions {
+    gap: 6px;
+    margin-top: 8px
+  }
+
+  .view-actions button {
+    min-height: 36px;
+    font-size: 11px;
+    padding: 5px
+  }
+
+  .section-title {
+    font-size: 17px;
+    color: #17619b;
+    margin: 11px 0 5px
+  }
+
+  .lyrics-box {
+    font-size: 16px;
+    line-height: 1.8;
+    background: #f8e8e4;
+    border: 0;
+    border-radius: 11px;
+    padding: 11px
+  }
+
+  /* bottom bar */
+  .app-footer {
+    background: #a51f35;
+    padding: 7px 8px
+  }
+
+  .footer-inner {
+    max-width: 480px;
+    grid-template-columns: 1fr auto 1.25fr;
+    gap: 7px
+  }
+
+  .footer-inner button {
+    min-height: 42px;
+    border-radius: 9px;
+    border: 1px solid #fff9;
+    background: transparent;
+    color: #fff;
+    font-size: 12px
+  }
+
+  .footer-new {
+    background: #fff !important;
+    color: #a51f35 !important;
+    border: 1px solid #fff !important
+  }
+
+  .footer-font {
+    border: 1px solid #fff9;
+    border-radius: 20px;
+    padding: 2px 4px
+  }
+
+  .footer-font button {
+    width: 35px;
+    min-width: 35px;
+    min-height: 34px;
+    border: 0;
+    padding: 3px
+  }
+
+  .footer-font span {
+    font-size: 12px
+  }
+
+  @media(max-width:600px) {
+    header {
+      padding-top: 3px
+    }
+
+    .header-inner {
+      grid-template-columns: 54px 1fr 54px
+    }
+
+    .header-deity {
+      width: 46px;
+      height: 46px
+    }
+
+    .header-center h1 {
+      font-size: 18px
+    }
+
+    .contact {
+      font-size: 10px
+    }
+
+    .header-side {
+      font-size: 6px
+    }
+
+    .app-nav {
+      padding: 3px 5px
+    }
+
+    .app-nav button {
+      min-height: 34px;
+      font-size: 9px
+    }
+
+    .app-nav button strong {
+      font-size: 13px
+    }
+
+    .app-nav button span {
+      font-size: 9px
+    }
+
+    .stats {
+      gap: 4px
+    }
+
+    .stat {
+      min-height: 64px;
+      font-size: 11px
+    }
+
+    .stat b {
+      font-size: 21px
+    }
+
+    .item h3 {
+      font-size: 15px
+    }
+
+    .item:after {
+      top: 38px
+    }
+  }
+
+  /* ===== V7: persistent top navigation + icon-only quick actions ===== */
+  header {
+    position: sticky !important;
+    top: 0 !important;
+    z-index: 60 !important
+  }
+
+  .app-nav {
+    position: sticky !important;
+    top: 76px !important;
+    z-index: 55 !important;
+    background: #fffdf8
+  }
+
+  .quick-icons {
+    position: absolute;
+    right: 8px;
+    top: 10px;
+    display: flex;
+    gap: 5px;
+    z-index: 3
+  }
+
+  .quick-icon {
+    width: 34px !important;
+    min-width: 34px !important;
+    height: 34px !important;
+    min-height: 34px !important;
+    padding: 0 !important;
+    border: 0 !important;
+    background: transparent !important;
+    color: #b9a99a !important;
+    font-size: 24px !important;
+    line-height: 1 !important;
+    box-shadow: none !important
+  }
+
+  .quick-icon.fav-on {
+    color: #e0a900 !important
+  }
+
+  .quick-icon.today-on {
+    color: #16833a !important
+  }
+
+  @media(max-width:600px) {
+    .app-nav {
+      top: 64px !important
+    }
+
+    .quick-icons {
+      right: 7px;
+      top: 8px
+    }
+
+    .quick-icon {
+      width: 32px !important;
+      min-width: 32px !important;
+      height: 32px !important;
+      min-height: 32px !important;
+      font-size: 23px !important
+    }
+
+    .item h3 {
+      margin-right: 72px !important
+    }
+
+    .item .small {
+      padding-right: 42px
+    }
+  }
+
+  /* Direct tap icons for Favourite / Today */
+  .item-icons {
+    position: absolute;
+    right: 30px;
+    bottom: 10px;
+    display: flex;
+    gap: 2px;
+    z-index: 4
+  }
+
+  .icon-btn {
+    width: 32px !important;
+    min-width: 32px !important;
+    height: 32px !important;
+    min-height: 32px !important;
+    padding: 0 !important;
+    border: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    font-size: 30px !important;
+    line-height: 32px !important
+  }
+
+
+
+  .icon-btn.empty {
+    opacity: .72
+  }
+
+  .icon-btn.filled {
+    opacity: 1
+  }
+
+  .today-icon {
+    font-size: 23px !important
+  }
+
+  .item h3 {
+    padding-right: 68px !important
+  }
+
+  .actions button{
+    width: 22%;margin:5px;font-size: 20px;
+
+  }
+  @media(max-width:600px) {
+    .item-icons {
+      right: 27px;
+      top: 7px
+    }
+
+    .icon-btn {
+      width: 29px !important;
+      min-width: 29px !important;
+      height: 29px !important;
+      min-height: 29px !important;
+      font-size: 21px !important
+    }
+
+    .today-icon {
+      font-size: 18px !important
+    }
+
+    .item h3 {
+      padding-right: 60px !important
+    }
+  }
+
+  .app-nav .app-nav-inner {
+    align-items: stretch
+  }
+
+  .app-nav button {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 1px
+  }
+
+  .app-nav button strong {
+    display: block !important;
+    margin: 0 !important
+  }
+
+  .app-nav button span {
+    display: block
+  }
+
+  /* ===== V9 fixes: one persistent header + nav and visible quick icons ===== */
+  .top-shell {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: #fffdf8
+  }
+
+  .top-shell .app-nav {
+    position: static !important;
+    display: block !important;
+    visibility: visible !important;
+    opacity: 1 !important
+  }
+
+  .item-icons {
+    display: flex !important;
+    visibility: visible !important;
+    opacity: 1 !important
+  }
+
+  .item-icons .icon-btn {
+    display: flex !important;
+    visibility: visible !important;
+    align-items: center;
+    justify-content: center;
+    color: #8d8177 !important
+  }
+
+  .item-icons .icon-btn.filled {
+    color: #d69b00 !important
+  }
+
+  .item-icons .today-icon.filled {
+    color: #18823d !important
+  }
+
+  .item-icons .icon-btn.empty {
+    color: #9f948b !important
+  }
+
+  @media(max-width:600px) {
+    .top-shell {
+      top: 0
+    }
+
+    .item-icons {
+      right: 25px !important;
+      top: 7px !important
+    }
+
+    .item h3 {
+      padding-right: 65px !important
+    }
+  }
+</style>
