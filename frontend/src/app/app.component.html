@@ -1,0 +1,57 @@
+<div class="top-shell">
+  <header>
+    <div class="header-inner">
+      <div class="header-side">
+        <img
+          class="header-deity"
+          src="https://drive.google.com/thumbnail?id=1h3Z8fBTXkt_EcR9x57OOl1A3ehsUBNbo&sz=w500"
+          alt="गणपति जी"
+          onerror="this.style.display='none'"
+        />
+        <span>ॐ गणेशाय नमः</span>
+      </div>
+      <div class="header-center">
+        <h1>मेरी भजन डायरी</h1>
+        <div class="contact"><b>Doly Aggarwal</b> • <a href="tel:6002870499">📞 60028 70499</a></div>
+      </div>
+      <div class="header-side">
+        <img
+          class="header-deity"
+          src="https://drive.google.com/thumbnail?id=1yZVfQrOU0fVHZc5l7H2FSl918PFeEjkx&sz=w500"
+          alt="हनुमान जी"
+          onerror="this.style.display='none'"
+        />
+        <span>ॐ हनुमते नमः</span>
+      </div>
+    </div>
+  </header>
+
+  <nav class="app-nav" aria-label="Primary navigation">
+    <div class="app-nav-inner">
+      <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" class="nav-link">
+        <span class="nav-icon">📖</span>All Bhajan <span class="nav-count">{{ svc.totalCount() }}</span>
+      </a>
+      <a routerLink="/favorites" routerLinkActive="active" class="nav-link">
+        <span class="nav-icon">⭐</span>Favourite <span class="nav-count">{{ svc.favCount() }}</span>
+      </a>
+      <a routerLink="/today" routerLinkActive="active" class="nav-link">
+        <span class="nav-icon">📋</span>Today List <span class="nav-count">{{ svc.todayCount() }}</span>
+      </a>
+    </div>
+  </nav>
+</div>
+
+<main>
+  <router-outlet></router-outlet>
+</main>
+
+<footer class="app-footer">
+  <div class="footer-inner">
+    <a routerLink="/" class="footer-btn">← Home</a>
+    <a routerLink="/add" class="footer-btn footer-new">＋ नया भजन</a>
+  </div>
+</footer>
+
+<div class="toast" [class.show]="toast.visible()" role="status" aria-live="polite">
+  {{ toast.message() }}
+</div>
