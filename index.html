@@ -1514,7 +1514,10 @@
   <div id="photoLightbox" class="lightbox hidden" onclick="closeLightbox()">
     <img id="lbImg" src="" alt="Preview" onclick="event.stopPropagation()">
     <div id="lbCap" class="lb-cap"></div>
-    <button type="button" class="btn btn-gold btn-sm" onclick="closeLightbox()">Close ✕</button>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center" onclick="event.stopPropagation()">
+      <button type="button" id="lbShareBtn" class="btn btn-wa btn-sm" onclick="shareCurrentLightboxPhoto()">🔗 Share Photo</button>
+      <button type="button" class="btn btn-gold btn-sm" onclick="closeLightbox()">Close ✕</button>
+    </div>
   </div>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
@@ -1605,6 +1608,7 @@
     window.addEventListener("hashchange", () => {
       const h = (location.hash || "#home").replace(/^#/, "");
       if (h.startsWith("bhajan/")) { openBhajan(h.slice(7)); return; }
+      if (h.startsWith("photo/")) { openSharedPhoto(decodeURIComponent(h.slice(6))); return; }
       if (["home", "photos", "bhajan-diary", "contact", "admin", "login"].includes(h)) navigate(h, false);
     });
 
@@ -2388,18 +2392,97 @@
         </div>`;
         return;
       }
-      grid.innerHTML = arr.map((p, i) => `
-        <article class="photo-card" style="${p.active === false ? "opacity:0.62;border-style:dashed" : ""}" onclick="openLightbox(${i}, '${escJs(photoTab)}')">
+      grid.innerHTML = arr.map((p, i) => {
+        const fJs = escJs(p.file);
+        const isActive = p.active !== false;
+        return `
+        <article class="photo-card" style="${!isActive ? "opacity:0.65;border-style:dashed" : ""}" onclick="openLightboxByFile('${fJs}')">
           <img src="${esc(p.file)}" alt="${esc(p.title || "Photo")}" loading="lazy">
-          <div class="p-body" style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px">
-            <div style="min-width:0">
-              <h4>${esc(p.title || PHOTO_LABELS[p.category] || "Photo")} ${p.active === false ? `<span class="badge status-off" style="font-size:10px">Inactive</span>` : ""}</h4>
-              ${p.eventDate ? `<p style="font-size:11px;color:var(--maroon);font-weight:700">📅 ${esc(p.eventDate)}</p>` : ""}
-              ${p.caption ? `<p>${esc(p.caption)}</p>` : `<p>${esc(PHOTO_LABELS[p.category] || "")}</p>`}
+          <div class="p-body">
+            <h4 style="margin:0 0 2px">${esc(p.title || PHOTO_LABELS[p.category] || "Photo")} ${!isActive ? `<span class="badge status-off" style="font-size:10px">Inactive</span>` : ""}</h4>
+            ${p.eventDate ? `<p style="font-size:11px;color:var(--maroon);font-weight:700;margin:2px 0">📅 ${esc(p.eventDate)}</p>` : ""}
+            ${p.caption ? `<p style="margin:0">${esc(p.caption)}</p>` : `<p style="margin:0">${esc(PHOTO_LABELS[p.category] || "")}</p>`}
+            <div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:9px;padding-top:8px;border-top:1px solid var(--line)" onclick="event.stopPropagation()">
+              <button type="button" class="btn btn-soft btn-sm" style="padding:4px 9px;min-height:29px;font-size:11px" onclick="sharePhoto('${fJs}')">🔗 Share</button>
+              ${admin ? `
+                <button type="button" class="btn btn-gold btn-sm" style="padding:4px 9px;min-height:29px;font-size:11px" onclick="openEditPhotoModal('${fJs}')">✎ Edit</button>
+                <button type="button" class="btn btn-soft btn-sm" style="padding:4px 9px;min-height:29px;font-size:11px" onclick="togglePhotoActive('${fJs}', ${!isActive})">${isActive ? "⏸ Deactivate" : "▶ Activate"}</button>
+                <button type="button" class="btn btn-danger btn-sm" style="padding:4px 9px;min-height:29px;font-size:11px" onclick="${p.uploaded && p.id ? `deleteUploadedPhoto('${escJs(p.id)}')` : `deleteGitHubPhoto('${fJs}')`}">🗑 Delete</button>
+              ` : ""}
             </div>
-            ${admin ? `<div style="display:flex;gap:4px;flex-shrink:0"><button type="button" class="btn btn-gold btn-sm" style="padding:4px 9px;min-height:30px;font-size:11px" onclick="event.stopPropagation(); openEditPhotoModal('${escJs(p.file)}')">✎</button>${p.uploaded && p.id ? `<button type="button" class="btn btn-danger btn-sm" style="padding:4px 9px;min-height:30px;font-size:11px" onclick="event.stopPropagation(); deleteUploadedPhoto('${escJs(p.id)}')">✕</button>` : ""}</div>` : ""}
           </div>
-        </article>`).join("");
+        </article>`;
+      }).join("");
+    }
+
+    let currentLightboxFile = "";
+
+    function openLightboxByFile(file) {
+      const p = galleryPhotos.find(x => x.file === file); if (!p) return;
+      currentLightboxFile = p.file;
+      document.getElementById("lbImg").src = p.file;
+      document.getElementById("lbCap").textContent = [p.title, p.eventDate ? `(${p.eventDate})` : "", p.caption].filter(Boolean).join(" — ");
+      document.getElementById("photoLightbox")?.classList.remove("hidden");
+    }
+
+    function openSharedPhoto(file) {
+      navigate("photos", false);
+      const p = galleryPhotos.find(x => x.file === file);
+      if (p) openLightboxByFile(p.file);
+    }
+
+    function sharePhoto(file) {
+      const p = galleryPhotos.find(x => x.file === file); if (!p) return;
+      const base = location.origin + location.pathname;
+      const link = `${base}#photo/${encodeURIComponent(p.file)}`;
+      const title = p.title || "SINGLA JAGRAN MANDAL Photo";
+      const text = `🙏 ${title}${p.eventDate ? " (" + p.eventDate + ")" : ""}\nSINGLA JAGRAN MANDAL`;
+      if (navigator.share) {
+        navigator.share({ title, text, url: link }).catch(() => {});
+        return;
+      }
+      navigator.clipboard?.writeText(`${text}\n${link}`)
+        .then(() => showToast("✓ Photo share link copied!"))
+        .catch(() => showToast(link));
+    }
+
+    function shareCurrentLightboxPhoto() {
+      if (currentLightboxFile) sharePhoto(currentLightboxFile);
+    }
+
+    async function togglePhotoActive(file, active) {
+      if (!isAdmin()) return;
+      const p = galleryPhotos.find(x => x.file === file); if (!p) return;
+      try {
+        const res = await fetch(`${BACKEND_API_URL}/admin/photos/meta`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json", Authorization: `Bearer ${authSession.token}` },
+          body: JSON.stringify({ file, title: p.title || "Photo", active })
+        });
+        const d = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(d.error || "Could not update status");
+        galleryPhotos = galleryPhotos.map(x => x.file === file ? { ...x, active } : x);
+        renderPhotos();
+        showToast(`✓ Photo ${active ? "activated" : "deactivated"}`);
+      } catch (ex) { showToast(ex.message || "Update failed"); }
+    }
+
+    async function deleteGitHubPhoto(file) {
+      if (!isAdmin()) return;
+      const p = galleryPhotos.find(x => x.file === file);
+      if (!confirm(`Delete "${p?.title || file}" from GitHub & website?`)) return;
+      try {
+        const res = await fetch(`${BACKEND_API_URL}/admin/photos/delete`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Authorization: `Bearer ${authSession.token}` },
+          body: JSON.stringify({ file })
+        });
+        const d = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(d.error || "Delete failed");
+        galleryPhotos = galleryPhotos.filter(x => x.file !== file);
+        renderPhotos();
+        showToast("✓ Photo deleted from GitHub & DB");
+      } catch (ex) { showToast(ex.message || "Delete failed"); }
     }
 
     function openEditPhotoModal(file) {
@@ -2753,9 +2836,10 @@
       const h = (location.hash || "#home").replace(/^#/, "");
       if (["home", "photos", "bhajan-diary", "contact", "admin", "login"].includes(h)) navigate(h, false);
       renderDiary();
-      loadPhotoCategories();
-      loadGallery();
+      await loadPhotoCategories();
+      await loadGallery();
       loadPrograms();
+      if (h.startsWith("photo/")) openSharedPhoto(decodeURIComponent(h.slice(6)));
       await loadMasters();
       await loadBhajans(false);
       await syncUserListsFromServer();

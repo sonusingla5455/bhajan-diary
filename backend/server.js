@@ -489,6 +489,65 @@ app.post("/api/admin/photos", requireAuth, requireAdmin, async (req, res) => {
   }
 });
 
+app.post("/api/admin/photos/delete", requireAuth, requireAdmin, async (req, res) => {
+  const filePath = String(req.body?.file || "").trim();
+  if (!filePath || !filePath.startsWith("photos/")) {
+    return res.status(400).json({ error: "Valid GitHub photo path (photos/...) is required" });
+  }
+  try {
+    // 1. Delete image file from GitHub if GITHUB_TOKEN is configured
+    if (GITHUB_TOKEN) {
+      const encodedPath = filePath.split("/").map(encodeURIComponent).join("/");
+      try {
+        const existing = await githubApi(`/contents/${encodedPath}?ref=${encodeURIComponent(GITHUB_BRANCH)}`);
+        if (existing && existing.sha) {
+          await githubApi(`/contents/${encodedPath}`, {
+            method: "DELETE",
+            body: JSON.stringify({
+              message: `Delete photo: ${filePath}`,
+              sha: existing.sha,
+              branch: GITHUB_BRANCH,
+            }),
+          });
+        }
+      } catch (e) {
+        console.warn("GitHub file delete skipped:", e.message);
+      }
+
+      // 2. Remove entry from photos/gallery.json
+      try {
+        const gFile = await githubApi(`/contents/photos/gallery.json?ref=${encodeURIComponent(GITHUB_BRANCH)}`);
+        const gallery = JSON.parse(Buffer.from(gFile.content, "base64").toString("utf8"));
+        if (Array.isArray(gallery)) {
+          const next = gallery.filter((p) => p.file !== filePath);
+          if (next.length !== gallery.length) {
+            await githubApi(`/contents/photos/gallery.json`, {
+              method: "PUT",
+              body: JSON.stringify({
+                message: `Remove ${filePath} from gallery.json`,
+                content: Buffer.from(JSON.stringify(next, null, 2) + "\n", "utf8").toString("base64"),
+                sha: gFile.sha,
+                branch: GITHUB_BRANCH,
+              }),
+            });
+          }
+        }
+      } catch (e) {
+        console.warn("gallery.json cleanup skipped:", e.message);
+      }
+    }
+
+    // 3. Delete metadata from MongoDB
+    if (mongoose.connection.readyState === 1) {
+      await PhotoMeta.deleteOne({ file: filePath });
+    }
+    res.json({ ok: true, file: filePath });
+  } catch (err) {
+    console.error("POST /api/admin/photos/delete failed:", err.message);
+    res.status(500).json({ error: "Failed to delete photo: " + err.message });
+  }
+});
+
 app.delete("/api/admin/photos/:id", requireDb, requireAuth, requireAdmin, async (req, res) => {
   try {
     await UploadedPhoto.deleteOne({ _id: req.params.id });
