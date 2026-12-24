@@ -1,18 +1,18 @@
 import { Component, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../services/auth.service';
 
 @Component({
   selector: 'app-login',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, RouterLink],
   template: `
     <div style="max-width:420px;margin:28px auto;background:var(--surface);border:1px solid var(--border-strong);border-radius:16px;padding:24px 22px">
       <h2 style="margin:0 0 6px;font-size:24px;font-weight:800">🔐 Editor Login</h2>
       <p style="margin:0 0 16px;font-size:13px;color:var(--text-sub)">
-        All bhajans are public to read. Log in to add, edit, or delete bhajans.
+        All bhajans are public to read. Sign in to add, edit, or delete bhajans.
       </p>
 
       <form (ngSubmit)="submit()">
@@ -31,6 +31,10 @@ import { AuthService } from '../../services/auth.service';
           <button type="submit" [disabled]="loading()">{{ loading() ? 'Signing in…' : 'Sign In' }}</button>
         </div>
       </form>
+
+      <div style="margin-top:16px;text-align:center;font-size:13px;color:var(--text-sub)">
+        New here? <a routerLink="/signup" style="color:var(--green-bright);font-weight:700;text-decoration:none">Create an account</a>
+      </div>
     </div>
   `,
 })
@@ -62,7 +66,5 @@ export class LoginComponent {
     }
   }
 
-  cancel(): void {
-    void this.router.navigate(['/']);
-  }
+  cancel(): void { void this.router.navigate(['/']); }
 }

@@ -1236,6 +1236,31 @@
       gap: 8px;
       flex-wrap: wrap;
     }
+
+    .auth-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      padding: 4px;
+      border-radius: 999px;
+      background: #242424;
+      margin-bottom: 16px;
+    }
+
+    .auth-tabs button {
+      min-height: 36px;
+      border-radius: 999px;
+      background: transparent;
+      color: var(--text-sub);
+      font-size: 13px;
+      font-weight: 700;
+      padding: 5px 10px;
+    }
+
+    .auth-tabs button.active {
+      background: var(--green);
+      color: #000;
+    }
   </style>
 </head>
 
@@ -1457,12 +1482,19 @@
     </div>
   </nav>
 
-  <!-- Login Modal -->
+  <!-- Login / Signup Modal -->
   <div id="loginModal" class="auth-overlay hidden" onclick="if(event.target===this) closeLoginModal()">
     <div class="auth-modal" role="dialog" aria-modal="true" aria-labelledby="loginTitle">
-      <h2 id="loginTitle">🔐 Editor Login</h2>
-      <div class="auth-sub">Public viewers can read all bhajans. Log in to add, edit, or delete.</div>
-      <form onsubmit="submitLogin(event)">
+      <h2 id="loginTitle">🔐 Editor Account</h2>
+      <div class="auth-sub">All bhajans are public to read. Sign in or create an account to add, edit, or delete.</div>
+
+      <div class="auth-tabs">
+        <button type="button" id="tabSignIn" class="active" onclick="switchAuthTab('login')">Sign In</button>
+        <button type="button" id="tabSignUp" onclick="switchAuthTab('signup')">Sign Up</button>
+      </div>
+
+      <!-- Sign In Form -->
+      <form id="loginForm" onsubmit="submitLogin(event)">
         <label for="loginUsername">Username</label>
         <input id="loginUsername" autocomplete="username" placeholder="Enter username" required>
         <label for="loginPassword">Password</label>
@@ -1473,8 +1505,26 @@
           <button type="submit" id="loginSubmitBtn">Sign In</button>
         </div>
       </form>
+
+      <!-- Sign Up Form -->
+      <form id="signupForm" class="hidden" onsubmit="submitSignup(event)">
+        <label for="signupName">Display Name</label>
+        <input id="signupName" autocomplete="name" placeholder="Your name (optional)">
+        <label for="signupUsername">Username <span class="required">*</span></label>
+        <input id="signupUsername" autocomplete="username" placeholder="3-30 chars (a-z, 0-9, ., _, -)" required>
+        <label for="signupPassword">Password <span class="required">*</span></label>
+        <input id="signupPassword" type="password" autocomplete="new-password" placeholder="At least 6 characters" required>
+        <label for="signupConfirm">Confirm Password <span class="required">*</span></label>
+        <input id="signupConfirm" type="password" autocomplete="new-password" placeholder="Re-enter password" required>
+        <div id="signupError" class="auth-error hidden"></div>
+        <div style="display:grid;grid-template-columns:1fr 1.5fr;gap:8px;margin-top:16px">
+          <button type="button" class="ghost" onclick="closeLoginModal()">Cancel</button>
+          <button type="submit" id="signupSubmitBtn">Create Account</button>
+        </div>
+      </form>
+
       <div class="auth-note">
-        Login is controlled directly by the <b>Users</b> tab in your Google Sheet (columns: <code>Username</code>, <code>Password</code>, <code>Role</code>, <code>Active</code>).
+        Accounts are stored securely with bcrypt hashes in MongoDB Atlas (via <code>backend/</code>).
       </div>
     </div>
   </div>
@@ -1530,14 +1580,81 @@
       else openLoginModal();
     }
 
-    function openLoginModal() {
+    function switchAuthTab(tab) {
+      const isSignup = tab === "signup";
+      document.getElementById("tabSignIn")?.classList.toggle("active", !isSignup);
+      document.getElementById("tabSignUp")?.classList.toggle("active", isSignup);
+      document.getElementById("loginForm")?.classList.toggle("hidden", isSignup);
+      document.getElementById("signupForm")?.classList.toggle("hidden", !isSignup);
       document.getElementById("loginError")?.classList.add("hidden");
+      document.getElementById("signupError")?.classList.add("hidden");
+      setTimeout(() => document.getElementById(isSignup ? "signupName" : "loginUsername")?.focus(), 40);
+    }
+
+    function openLoginModal(tab = "login") {
+      switchAuthTab(tab);
       document.getElementById("loginModal")?.classList.remove("hidden");
-      setTimeout(() => document.getElementById("loginUsername")?.focus(), 40);
     }
 
     function closeLoginModal() {
       document.getElementById("loginModal")?.classList.add("hidden");
+    }
+
+    async function submitSignup(e) {
+      e.preventDefault();
+      const displayName = document.getElementById("signupName").value.trim();
+      const username = document.getElementById("signupUsername").value.trim().toLowerCase();
+      const password = document.getElementById("signupPassword").value;
+      const confirmPwd = document.getElementById("signupConfirm").value;
+      const errEl = document.getElementById("signupError");
+      const btn = document.getElementById("signupSubmitBtn");
+      errEl.classList.add("hidden");
+
+      if (!/^[a-z0-9._-]{3,30}$/.test(username)) {
+        errEl.textContent = "Username must be 3-30 chars (letters, numbers, ., _, -)";
+        errEl.classList.remove("hidden");
+        return;
+      }
+      if (password.length < 6) {
+        errEl.textContent = "Password must be at least 6 characters";
+        errEl.classList.remove("hidden");
+        return;
+      }
+      if (password !== confirmPwd) {
+        errEl.textContent = "Passwords do not match";
+        errEl.classList.remove("hidden");
+        return;
+      }
+      if (!BACKEND_API_URL) {
+        errEl.textContent = "Signup requires the MongoDB backend API. Start backend/ or configure BACKEND_API_URL.";
+        errEl.classList.remove("hidden");
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = "Creating…";
+      try {
+        const res = await fetch(`${BACKEND_API_URL}/auth/signup`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ displayName, username, password })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.error || "Signup failed");
+        authSession = { token: data.token, user: data.user, mode: "backend" };
+        localStorage.setItem(AUTH_KEY, JSON.stringify(authSession));
+        closeLoginModal();
+        document.getElementById("signupPassword").value = "";
+        document.getElementById("signupConfirm").value = "";
+        updateAuthUI();
+        showToast(`✓ Account created! Welcome ${authSession.user.displayName || authSession.user.username}`);
+      } catch (err) {
+        errEl.textContent = err.message || "Signup failed";
+        errEl.classList.remove("hidden");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Create Account";
+      }
     }
 
     async function sha256Hex(text) {

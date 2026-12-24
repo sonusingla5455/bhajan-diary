@@ -85,6 +85,54 @@ app.get("/api/health", (_req, res) => {
 });
 
 /* ---------- Auth Routes (MongoDB User collection) ---------- */
+app.post("/api/auth/signup", requireDb, async (req, res) => {
+  const username = String(req.body?.username || "").trim().toLowerCase();
+  const displayName = String(req.body?.displayName || "").trim();
+  const password = String(req.body?.password || "");
+
+  if (!/^[a-z0-9._-]{3,30}$/.test(username)) {
+    return res.status(400).json({
+      error: "Username must be 3-30 characters (letters, numbers, ., _, -)",
+    });
+  }
+  if (password.length < 6) {
+    return res.status(400).json({
+      error: "Password must be at least 6 characters",
+    });
+  }
+  try {
+    const exists = await User.findOne({ username }).lean();
+    if (exists) {
+      return res.status(409).json({ error: "Username is already taken" });
+    }
+    const passwordHash = await bcrypt.hash(password, 10);
+    const created = await User.create({
+      username,
+      displayName: displayName || username,
+      passwordHash,
+      role: "editor",
+      active: true,
+    });
+    const token = signToken(created.username, created.role);
+    res.status(201).json({
+      ok: true,
+      token,
+      user: {
+        username: created.username,
+        displayName: created.displayName,
+        role: created.role,
+      },
+      expiresInMs: TOKEN_TTL_MS,
+    });
+  } catch (err) {
+    if (err && err.code === 11000) {
+      return res.status(409).json({ error: "Username is already taken" });
+    }
+    console.error("POST /api/auth/signup failed:", err.message);
+    res.status(500).json({ error: "Signup failed" });
+  }
+});
+
 app.post("/api/auth/login", requireDb, async (req, res) => {
   const username = String(req.body?.username || "").trim().toLowerCase();
   const password = String(req.body?.password || "");
