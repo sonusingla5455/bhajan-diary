@@ -1785,6 +1785,7 @@
         tarz: String(x.Tarz || x.tarz || ""),
         raag: String(x.Raag || x.raag || ""),
         taal: String(x.Taal || x.taal || ""),
+        active: x.active !== false,
         createdBy: String(x.createdBy || "admin")
       };
     }
@@ -1880,6 +1881,7 @@
       const q = (document.getElementById("search")?.value || "").toLowerCase().trim();
       const cat = cf?.value || "", singer = sf?.value || "";
       const arr = bhajans.filter(x => {
+        if (x.active === false && !isOwnerOrAdmin(x)) return false;
         if (diaryTab === "fav" && !isFav(x.id)) return false;
         if (diaryTab === "my" && !(isOwnerOrAdmin(x) || isInMyList(x.id))) return false;
         if (cat && !x.category.split(",").map(v => v.trim()).includes(cat)) return false;
@@ -1892,11 +1894,11 @@
       const list = document.getElementById("bhajanList");
       if (!arr.length) { list.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:32px;color:var(--muted)">No bhajans found.</div>'; return; }
       list.innerHTML = arr.map(x => {
-        const idJs = escJs(x.id), liked = isFav(x.id), inQ = isInToday(x.id), saved = isInMyList(x.id), canEdit = isOwnerOrAdmin(x);
+        const idJs = escJs(x.id), liked = isFav(x.id), inQ = isInToday(x.id), saved = isInMyList(x.id), canEdit = isOwnerOrAdmin(x), isActive = x.active !== false;
         return `
-        <article class="bhajan-card" onclick="openBhajan('${idJs}')">
+        <article class="bhajan-card" style="${!isActive ? "opacity:0.65;border-style:dashed" : ""}" onclick="openBhajan('${idJs}')">
           <div>
-            <h3>${esc(x.title)}</h3>
+            <h3>${esc(x.title)} ${!isActive ? `<span class="badge ro" style="font-size:10px;background:var(--danger-soft);color:var(--danger)">Inactive</span>` : ""}</h3>
             ${x.titleEnglish ? `<div class="bhajan-eng">${esc(x.titleEnglish)}</div>` : ""}
             <div class="badge-row">
               <span class="badge">${esc(x.category || "General")}</span>
@@ -1905,10 +1907,16 @@
               ${isLoggedIn() && !canEdit && saved ? `<span class="badge ro">Read-only</span>` : ""}
             </div>
           </div>
-          <div class="card-actions" onclick="event.stopPropagation()">
+          <div class="card-actions" style="flex-wrap:wrap;justify-content:flex-start" onclick="event.stopPropagation()">
             <button type="button" class="icon-btn ${liked ? "active" : ""}" title="Like" onclick="toggleFav('${idJs}')">${liked ? "★" : "☆"}</button>
             ${isLoggedIn() && !canEdit ? `<button type="button" class="icon-btn ${saved ? "active" : ""}" title="${saved ? "In My List (read-only)" : "Save to My List (read-only)"}" onclick="toggleMyList('${idJs}')">${saved ? "🔖" : "📑"}</button>` : ""}
             <button type="button" class="icon-btn ${inQ ? "q-on" : ""}" title="Today Queue" onclick="toggleToday('${idJs}')">${inQ ? "✓" : "＋"}</button>
+            <button type="button" class="btn btn-soft btn-sm" style="padding:4px 9px;min-height:30px;font-size:11px" onclick="shareBhajan('${idJs}')">🔗 Share</button>
+            ${canEdit ? `
+              <button type="button" class="btn btn-gold btn-sm" style="padding:4px 9px;min-height:30px;font-size:11px" onclick="openForm('${idJs}')">✎</button>
+              <button type="button" class="btn btn-soft btn-sm" style="padding:4px 9px;min-height:30px;font-size:11px" onclick="toggleBhajanActive('${idJs}', ${!isActive})">${isActive ? "⏸" : "▶"}</button>
+              <button type="button" class="btn btn-danger btn-sm" style="padding:4px 9px;min-height:30px;font-size:11px" onclick="deleteBhajan('${idJs}')">🗑</button>
+            ` : ""}
           </div>
         </article>`;
       }).join("");
@@ -2004,6 +2012,40 @@
     }
     function changeFont(d) { fontSizeLevel = Math.max(-2, Math.min(4, fontSizeLevel + d)); localStorage.setItem(FONT_KEY, String(fontSizeLevel)); applyFont(); }
 
+    function shareBhajan(id) {
+      const x = bhajans.find(b => b.id === String(id)); if (!x) return;
+      const base = location.origin + location.pathname;
+      const link = `${base}#bhajan/${encodeURIComponent(x.id)}`;
+      const title = x.title || "Bhajan";
+      const text = `🙏 ${title}${x.scale ? " (Scale: " + x.scale + ")" : ""}\nSINGLA JAGRAN MANDAL — Bhajan Diary`;
+      if (navigator.share) {
+        navigator.share({ title, text, url: link }).catch(() => {});
+        return;
+      }
+      navigator.clipboard?.writeText(`${text}\n${link}`)
+        .then(() => showToast("✓ Bhajan share link copied!"))
+        .catch(() => showToast(link));
+    }
+
+    async function toggleBhajanActive(id, active) {
+      const x = bhajans.find(b => b.id === String(id));
+      if (!x || !isOwnerOrAdmin(x)) return;
+      try {
+        const res = await fetch(`${BACKEND_API_URL}/bhajans/${encodeURIComponent(x.id)}`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json", Authorization: `Bearer ${authSession.token}` },
+          body: JSON.stringify({ ...x, active })
+        });
+        const d = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(d.error || "Could not update status");
+        x.active = active;
+        localStorage.setItem(LOCAL_KEY, JSON.stringify(bhajans));
+        renderDiary();
+        if (currentViewId === x.id && !document.getElementById("page-bhajan-view").classList.contains("hidden")) openBhajan(x.id, false);
+        showToast(`✓ Bhajan ${active ? "activated" : "deactivated"}`);
+      } catch (ex) { showToast(ex.message || "Update failed"); }
+    }
+
     function openBhajan(id, nav = true) {
       const x = bhajans.find(b => b.id === String(id)); if (!x) return;
       currentViewId = x.id;
@@ -2034,6 +2076,8 @@
           ${isLoggedIn() && !canEdit ? `<button type="button" class="btn ${saved ? "btn-gold" : "btn-soft"} btn-sm" onclick="toggleMyList('${idJs}')">${saved ? "🔖 In My List" : "📑 Save to My List"}</button>` : ""}
           <button type="button" class="btn ${inQ ? "btn-wa" : "btn-soft"} btn-sm" onclick="toggleToday('${idJs}')">${inQ ? "✓ In Queue" : "＋ Queue"}</button>
           <button type="button" class="btn btn-soft btn-sm" onclick="copyLyrics('${idJs}')">📄 Copy</button>
+          <button type="button" class="btn btn-wa btn-sm" onclick="shareBhajan('${idJs}')">🔗 Share</button>
+          ${canEdit ? `<button type="button" class="btn btn-soft btn-sm" onclick="toggleBhajanActive('${idJs}', ${x.active === false})">${x.active === false ? "▶ Activate" : "⏸ Deactivate"}</button>` : ""}
           <button type="button" class="btn btn-soft btn-sm" onclick="changeFont(-1)">A−</button>
           <span id="fontLbl" style="font-size:12px;font-weight:800;display:inline-flex;align-items:center">100%</span>
           <button type="button" class="btn btn-soft btn-sm" onclick="changeFont(1)">A+</button>
