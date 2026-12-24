@@ -31,7 +31,78 @@ const CORS_ORIGIN = process.env.CORS_ORIGIN || "*";
 const MONGODB_URI = process.env.MONGODB_URI || "";
 const AUTH_SECRET = process.env.AUTH_SECRET || crypto.randomBytes(32).toString("hex");
 const TOKEN_TTL_MS = Number(process.env.TOKEN_TTL_HOURS || 24) * 60 * 60 * 1000;
+const GITHUB_TOKEN = process.env.GITHUB_TOKEN || "";
+const GITHUB_REPO = process.env.GITHUB_REPO || "sonusingla5455/bhajan-diary";
+const GITHUB_BRANCH = process.env.GITHUB_BRANCH || "main";
 let lastDbError = "";
+
+async function githubApi(apiPath, options = {}) {
+  const res = await fetch(`https://api.github.com/repos/${GITHUB_REPO}${apiPath}`, {
+    ...options,
+    headers: {
+      Authorization: `Bearer ${GITHUB_TOKEN}`,
+      Accept: "application/vnd.github+json",
+      "X-GitHub-Api-Version": "2022-11-28",
+      "Content-Type": "application/json",
+      ...(options.headers || {}),
+    },
+  });
+  const text = await res.text();
+  let json = null;
+  try { json = text ? JSON.parse(text) : null; } catch {}
+  if (!res.ok) {
+    throw new Error((json && json.message) || `GitHub API HTTP ${res.status}`);
+  }
+  return json;
+}
+
+async function commitPhotoToGitHub({ category, title, caption, dataBase64 }) {
+  const slug = String(title || "photo")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 40) || "photo";
+  const filename = `${Date.now()}-${slug}.jpg`;
+  const filePath = `photos/${category}/${filename}`;
+
+  // 1. Commit image file directly to GitHub repo
+  const encodedPath = filePath.split("/").map(encodeURIComponent).join("/");
+  await githubApi(`/contents/${encodedPath}`, {
+    method: "PUT",
+    body: JSON.stringify({
+      message: `Upload photo: ${title} (${category})`,
+      content: dataBase64,
+      branch: GITHUB_BRANCH,
+    }),
+  });
+
+  // 2. Read current photos/gallery.json, append entry, and commit back
+  let gallery = [];
+  let gallerySha = null;
+  try {
+    const gFile = await githubApi(`/contents/photos/gallery.json?ref=${encodeURIComponent(GITHUB_BRANCH)}`);
+    gallerySha = gFile.sha;
+    gallery = JSON.parse(Buffer.from(gFile.content, "base64").toString("utf8"));
+    if (!Array.isArray(gallery)) gallery = [];
+  } catch {}
+
+  const entry = { category, title, file: filePath, caption: caption || "" };
+  gallery.unshift(entry);
+
+  const gBody = {
+    message: `Update photos/gallery.json for ${title}`,
+    content: Buffer.from(JSON.stringify(gallery, null, 2) + "\n", "utf8").toString("base64"),
+    branch: GITHUB_BRANCH,
+  };
+  if (gallerySha) gBody.sha = gallerySha;
+
+  await githubApi(`/contents/photos/gallery.json`, {
+    method: "PUT",
+    body: JSON.stringify(gBody),
+  });
+
+  return entry;
+}
 
 app.use(
   cors({
@@ -348,48 +419,37 @@ app.patch("/api/admin/photo-categories/:key", requireDb, requireAuth, requireAdm
   }
 });
 
-app.post("/api/admin/photos", requireDb, requireAuth, requireAdmin, async (req, res) => {
+app.post("/api/admin/photos", requireAuth, requireAdmin, async (req, res) => {
   const category = String(req.body?.category || "").trim().toLowerCase();
   const title = String(req.body?.title || "").trim();
   const caption = String(req.body?.caption || "").trim();
   const mimeType = String(req.body?.mimeType || "image/jpeg").trim();
   const rawB64 = String(req.body?.dataBase64 || "").replace(/^data:image\/[a-zA-Z0-9+.-]+;base64,/, "");
 
-  if (!category) {
-    return res.status(400).json({ error: "Category is required" });
-  }
+  if (!category) return res.status(400).json({ error: "Category is required" });
   if (!title) return res.status(400).json({ error: "Photo title is required" });
   if (!rawB64) return res.status(400).json({ error: "Image data is required" });
   if (!/^image\/(jpeg|jpg|png|webp|gif)$/i.test(mimeType)) {
     return res.status(400).json({ error: "Only JPG, PNG, WebP, or GIF images are allowed" });
   }
-  if (rawB64.length > 4 * 1024 * 1024) {
-    return res.status(413).json({ error: "Image too large (max ~3MB after compression)" });
+  if (!GITHUB_TOKEN) {
+    return res.status(503).json({
+      error: "GITHUB_TOKEN is not set on Render. Add GITHUB_TOKEN in Render Environment to save photos directly to GitHub.",
+    });
   }
 
   try {
-    const created = await UploadedPhoto.create({
-      category,
-      title,
-      caption,
-      mimeType,
-      dataBase64: rawB64,
-      createdBy: req.user.username,
-    });
+    const entry = await commitPhotoToGitHub({ category, title, caption, dataBase64: rawB64 });
+    // Return GitHub raw URL so the photo previews immediately before Pages rebuild finishes
+    const previewUrl = `https://raw.githubusercontent.com/${GITHUB_REPO}/${GITHUB_BRANCH}/${entry.file.split("/").map(encodeURIComponent).join("/")}`;
     res.status(201).json({
       ok: true,
-      item: {
-        id: String(created._id),
-        category: created.category,
-        title: created.title,
-        caption: created.caption,
-        file: `/api/photos/${created._id}/image`,
-        uploaded: true,
-      },
+      storage: "github",
+      item: { ...entry, previewUrl, uploaded: false },
     });
   } catch (err) {
-    console.error("POST /api/admin/photos failed:", err.message);
-    res.status(500).json({ error: "Failed to upload photo" });
+    console.error("POST /api/admin/photos (GitHub) failed:", err.message);
+    res.status(502).json({ error: "GitHub upload failed: " + err.message });
   }
 });
 

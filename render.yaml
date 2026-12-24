@@ -20,3 +20,9 @@ services:
         value: https://sonusingla5455.github.io
       - key: TOKEN_TTL_HOURS
         value: "24"
+      - key: GITHUB_TOKEN
+        sync: false
+      - key: GITHUB_REPO
+        value: sonusingla5455/bhajan-diary
+      - key: GITHUB_BRANCH
+        value: main

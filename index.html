@@ -2315,8 +2315,11 @@
         const d = await res.json().catch(() => ({}));
         if (!res.ok) throw new Error(d.error || "Upload failed");
         closeUploadPhotoModal();
-        showToast("✓ Photo uploaded!");
-        await loadGallery();
+        if (d.item) {
+          galleryPhotos.unshift({ ...d.item, file: d.item.previewUrl || d.item.file });
+          renderPhotos();
+        }
+        showToast("✓ Photo saved to GitHub! (Pages refreshes in ~30s)");
       } catch (ex) {
         errEl.textContent = ex.message || "Upload failed";
         errEl.classList.remove("hidden");
