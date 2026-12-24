@@ -81,6 +81,85 @@ function requireAuth(req, res, next) {
   next();
 }
 
+function requireAdmin(req, res, next) {
+  if (!req.user || (String(req.user.username || "").toLowerCase() !== "admin" && req.user.role !== "admin")) {
+    return res.status(403).json({ error: "Admin access required" });
+  }
+  next();
+}
+
+/* ---------- Admin Routes (Admin login only) ---------- */
+app.get("/api/admin/stats", requireDb, requireAuth, requireAdmin, async (_req, res) => {
+  try {
+    const [totalBhajans, totalUsers, activeUsers, totalCategories, totalSingers] = await Promise.all([
+      Bhajan.countDocuments(),
+      User.countDocuments(),
+      User.countDocuments({ active: true }),
+      Category.countDocuments(),
+      Singer.countDocuments(),
+    ]);
+    res.json({ ok: true, stats: { totalBhajans, totalUsers, activeUsers, totalCategories, totalSingers } });
+  } catch (err) {
+    console.error("GET /api/admin/stats failed:", err.message);
+    res.status(500).json({ error: "Failed to load admin stats" });
+  }
+});
+
+app.get("/api/admin/users", requireDb, requireAuth, requireAdmin, async (_req, res) => {
+  try {
+    const users = await User.find({}, { _id: 0, passwordHash: 0 }).sort({ createdAt: -1 }).lean();
+    res.json({ ok: true, users });
+  } catch (err) {
+    console.error("GET /api/admin/users failed:", err.message);
+    res.status(500).json({ error: "Failed to load users" });
+  }
+});
+
+app.patch("/api/admin/users/:username", requireDb, requireAuth, requireAdmin, async (req, res) => {
+  const target = String(req.params.username || "").trim().toLowerCase();
+  if (!target) return res.status(400).json({ error: "Missing username" });
+  const update = {};
+  if (typeof req.body?.active === "boolean") {
+    if (target === "admin" && req.body.active === false) {
+      return res.status(400).json({ error: "Cannot disable the admin account" });
+    }
+    update.active = req.body.active;
+  }
+  if (typeof req.body?.newPassword === "string" && req.body.newPassword.length > 0) {
+    if (req.body.newPassword.length < 6) {
+      return res.status(400).json({ error: "New password must be at least 6 characters" });
+    }
+    update.passwordHash = await bcrypt.hash(req.body.newPassword, 10);
+  }
+  if (!Object.keys(update).length) {
+    return res.status(400).json({ error: "Nothing to update" });
+  }
+  try {
+    const updated = await User.findOneAndUpdate(
+      { username: target },
+      { $set: update },
+      { new: true, projection: { _id: 0, passwordHash: 0 } }
+    ).lean();
+    if (!updated) return res.status(404).json({ error: "User not found" });
+    res.json({ ok: true, user: updated });
+  } catch (err) {
+    console.error("PATCH /api/admin/users/:username failed:", err.message);
+    res.status(500).json({ error: "Failed to update user" });
+  }
+});
+
+app.delete("/api/admin/users/:username", requireDb, requireAuth, requireAdmin, async (req, res) => {
+  const target = String(req.params.username || "").trim().toLowerCase();
+  if (target === "admin") return res.status(400).json({ error: "Cannot delete the admin account" });
+  try {
+    await User.deleteOne({ username: target });
+    res.json({ ok: true, username: target });
+  } catch (err) {
+    console.error("DELETE /api/admin/users/:username failed:", err.message);
+    res.status(500).json({ error: "Failed to delete user" });
+  }
+});
+
 function requireDb(_req, res, next) {
   if (mongoose.connection.readyState !== 1) {
     return res.status(503).json({

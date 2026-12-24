@@ -871,6 +871,53 @@
     }
     .program-meta { font-size: 13.5px; color: var(--ink); font-weight: 600; }
     .program-meta span { display: block; margin-top: 3px; }
+
+    /* ---------- Admin Dashboard ---------- */
+    .admin-stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .admin-stat-card {
+      background: linear-gradient(135deg, var(--maroon-deep), var(--maroon));
+      color: #fffdf6;
+      border: 1px solid var(--gold-light);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      text-align: center;
+      box-shadow: var(--shadow-sm);
+    }
+    .admin-stat-card b {
+      display: block;
+      font-size: 28px;
+      color: var(--gold-light);
+      line-height: 1.1;
+      margin-bottom: 4px;
+    }
+    .admin-stat-card span { font-size: 12px; font-weight: 700; opacity: 0.9; }
+    .table-wrap { overflow-x: auto; }
+    table.admin-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      min-width: 640px;
+    }
+    table.admin-table th, table.admin-table td {
+      padding: 10px 10px;
+      border-bottom: 1px solid var(--line);
+      text-align: left;
+      vertical-align: middle;
+    }
+    table.admin-table th {
+      background: var(--surface-warm);
+      color: var(--maroon-deep);
+      font-size: 11.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+    .status-on { background: var(--green-soft); color: var(--green); }
+    .status-off { background: var(--danger-soft); color: var(--danger); }
   </style>
 </head>
 
@@ -891,6 +938,7 @@
         <a href="#photos" id="nav-photos" onclick="navigate('photos'); return false;">Photos</a>
         <a href="#bhajan-diary" id="nav-bhajan-diary" onclick="navigate('bhajan-diary'); return false;">Bhajan Diary</a>
         <a href="#contact" id="nav-contact" onclick="navigate('contact'); return false;">Contact Us</a>
+        <a href="#admin" id="nav-admin" class="hidden" onclick="navigate('admin'); return false;">Admin</a>
         <a href="#login" id="nav-login" onclick="navigate('login'); return false;">Login</a>
         <button id="nav-logout" type="button" class="hidden" onclick="logout()">Logout</button>
       </div>
@@ -1300,6 +1348,44 @@
     </div>
   </section>
 
+  <!-- ==================== ADMIN DASHBOARD (ADMIN LOGIN ONLY) ==================== -->
+  <section id="page-admin" class="hidden section" style="padding-top:28px">
+    <div class="container">
+      <div class="section-head" style="margin-bottom:18px">
+        <span class="kicker">Admin Panel</span>
+        <h2>🛡️ Admin Dashboard</h2>
+        <p>Manage registered users, reset passwords, and manage all bhajans in MongoDB Atlas.</p>
+      </div>
+
+      <div id="adminStats" class="admin-stats">
+        <div class="admin-stat-card"><b id="admBhajans">0</b><span>Total Bhajans</span></div>
+        <div class="admin-stat-card"><b id="admUsers">0</b><span>Total Users</span></div>
+        <div class="admin-stat-card"><b id="admActive">0</b><span>Active Users</span></div>
+        <div class="admin-stat-card"><b id="admCats">0</b><span>Categories</span></div>
+        <div class="admin-stat-card"><b id="admSingers">0</b><span>Singers</span></div>
+      </div>
+
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px">
+          <div class="diary-tabs" style="margin-bottom:0">
+            <button type="button" id="admTabUsers" class="tab-btn active" onclick="setAdminTab('users')">👥 Users</button>
+            <button type="button" id="admTabBhajans" class="tab-btn" onclick="setAdminTab('bhajans')">📖 All Bhajans</button>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button type="button" class="btn btn-soft btn-sm" onclick="loadAdminDashboard()">↻ Refresh</button>
+            <button type="button" class="btn btn-maroon btn-sm" onclick="openForm(null)">＋ Add Bhajan</button>
+          </div>
+        </div>
+
+        <div id="adminUsersWrap" class="table-wrap"></div>
+        <div id="adminBhajansWrap" class="hidden">
+          <input id="adminBhajanSearch" type="search" placeholder="🔍 Search bhajans by title, category, owner..." oninput="renderAdminBhajans()" style="margin-bottom:10px">
+          <div id="adminBhajansTable" class="table-wrap"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <!-- ==================== FIXED FOOTER ==================== -->
   <footer class="site-footer">
     <div class="footer-inner">
@@ -1350,6 +1436,10 @@
     }
 
     function isLoggedIn() { return !!(authSession && authSession.user && authSession.user.username); }
+    function isAdmin() {
+      if (!isLoggedIn()) return false;
+      return String(authSession.user.username || "").toLowerCase() === "admin" || authSession.user.role === "admin";
+    }
     function isOwnerOrAdmin(x) {
       if (!isLoggedIn() || !x) return false;
       const u = String(authSession.user.username || "").toLowerCase();
@@ -1369,18 +1459,23 @@
       "photos": "Photos | SINGLA JAGRAN MANDAL",
       "bhajan-diary": "Bhajan Diary | SINGLA JAGRAN MANDAL",
       "contact": "Contact Us | SINGLA JAGRAN MANDAL",
+      "admin": "Admin Dashboard | SINGLA JAGRAN MANDAL",
       "login": "Login | SINGLA JAGRAN MANDAL",
       "bhajan-view": "Bhajan Lyrics | SINGLA JAGRAN MANDAL",
       "bhajan-form": "Manage Bhajan | SINGLA JAGRAN MANDAL"
     };
     function toggleMobileMenu() { document.getElementById("navLinks")?.classList.toggle("open"); }
     function navigate(page, updateHash = true) {
+      if (page === "admin" && !isAdmin()) {
+        showToast("Admin login required");
+        page = "login";
+      }
       stopVoice(); stopScroll();
       document.getElementById("navLinks")?.classList.remove("open");
-      ["home", "photos", "bhajan-diary", "contact", "login", "bhajan-view", "bhajan-form"].forEach(p => {
+      ["home", "photos", "bhajan-diary", "contact", "admin", "login", "bhajan-view", "bhajan-form"].forEach(p => {
         document.getElementById("page-" + p)?.classList.toggle("hidden", p !== page);
       });
-      ["home", "photos", "bhajan-diary", "contact", "login"].forEach(p => {
+      ["home", "photos", "bhajan-diary", "contact", "admin", "login"].forEach(p => {
         document.getElementById("nav-" + p)?.classList.toggle("active", p === page || (page === "bhajan-view" && p === "bhajan-diary") || (page === "bhajan-form" && p === "bhajan-diary"));
       });
       document.title = PAGE_TITLES[page] || PAGE_TITLES.home;
@@ -1388,12 +1483,13 @@
       if (page === "login") { resetAuthForms(); updateAuthUI(); }
       if (page === "photos") renderPhotos();
       if (page === "bhajan-diary") renderDiary();
+      if (page === "admin") loadAdminDashboard();
       window.scrollTo(0, 0);
     }
     window.addEventListener("hashchange", () => {
       const h = (location.hash || "#home").replace(/^#/, "");
       if (h.startsWith("bhajan/")) { openBhajan(h.slice(7)); return; }
-      if (["home", "photos", "bhajan-diary", "contact", "login"].includes(h)) navigate(h, false);
+      if (["home", "photos", "bhajan-diary", "contact", "admin", "login"].includes(h)) navigate(h, false);
     });
 
     /* ---------- Auth & Per-User Lists ---------- */
@@ -1441,6 +1537,8 @@
 
     function updateAuthUI() {
       const logged = isLoggedIn();
+      const admin = isAdmin();
+      document.getElementById("nav-admin")?.classList.toggle("hidden", !admin);
       document.getElementById("nav-login")?.classList.toggle("hidden", logged);
       document.getElementById("nav-logout")?.classList.toggle("hidden", !logged);
       document.getElementById("tab-my")?.classList.toggle("hidden", !logged);
@@ -2035,11 +2133,144 @@
         </article>`).join("");
     }
 
+    /* ---------- Admin Dashboard (Admin login only) ---------- */
+    let adminUsers = [];
+    let adminTab = "users";
+
+    function setAdminTab(tab) {
+      adminTab = tab;
+      document.getElementById("admTabUsers")?.classList.toggle("active", tab === "users");
+      document.getElementById("admTabBhajans")?.classList.toggle("active", tab === "bhajans");
+      document.getElementById("adminUsersWrap")?.classList.toggle("hidden", tab !== "users");
+      document.getElementById("adminBhajansWrap")?.classList.toggle("hidden", tab !== "bhajans");
+      if (tab === "bhajans") renderAdminBhajans();
+    }
+
+    async function loadAdminDashboard() {
+      if (!isAdmin() || !authSession?.token) return;
+      const headers = { Authorization: `Bearer ${authSession.token}` };
+      try {
+        const [stRes, uRes] = await Promise.all([
+          fetch(`${BACKEND_API_URL}/admin/stats`, { headers, cache: "no-store" }),
+          fetch(`${BACKEND_API_URL}/admin/users`, { headers, cache: "no-store" })
+        ]);
+        if (stRes.status === 401 || uRes.status === 401) { logout(); return; }
+        if (stRes.ok) {
+          const { stats } = await stRes.json();
+          document.getElementById("admBhajans").textContent = stats.totalBhajans ?? 0;
+          document.getElementById("admUsers").textContent = stats.totalUsers ?? 0;
+          document.getElementById("admActive").textContent = stats.activeUsers ?? 0;
+          document.getElementById("admCats").textContent = stats.totalCategories ?? 0;
+          document.getElementById("admSingers").textContent = stats.totalSingers ?? 0;
+        }
+        if (uRes.ok) {
+          const data = await uRes.json();
+          adminUsers = Array.isArray(data.users) ? data.users : [];
+          renderAdminUsers();
+        }
+      } catch (e) { showToast("Could not load admin dashboard"); }
+      renderAdminBhajans();
+    }
+
+    function renderAdminUsers() {
+      const wrap = document.getElementById("adminUsersWrap"); if (!wrap) return;
+      if (!adminUsers.length) { wrap.innerHTML = '<div style="padding:20px;text-align:center;color:var(--muted)">No users found.</div>'; return; }
+      wrap.innerHTML = `<table class="admin-table">
+        <thead><tr><th>Name</th><th>Username</th><th>Mobile</th><th>Email</th><th>Lists</th><th>Status</th><th>Actions</th></tr></thead>
+        <tbody>${adminUsers.map(u => {
+          const un = escJs(u.username);
+          const isRoot = String(u.username).toLowerCase() === "admin";
+          const counts = `♥ ${(u.favoriteIds || []).length} · 📋 ${(u.todayIds || []).length} · 🔖 ${(u.myListIds || []).length}`;
+          return `<tr>
+            <td><b>${esc(u.displayName || u.username)}</b></td>
+            <td><code>${esc(u.username)}</code></td>
+            <td>${esc(u.mobile || "—")}</td>
+            <td>${esc(u.email || "—")}</td>
+            <td style="white-space:nowrap">${counts}</td>
+            <td><span class="badge ${u.active !== false ? "status-on" : "status-off"}">${u.active !== false ? "Active" : "Disabled"}</span></td>
+            <td style="white-space:nowrap;display:flex;gap:5px">
+              ${!isRoot ? `<button type="button" class="btn btn-soft btn-sm" onclick="adminToggleUser('${un}', ${u.active === false})">${u.active !== false ? "Disable" : "Enable"}</button>` : ""}
+              <button type="button" class="btn btn-gold btn-sm" onclick="adminResetPassword('${un}')">Reset Pwd</button>
+              ${!isRoot ? `<button type="button" class="btn btn-danger btn-sm" onclick="adminDeleteUser('${un}')">Delete</button>` : ""}
+            </td>
+          </tr>`;
+        }).join("")}</tbody>
+      </table>`;
+    }
+
+    function renderAdminBhajans() {
+      const wrap = document.getElementById("adminBhajansTable"); if (!wrap) return;
+      const q = (document.getElementById("adminBhajanSearch")?.value || "").toLowerCase().trim();
+      const arr = bhajans.filter(x => !q || [x.title, x.titleEnglish, x.category, x.singer, x.createdBy].join(" ").toLowerCase().includes(q));
+      wrap.innerHTML = `<table class="admin-table">
+        <thead><tr><th>#</th><th>Title</th><th>Category</th><th>Sur</th><th>Owner</th><th>Actions</th></tr></thead>
+        <tbody>${arr.map((x, i) => {
+          const idJs = escJs(x.id);
+          return `<tr>
+            <td>${i + 1}</td>
+            <td><b>${esc(x.title)}</b></td>
+            <td>${esc(x.category || "—")}</td>
+            <td>${esc(x.scale || "—")}</td>
+            <td><code>${esc(x.createdBy || "admin")}</code></td>
+            <td style="white-space:nowrap;display:flex;gap:5px">
+              <button type="button" class="btn btn-soft btn-sm" onclick="openBhajan('${idJs}')">View</button>
+              <button type="button" class="btn btn-gold btn-sm" onclick="openForm('${idJs}')">Edit</button>
+              <button type="button" class="btn btn-danger btn-sm" onclick="deleteBhajan('${idJs}').then(()=>loadAdminDashboard())">Delete</button>
+            </td>
+          </tr>`;
+        }).join("")}</tbody>
+      </table>`;
+    }
+
+    async function adminToggleUser(username, active) {
+      try {
+        const res = await fetch(`${BACKEND_API_URL}/admin/users/${encodeURIComponent(username)}`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json", Authorization: `Bearer ${authSession.token}` },
+          body: JSON.stringify({ active })
+        });
+        const d = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(d.error || "Update failed");
+        showToast(`✓ ${username} ${active ? "enabled" : "disabled"}`);
+        loadAdminDashboard();
+      } catch (e) { showToast(e.message); }
+    }
+
+    async function adminResetPassword(username) {
+      const np = prompt(`Enter new password (min 6 chars) for "${username}":`);
+      if (!np) return;
+      if (np.length < 6) { showToast("Password must be at least 6 characters"); return; }
+      try {
+        const res = await fetch(`${BACKEND_API_URL}/admin/users/${encodeURIComponent(username)}`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json", Authorization: `Bearer ${authSession.token}` },
+          body: JSON.stringify({ newPassword: np })
+        });
+        const d = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(d.error || "Reset failed");
+        showToast(`✓ Password reset for ${username}`);
+      } catch (e) { showToast(e.message); }
+    }
+
+    async function adminDeleteUser(username) {
+      if (!confirm(`Delete user "${username}" permanently?`)) return;
+      try {
+        const res = await fetch(`${BACKEND_API_URL}/admin/users/${encodeURIComponent(username)}`, {
+          method: "DELETE",
+          headers: { Authorization: `Bearer ${authSession.token}` }
+        });
+        const d = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(d.error || "Delete failed");
+        showToast(`✓ User ${username} deleted`);
+        loadAdminDashboard();
+      } catch (e) { showToast(e.message); }
+    }
+
     /* ---------- Init ---------- */
     (async function init() {
       updateAuthUI();
       const h = (location.hash || "#home").replace(/^#/, "");
-      if (["home", "photos", "bhajan-diary", "contact", "login"].includes(h)) navigate(h, false);
+      if (["home", "photos", "bhajan-diary", "contact", "admin", "login"].includes(h)) navigate(h, false);
       renderDiary();
       loadGallery();
       loadPrograms();
