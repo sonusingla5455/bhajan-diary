@@ -796,6 +796,81 @@
       .form-grid-2 { grid-template-columns: 1fr !important; }
     }
     .form-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+    /* ---------- Photos Gallery & Lightbox ---------- */
+    .photo-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+      gap: 14px;
+    }
+    .photo-card {
+      background: #fff;
+      border: 1px solid var(--line-gold);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+      cursor: pointer;
+      transition: transform 0.16s, box-shadow 0.16s;
+    }
+    .photo-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-md); }
+    .photo-card img {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      object-fit: cover;
+      display: block;
+      background: var(--surface-warm);
+    }
+    .photo-card .p-body { padding: 10px 12px; }
+    .photo-card h4 { margin: 0 0 2px; font-size: 14.5px; color: var(--maroon-deep); }
+    .photo-card p { margin: 0; font-size: 12px; color: var(--muted); }
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 400;
+      background: rgba(0, 0, 0, 0.88);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .lightbox img {
+      max-width: min(94vw, 900px);
+      max-height: 78vh;
+      border-radius: 12px;
+      border: 2px solid var(--gold-light);
+      box-shadow: 0 18px 50px rgba(0, 0, 0, 0.6);
+      background: #111;
+    }
+    .lightbox .lb-cap { color: #fffdf6; font-size: 14px; font-weight: 700; text-align: center; }
+
+    /* ---------- Upcoming Programs ---------- */
+    .program-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+      gap: 16px;
+    }
+    .program-card {
+      background: #fff;
+      border: 1.5px solid var(--line-gold);
+      border-left: 5px solid var(--maroon);
+      border-radius: var(--radius-md);
+      padding: 18px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .program-card h3 {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 21px;
+      font-weight: 400;
+      color: var(--maroon-deep);
+    }
+    .program-meta { font-size: 13.5px; color: var(--ink); font-weight: 600; }
+    .program-meta span { display: block; margin-top: 3px; }
   </style>
 </head>
 
@@ -813,6 +888,7 @@
       <button class="menu-toggle" type="button" aria-label="Toggle Menu" onclick="toggleMobileMenu()">☰</button>
       <div id="navLinks" class="nav-links">
         <a href="#home" id="nav-home" class="active" onclick="navigate('home'); return false;">Home</a>
+        <a href="#photos" id="nav-photos" onclick="navigate('photos'); return false;">Photos</a>
         <a href="#bhajan-diary" id="nav-bhajan-diary" onclick="navigate('bhajan-diary'); return false;">Bhajan Diary</a>
         <a href="#contact" id="nav-contact" onclick="navigate('contact'); return false;">Contact Us</a>
         <a href="#login" id="nav-login" onclick="navigate('login'); return false;">Login</a>
@@ -919,6 +995,18 @@
       </div>
     </section>
 
+    <!-- Upcoming Programs -->
+    <section class="section" style="padding-top:10px">
+      <div class="container">
+        <div class="section-head">
+          <span class="kicker">Upcoming Events</span>
+          <h2>🙏 आगामी कार्यक्रम 🙏</h2>
+          <p>हमारे आने वाले जागरण, चौकी, संकीर्तन एवं पाठ कार्यक्रमों की जानकारी।</p>
+        </div>
+        <div id="programsList" class="program-grid"></div>
+      </div>
+    </section>
+
     <!-- Call to Action -->
     <section class="section" style="padding-top:10px">
       <div class="container">
@@ -980,6 +1068,26 @@
       </div>
     </section>
   </main>
+
+  <!-- ==================== PHOTOS GALLERY PAGE ==================== -->
+  <section id="page-photos" class="hidden section" style="padding-top:28px">
+    <div class="container">
+      <div class="section-head" style="margin-bottom:18px">
+        <span class="kicker">Photo Gallery</span>
+        <h2>📸 दरबार एवं कीर्तन झलकियाँ</h2>
+        <p>बाबा श्याम दरबार, माता रानी दरबार और हमारे कीर्तन कार्यक्रमों की तस्वीरें।</p>
+      </div>
+      <div class="card">
+        <div class="diary-tabs" style="justify-content:center">
+          <button type="button" id="ptab-all" class="tab-btn active" onclick="setPhotoTab('all')">All Photos</button>
+          <button type="button" id="ptab-baba-shyam" class="tab-btn" onclick="setPhotoTab('baba-shyam')">🦚 Baba Shyam Darbar</button>
+          <button type="button" id="ptab-mata-rani" class="tab-btn" onclick="setPhotoTab('mata-rani')">🪔 Mata Rani Darbar</button>
+          <button type="button" id="ptab-kirtan" class="tab-btn" onclick="setPhotoTab('kirtan')">🎵 Kirtan Photos</button>
+        </div>
+        <div id="photoGrid" class="photo-grid"></div>
+      </div>
+    </div>
+  </section>
 
   <!-- ==================== BHAJAN DIARY PAGE ==================== -->
   <section id="page-bhajan-diary" class="hidden section" style="padding-top:28px">
@@ -1197,6 +1305,12 @@
     </div>
   </footer>
 
+  <div id="photoLightbox" class="lightbox hidden" onclick="closeLightbox()">
+    <img id="lbImg" src="" alt="Preview" onclick="event.stopPropagation()">
+    <div id="lbCap" class="lb-cap"></div>
+    <button type="button" class="btn btn-gold btn-sm" onclick="closeLightbox()">Close ✕</button>
+  </div>
+
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
   <script>
@@ -1248,6 +1362,7 @@
     /* ---------- Routing ---------- */
     const PAGE_TITLES = {
       "home": "SINGLA JAGRAN MANDAL | माता रानी की चौकी, जागरण एवं संकीर्तन",
+      "photos": "Photos | SINGLA JAGRAN MANDAL",
       "bhajan-diary": "Bhajan Diary | SINGLA JAGRAN MANDAL",
       "contact": "Contact Us | SINGLA JAGRAN MANDAL",
       "login": "Login | SINGLA JAGRAN MANDAL",
@@ -1258,22 +1373,23 @@
     function navigate(page, updateHash = true) {
       stopVoice(); stopScroll();
       document.getElementById("navLinks")?.classList.remove("open");
-      ["home", "bhajan-diary", "contact", "login", "bhajan-view", "bhajan-form"].forEach(p => {
+      ["home", "photos", "bhajan-diary", "contact", "login", "bhajan-view", "bhajan-form"].forEach(p => {
         document.getElementById("page-" + p)?.classList.toggle("hidden", p !== page);
       });
-      ["home", "bhajan-diary", "contact", "login"].forEach(p => {
+      ["home", "photos", "bhajan-diary", "contact", "login"].forEach(p => {
         document.getElementById("nav-" + p)?.classList.toggle("active", p === page || (page === "bhajan-view" && p === "bhajan-diary") || (page === "bhajan-form" && p === "bhajan-diary"));
       });
       document.title = PAGE_TITLES[page] || PAGE_TITLES.home;
       if (updateHash && location.hash !== "#" + page) location.hash = "#" + page;
       if (page === "login") { resetAuthForms(); updateAuthUI(); }
+      if (page === "photos") renderPhotos();
       if (page === "bhajan-diary") renderDiary();
       window.scrollTo(0, 0);
     }
     window.addEventListener("hashchange", () => {
       const h = (location.hash || "#home").replace(/^#/, "");
       if (h.startsWith("bhajan/")) { openBhajan(h.slice(7)); return; }
-      if (["home", "bhajan-diary", "contact", "login"].includes(h)) navigate(h, false);
+      if (["home", "photos", "bhajan-diary", "contact", "login"].includes(h)) navigate(h, false);
     });
 
     /* ---------- Auth & Per-User Lists ---------- */
@@ -1832,12 +1948,93 @@
       e.target.reset();
     }
 
+    /* ---------- Photos Gallery (Manual JSON, No MongoDB) ---------- */
+    let galleryPhotos = [];
+    let photoTab = "all";
+    const PHOTO_LABELS = { "baba-shyam": "Baba Shyam Darbar", "mata-rani": "Mata Rani Darbar", "kirtan": "Kirtan Photos" };
+
+    async function loadGallery() {
+      try {
+        const res = await fetch("photos/gallery.json?t=" + Date.now(), { cache: "no-store" });
+        if (res.ok) {
+          const data = await res.json();
+          if (Array.isArray(data)) galleryPhotos = data;
+        }
+      } catch {}
+      renderPhotos();
+    }
+
+    function setPhotoTab(tab) {
+      photoTab = tab;
+      ["all", "baba-shyam", "mata-rani", "kirtan"].forEach(t => document.getElementById("ptab-" + t)?.classList.toggle("active", t === tab));
+      renderPhotos();
+    }
+
+    function renderPhotos() {
+      const grid = document.getElementById("photoGrid"); if (!grid) return;
+      const arr = galleryPhotos.filter(p => photoTab === "all" || p.category === photoTab);
+      if (!arr.length) {
+        const folder = photoTab === "all" ? "photos/" : `photos/${photoTab}/`;
+        grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:30px;color:var(--muted)">
+          अभी इस section में कोई फोटो नहीं है।<br>
+          <span class="field-note">अपनी फोटो <code>${esc(folder)}</code> folder में डालें और <code>photos/gallery.json</code> में नाम जोड़ें।</span>
+        </div>`;
+        return;
+      }
+      grid.innerHTML = arr.map((p, i) => `
+        <article class="photo-card" onclick="openLightbox(${i}, '${escJs(photoTab)}')">
+          <img src="${esc(p.file)}" alt="${esc(p.title || "Photo")}" loading="lazy">
+          <div class="p-body">
+            <h4>${esc(p.title || PHOTO_LABELS[p.category] || "Photo")}</h4>
+            ${p.caption ? `<p>${esc(p.caption)}</p>` : `<p>${esc(PHOTO_LABELS[p.category] || "")}</p>`}
+          </div>
+        </article>`).join("");
+    }
+
+    function openLightbox(idx, tab) {
+      const arr = galleryPhotos.filter(p => tab === "all" || p.category === tab);
+      const p = arr[idx]; if (!p) return;
+      document.getElementById("lbImg").src = p.file;
+      document.getElementById("lbCap").textContent = [p.title, p.caption].filter(Boolean).join(" — ");
+      document.getElementById("photoLightbox")?.classList.remove("hidden");
+    }
+    function closeLightbox() { document.getElementById("photoLightbox")?.classList.add("hidden"); }
+
+    /* ---------- Upcoming Programs (Manual programs.json) ---------- */
+    async function loadPrograms() {
+      const wrap = document.getElementById("programsList"); if (!wrap) return;
+      let items = [];
+      try {
+        const res = await fetch("programs.json?t=" + Date.now(), { cache: "no-store" });
+        if (res.ok) { const d = await res.json(); if (Array.isArray(d)) items = d; }
+      } catch {}
+      if (!items.length) {
+        wrap.innerHTML = `<div class="card" style="grid-column:1/-1;text-align:center;color:var(--muted)">
+          नए कार्यक्रम की जानकारी जल्द अपडेट होगी। अपना कार्यक्रम बुक करवाने के लिए <b>9034715455</b> पर संपर्क करें।
+        </div>`;
+        return;
+      }
+      wrap.innerHTML = items.map(ev => `
+        <article class="program-card">
+          <h3>${esc(ev.title || "धार्मिक कार्यक्रम")}</h3>
+          <div class="program-meta">
+            ${ev.date ? `<span>📅 ${esc(ev.date)}</span>` : ""}
+            ${ev.time ? `<span>⏰ ${esc(ev.time)}</span>` : ""}
+            ${ev.venue ? `<span>📍 ${esc(ev.venue)}</span>` : ""}
+          </div>
+          ${ev.note ? `<p class="field-note" style="font-size:12.5px;margin:4px 0 8px">${esc(ev.note)}</p>` : ""}
+          <a href="https://wa.me/919034715455?text=${encodeURIComponent("Jai Shri Shyam! Details for: " + (ev.title || "Upcoming Program"))}" target="_blank" rel="noopener noreferrer" class="btn btn-wa btn-sm" style="align-self:flex-start">💬 Details on WhatsApp</a>
+        </article>`).join("");
+    }
+
     /* ---------- Init ---------- */
     (async function init() {
       updateAuthUI();
       const h = (location.hash || "#home").replace(/^#/, "");
-      if (["home", "bhajan-diary", "contact", "login"].includes(h)) navigate(h, false);
+      if (["home", "photos", "bhajan-diary", "contact", "login"].includes(h)) navigate(h, false);
       renderDiary();
+      loadGallery();
+      loadPrograms();
       await loadMasters();
       await loadBhajans(false);
       await syncUserListsFromServer();
