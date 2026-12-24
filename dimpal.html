@@ -1282,6 +1282,10 @@
           <form id="signupForm" class="hidden" autocomplete="off" onsubmit="submitSignup(event)">
             <label for="signupName">Display Name</label>
             <input id="signupName" autocomplete="off" placeholder="Your name (optional)">
+            <label for="signupMobile">Mobile Number <span class="required">*</span></label>
+            <input id="signupMobile" type="tel" autocomplete="off" maxlength="10" placeholder="10-digit mobile number" required>
+            <label for="signupEmail">Email <span class="required">*</span></label>
+            <input id="signupEmail" type="email" autocomplete="off" placeholder="you@example.com" required>
             <label for="signupUsername">Username <span class="required">*</span></label>
             <input id="signupUsername" autocomplete="off" placeholder="3-30 chars (a-z, 0-9, ., _, -)" required>
             <label for="signupPassword">Password <span class="required">*</span></label>
@@ -1452,7 +1456,7 @@
     function resetAuthForms() {
       document.getElementById("loginForm")?.reset();
       document.getElementById("signupForm")?.reset();
-      ["loginUsername", "loginPassword", "signupName", "signupUsername", "signupPassword", "signupConfirm"].forEach(id => {
+      ["loginUsername", "loginPassword", "signupName", "signupMobile", "signupEmail", "signupUsername", "signupPassword", "signupConfirm"].forEach(id => {
         const el = document.getElementById(id); if (el) el.value = "";
       });
       document.getElementById("loginError")?.classList.add("hidden");
@@ -1492,11 +1496,15 @@
     async function submitSignup(e) {
       e.preventDefault();
       const displayName = document.getElementById("signupName").value.trim();
+      const mobile = document.getElementById("signupMobile").value.replace(/\D/g, "");
+      const email = document.getElementById("signupEmail").value.trim().toLowerCase();
       const username = document.getElementById("signupUsername").value.trim().toLowerCase();
       const password = document.getElementById("signupPassword").value;
       const confirmPwd = document.getElementById("signupConfirm").value;
       const err = document.getElementById("signupError"), btn = document.getElementById("signupBtn");
       err.classList.add("hidden");
+      if (!/^\d{10}$/.test(mobile)) { err.textContent = "Please enter a valid 10-digit mobile number"; err.classList.remove("hidden"); return; }
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { err.textContent = "Please enter a valid email address"; err.classList.remove("hidden"); return; }
       if (!/^[a-z0-9._-]{3,30}$/.test(username)) { err.textContent = "Username must be 3-30 chars (a-z, 0-9, ., _, -)"; err.classList.remove("hidden"); return; }
       if (password.length < 6) { err.textContent = "Password must be at least 6 characters"; err.classList.remove("hidden"); return; }
       if (password !== confirmPwd) { err.textContent = "Passwords do not match"; err.classList.remove("hidden"); return; }
@@ -1504,7 +1512,7 @@
       try {
         const res = await fetch(`${BACKEND_API_URL}/auth/signup`, {
           method: "POST", headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ displayName, username, password })
+          body: JSON.stringify({ displayName, mobile, email, username, password })
         });
         const d = await res.json().catch(() => ({}));
         if (!res.ok) throw new Error(d.error || "Signup failed");

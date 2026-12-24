@@ -118,12 +118,20 @@ app.get("/api/health", (_req, res) => {
 app.post("/api/auth/signup", requireDb, async (req, res) => {
   const username = String(req.body?.username || "").trim().toLowerCase();
   const displayName = String(req.body?.displayName || "").trim();
+  const mobile = String(req.body?.mobile || "").replace(/\D/g, "");
+  const email = String(req.body?.email || "").trim().toLowerCase();
   const password = String(req.body?.password || "");
 
   if (!/^[a-z0-9._-]{3,30}$/.test(username)) {
     return res.status(400).json({
       error: "Username must be 3-30 characters (letters, numbers, ., _, -)",
     });
+  }
+  if (mobile && !/^\d{10}$/.test(mobile)) {
+    return res.status(400).json({ error: "Please enter a valid 10-digit mobile number" });
+  }
+  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    return res.status(400).json({ error: "Please enter a valid email address" });
   }
   if (password.length < 6) {
     return res.status(400).json({
@@ -139,6 +147,8 @@ app.post("/api/auth/signup", requireDb, async (req, res) => {
     const created = await User.create({
       username,
       displayName: displayName || username,
+      mobile,
+      email,
       passwordHash,
       role: "editor",
       active: true,
@@ -150,6 +160,8 @@ app.post("/api/auth/signup", requireDb, async (req, res) => {
       user: {
         username: created.username,
         displayName: created.displayName,
+        mobile: created.mobile,
+        email: created.email,
         role: created.role,
       },
       lists: userListsPayload(created),
