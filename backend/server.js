@@ -10,6 +10,20 @@ const { Category, Singer, Sur } = require("./models/Master");
 const User = require("./models/User");
 const PhotoMeta = require("./models/PhotoMeta");
 const UploadedPhoto = require("./models/UploadedPhoto");
+const PhotoCategory = require("./models/PhotoCategory");
+
+const DEFAULT_PHOTO_CATEGORIES = [
+  { key: "baba-shyam", label: "Baba Shyam Darbar", icon: "🦚", order: 1, active: true },
+  { key: "mata-rani", label: "Mata Rani Darbar", icon: "🪔", order: 2, active: true },
+  { key: "kirtan", label: "Kirtan Photos", icon: "🎵", order: 3, active: true },
+];
+
+async function ensureDefaultPhotoCategories() {
+  const count = await PhotoCategory.countDocuments();
+  if (count === 0) {
+    await PhotoCategory.insertMany(DEFAULT_PHOTO_CATEGORIES);
+  }
+}
 
 const app = express();
 const PORT = Number(process.env.PORT || 3000);
@@ -281,15 +295,68 @@ app.get("/api/photos/:id/image", requireDb, async (req, res) => {
   }
 });
 
+/* ---------- Photo Categories (Dynamic + Activate/Deactivate) ---------- */
+app.get("/api/photo-categories", requireDb, async (req, res) => {
+  try {
+    await ensureDefaultPhotoCategories();
+    const includeAll = String(req.query.all || "") === "true";
+    const filter = includeAll ? {} : { active: true };
+    const items = await PhotoCategory.find(filter, { _id: 0 }).sort({ order: 1, createdAt: 1 }).lean();
+    res.json({ ok: true, items });
+  } catch (err) {
+    console.error("GET /api/photo-categories failed:", err.message);
+    res.status(500).json({ error: "Failed to load categories" });
+  }
+});
+
+app.post("/api/admin/photo-categories", requireDb, requireAuth, requireAdmin, async (req, res) => {
+  await ensureDefaultPhotoCategories();
+  const label = String(req.body?.label || "").trim();
+  const icon = String(req.body?.icon || "📸").trim() || "📸";
+  const rawKey = String(req.body?.key || label)
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+  const key = rawKey || "cat-" + Date.now();
+  if (!label) return res.status(400).json({ error: "Category name is required" });
+  try {
+    const exists = await PhotoCategory.findOne({ key }).lean();
+    if (exists) return res.status(409).json({ error: `Category "${key}" already exists` });
+    const count = await PhotoCategory.countDocuments();
+    const created = await PhotoCategory.create({ key, label, icon, order: count + 1, active: true });
+    res.status(201).json({ ok: true, item: { key: created.key, label: created.label, icon: created.icon, order: created.order, active: created.active } });
+  } catch (err) {
+    console.error("POST /api/admin/photo-categories failed:", err.message);
+    res.status(500).json({ error: "Failed to add category" });
+  }
+});
+
+app.patch("/api/admin/photo-categories/:key", requireDb, requireAuth, requireAdmin, async (req, res) => {
+  const key = String(req.params.key || "").trim().toLowerCase();
+  const update = {};
+  if (typeof req.body?.active === "boolean") update.active = req.body.active;
+  if (typeof req.body?.label === "string" && req.body.label.trim()) update.label = req.body.label.trim();
+  if (typeof req.body?.icon === "string" && req.body.icon.trim()) update.icon = req.body.icon.trim();
+  if (!Object.keys(update).length) return res.status(400).json({ error: "Nothing to update" });
+  try {
+    const updated = await PhotoCategory.findOneAndUpdate({ key }, { $set: update }, { new: true, projection: { _id: 0 } }).lean();
+    if (!updated) return res.status(404).json({ error: "Category not found" });
+    res.json({ ok: true, item: updated });
+  } catch (err) {
+    console.error("PATCH /api/admin/photo-categories/:key failed:", err.message);
+    res.status(500).json({ error: "Failed to update category" });
+  }
+});
+
 app.post("/api/admin/photos", requireDb, requireAuth, requireAdmin, async (req, res) => {
-  const category = String(req.body?.category || "").trim();
+  const category = String(req.body?.category || "").trim().toLowerCase();
   const title = String(req.body?.title || "").trim();
   const caption = String(req.body?.caption || "").trim();
   const mimeType = String(req.body?.mimeType || "image/jpeg").trim();
   const rawB64 = String(req.body?.dataBase64 || "").replace(/^data:image\/[a-zA-Z0-9+.-]+;base64,/, "");
 
-  if (!["baba-shyam", "mata-rani", "kirtan"].includes(category)) {
-    return res.status(400).json({ error: "Invalid category" });
+  if (!category) {
+    return res.status(400).json({ error: "Category is required" });
   }
   if (!title) return res.status(400).json({ error: "Photo title is required" });
   if (!rawB64) return res.status(400).json({ error: "Image data is required" });

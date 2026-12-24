@@ -1127,11 +1127,8 @@
       </div>
       <div class="card">
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px">
-          <div class="diary-tabs" style="margin-bottom:0">
+          <div id="photoTabs" class="diary-tabs" style="margin-bottom:0">
             <button type="button" id="ptab-all" class="tab-btn active" onclick="setPhotoTab('all')">All Photos</button>
-            <button type="button" id="ptab-baba-shyam" class="tab-btn" onclick="setPhotoTab('baba-shyam')">🦚 Baba Shyam Darbar</button>
-            <button type="button" id="ptab-mata-rani" class="tab-btn" onclick="setPhotoTab('mata-rani')">🪔 Mata Rani Darbar</button>
-            <button type="button" id="ptab-kirtan" class="tab-btn" onclick="setPhotoTab('kirtan')">🎵 Kirtan Photos</button>
           </div>
           <button type="button" id="btnUploadPhoto" class="btn btn-maroon btn-sm hidden" onclick="openUploadPhotoModal()">＋ Upload Photo</button>
         </div>
@@ -1372,6 +1369,7 @@
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px">
           <div class="diary-tabs" style="margin-bottom:0">
             <button type="button" id="admTabUsers" class="tab-btn active" onclick="setAdminTab('users')">Users</button>
+            <button type="button" id="admTabCats" class="tab-btn" onclick="setAdminTab('categories')">🏷️ Photo Categories</button>
             <button type="button" id="admTabBhajans" class="tab-btn" onclick="setAdminTab('bhajans')">📖 All Bhajans</button>
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap">
@@ -1381,6 +1379,20 @@
         </div>
 
         <div id="adminUsersWrap" class="table-wrap"></div>
+        <div id="adminCatsWrap" class="hidden">
+          <form onsubmit="submitAddCategory(event)" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;align-items:flex-end">
+            <div style="flex:2;min-width:180px">
+              <label for="newCatLabel" style="margin-top:0">New Category Name <span class="required">*</span></label>
+              <input id="newCatLabel" placeholder="जैसे: Balaji Darbar" required>
+            </div>
+            <div style="width:90px">
+              <label for="newCatIcon" style="margin-top:0">Icon</label>
+              <input id="newCatIcon" placeholder="📸" value="📸">
+            </div>
+            <button type="submit" class="btn btn-maroon">＋ Add</button>
+          </form>
+          <div id="adminCatsTable" class="table-wrap"></div>
+        </div>
         <div id="adminBhajansWrap" class="hidden">
           <input id="adminBhajanSearch" type="search" placeholder="🔍 Search bhajans by title, category, owner..." oninput="renderAdminBhajans()" style="margin-bottom:10px">
           <div id="adminBhajansTable" class="table-wrap"></div>
@@ -2150,8 +2162,44 @@
 
     /* ---------- Photos Gallery (Manual JSON, No MongoDB) ---------- */
     let galleryPhotos = [];
+    let photoCategories = [
+      { key: "baba-shyam", label: "Baba Shyam Darbar", icon: "🦚", active: true },
+      { key: "mata-rani", label: "Mata Rani Darbar", icon: "🪔", active: true },
+      { key: "kirtan", label: "Kirtan Photos", icon: "🎵", active: true }
+    ];
+    let adminPhotoCategories = [];
     let photoTab = "all";
-    const PHOTO_LABELS = { "baba-shyam": "Baba Shyam Darbar", "mata-rani": "Mata Rani Darbar", "kirtan": "Kirtan Photos" };
+    let PHOTO_LABELS = { "baba-shyam": "Baba Shyam Darbar", "mata-rani": "Mata Rani Darbar", "kirtan": "Kirtan Photos" };
+
+    async function loadPhotoCategories() {
+      try {
+        const res = await fetch(`${BACKEND_API_URL}/photo-categories`, { cache: "no-store" });
+        if (res.ok) {
+          const d = await res.json();
+          if (Array.isArray(d.items) && d.items.length) photoCategories = d.items;
+        }
+      } catch {}
+      PHOTO_LABELS = {};
+      photoCategories.forEach(c => { PHOTO_LABELS[c.key] = c.label; });
+      renderPhotoTabs();
+      fillUploadCategorySelect();
+    }
+
+    function renderPhotoTabs() {
+      const wrap = document.getElementById("photoTabs"); if (!wrap) return;
+      if (photoTab !== "all" && !photoCategories.some(c => c.key === photoTab && c.active !== false)) {
+        photoTab = "all";
+      }
+      wrap.innerHTML = `<button type="button" id="ptab-all" class="tab-btn ${photoTab === "all" ? "active" : ""}" onclick="setPhotoTab('all')">All Photos</button>` +
+        photoCategories.map(c =>
+          `<button type="button" id="ptab-${esc(c.key)}" class="tab-btn ${photoTab === c.key ? "active" : ""}" onclick="setPhotoTab('${escJs(c.key)}')">${esc(c.icon || "📸")} ${esc(c.label)}</button>`
+        ).join("");
+    }
+
+    function fillUploadCategorySelect() {
+      const sel = document.getElementById("upCat"); if (!sel) return;
+      sel.innerHTML = photoCategories.map(c => `<option value="${esc(c.key)}">${esc(c.icon || "📸")} ${esc(c.label)}</option>`).join("");
+    }
 
     async function loadGallery() {
       let staticPhotos = [];
@@ -2293,13 +2341,14 @@
 
     function setPhotoTab(tab) {
       photoTab = tab;
-      ["all", "baba-shyam", "mata-rani", "kirtan"].forEach(t => document.getElementById("ptab-" + t)?.classList.toggle("active", t === tab));
+      renderPhotoTabs();
       renderPhotos();
     }
 
     function renderPhotos() {
       const grid = document.getElementById("photoGrid"); if (!grid) return;
-      const arr = galleryPhotos.filter(p => photoTab === "all" || p.category === photoTab);
+      const activeKeys = new Set(photoCategories.map(c => c.key));
+      const arr = galleryPhotos.filter(p => (photoTab === "all" ? activeKeys.has(p.category) : p.category === photoTab));
       if (!arr.length) {
         const folder = photoTab === "all" ? "photos/" : `photos/${photoTab}/`;
         grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:30px;color:var(--muted)">
@@ -2406,10 +2455,76 @@
     function setAdminTab(tab) {
       adminTab = tab;
       document.getElementById("admTabUsers")?.classList.toggle("active", tab === "users");
+      document.getElementById("admTabCats")?.classList.toggle("active", tab === "categories");
       document.getElementById("admTabBhajans")?.classList.toggle("active", tab === "bhajans");
       document.getElementById("adminUsersWrap")?.classList.toggle("hidden", tab !== "users");
+      document.getElementById("adminCatsWrap")?.classList.toggle("hidden", tab !== "categories");
       document.getElementById("adminBhajansWrap")?.classList.toggle("hidden", tab !== "bhajans");
       if (tab === "bhajans") renderAdminBhajans();
+      if (tab === "categories") loadAdminCategories();
+    }
+
+    async function loadAdminCategories() {
+      try {
+        const res = await fetch(`${BACKEND_API_URL}/photo-categories?all=true`, { cache: "no-store" });
+        if (res.ok) {
+          const d = await res.json();
+          adminPhotoCategories = Array.isArray(d.items) ? d.items : [];
+          renderAdminCategories();
+        }
+      } catch {}
+    }
+
+    function renderAdminCategories() {
+      const wrap = document.getElementById("adminCatsTable"); if (!wrap) return;
+      if (!adminPhotoCategories.length) { wrap.innerHTML = '<div style="padding:18px;text-align:center;color:var(--muted)">No categories found.</div>'; return; }
+      wrap.innerHTML = `<table class="admin-table">
+        <thead><tr><th>Icon</th><th>Name</th><th>Key</th><th>Status</th><th>Action</th></tr></thead>
+        <tbody>${adminPhotoCategories.map(c => `<tr>
+          <td style="font-size:20px">${esc(c.icon || "📸")}</td>
+          <td><b>${esc(c.label)}</b></td>
+          <td><code>${esc(c.key)}</code></td>
+          <td><span class="badge ${c.active !== false ? "status-on" : "status-off"}">${c.active !== false ? "Active" : "Inactive"}</span></td>
+          <td><button type="button" class="btn ${c.active !== false ? "btn-soft" : "btn-gold"} btn-sm" onclick="togglePhotoCategory('${escJs(c.key)}', ${c.active === false})">${c.active !== false ? "Deactivate" : "Activate"}</button></td>
+        </tr>`).join("")}</tbody>
+      </table>`;
+    }
+
+    async function submitAddCategory(e) {
+      e.preventDefault();
+      const label = document.getElementById("newCatLabel").value.trim();
+      const icon = document.getElementById("newCatIcon").value.trim() || "📸";
+      if (!label) return;
+      try {
+        const res = await fetch(`${BACKEND_API_URL}/admin/photo-categories`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Authorization: `Bearer ${authSession.token}` },
+          body: JSON.stringify({ label, icon })
+        });
+        const d = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(d.error || "Could not add category");
+        document.getElementById("newCatLabel").value = "";
+        showToast(`✓ Added category "${d.item.label}"`);
+        await loadAdminCategories();
+        await loadPhotoCategories();
+        renderPhotos();
+      } catch (ex) { showToast(ex.message || "Add failed"); }
+    }
+
+    async function togglePhotoCategory(key, active) {
+      try {
+        const res = await fetch(`${BACKEND_API_URL}/admin/photo-categories/${encodeURIComponent(key)}`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json", Authorization: `Bearer ${authSession.token}` },
+          body: JSON.stringify({ active })
+        });
+        const d = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(d.error || "Could not update category");
+        showToast(`✓ Category ${active ? "activated" : "deactivated"}`);
+        await loadAdminCategories();
+        await loadPhotoCategories();
+        renderPhotos();
+      } catch (ex) { showToast(ex.message || "Update failed"); }
     }
 
     async function loadAdminDashboard() {
@@ -2603,6 +2718,7 @@
       const h = (location.hash || "#home").replace(/^#/, "");
       if (["home", "photos", "bhajan-diary", "contact", "admin", "login"].includes(h)) navigate(h, false);
       renderDiary();
+      loadPhotoCategories();
       loadGallery();
       loadPrograms();
       await loadMasters();

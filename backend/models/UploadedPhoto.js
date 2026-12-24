@@ -4,8 +4,9 @@ const uploadedPhotoSchema = new mongoose.Schema(
   {
     category: {
       type: String,
-      enum: ["baba-shyam", "mata-rani", "kirtan"],
       required: true,
+      trim: true,
+      lowercase: true,
       index: true,
     },
     title: { type: String, required: true, trim: true },
