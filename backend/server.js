@@ -81,11 +81,19 @@ function requireAuth(req, res, next) {
   next();
 }
 
-function requireAdmin(req, res, next) {
-  if (!req.user || (String(req.user.username || "").toLowerCase() !== "admin" && req.user.role !== "admin")) {
-    return res.status(403).json({ error: "Admin access required" });
+async function requireAdmin(req, res, next) {
+  if (!req.user) return res.status(401).json({ error: "Login required" });
+  if (String(req.user.username || "").toLowerCase() === "admin" || req.user.role === "admin") {
+    return next();
   }
-  next();
+  try {
+    const dbUser = await User.findOne({ username: req.user.username, active: true }).lean();
+    if (dbUser && dbUser.role === "admin") {
+      req.user.role = "admin";
+      return next();
+    }
+  } catch {}
+  return res.status(403).json({ error: "Admin access required" });
 }
 
 /* ---------- Admin Routes (Admin login only) ---------- */

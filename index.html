@@ -1568,11 +1568,15 @@
     async function syncUserListsFromServer() {
       if (!isLoggedIn() || !BACKEND_API_URL || !authSession.token) return;
       try {
-        const res = await fetch(`${BACKEND_API_URL}/user/lists`, { headers: { Authorization: `Bearer ${authSession.token}` }, cache: "no-store" });
+        const res = await fetch(`${BACKEND_API_URL}/auth/me`, { headers: { Authorization: `Bearer ${authSession.token}` }, cache: "no-store" });
         if (res.status === 401) { logout(); return; }
         if (!res.ok) return;
         const d = await res.json();
-        if (d?.lists) { authSession.lists = d.lists; localStorage.setItem(AUTH_KEY, JSON.stringify(authSession)); loadUserListsLocal(); renderDiary(); }
+        if (d?.user) authSession.user = d.user;
+        if (d?.lists) authSession.lists = d.lists;
+        localStorage.setItem(AUTH_KEY, JSON.stringify(authSession));
+        updateAuthUI();
+        renderDiary();
       } catch {}
     }
 
