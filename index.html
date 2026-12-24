@@ -938,7 +938,7 @@
         <a href="#photos" id="nav-photos" onclick="navigate('photos'); return false;">Photos</a>
         <a href="#bhajan-diary" id="nav-bhajan-diary" onclick="navigate('bhajan-diary'); return false;">Bhajan Diary</a>
         <a href="#contact" id="nav-contact" onclick="navigate('contact'); return false;">Contact Us</a>
-        <a href="#admin" id="nav-admin" class="hidden" onclick="navigate('admin'); return false;">Admin</a>
+        <a href="#admin" id="nav-admin" class="hidden" onclick="navigate('admin'); return false;">👥 Users</a>
         <a href="#login" id="nav-login" onclick="navigate('login'); return false;">Login</a>
         <button id="nav-logout" type="button" class="hidden" onclick="logout()">Logout</button>
       </div>
@@ -1395,6 +1395,47 @@
     </div>
   </footer>
 
+  <div id="editUserModal" class="lightbox hidden" onclick="if(event.target===this) closeEditUserModal()">
+    <div class="card" style="width:100%;max-width:440px;max-height:90vh;overflow-y:auto" onclick="event.stopPropagation()">
+      <h3 style="margin:0 0 10px;font-family:var(--font-display);font-size:22px;color:var(--maroon-deep)">✏️ Edit User</h3>
+      <form onsubmit="submitEditUser(event)">
+        <input type="hidden" id="euOrigUsername">
+        <label for="euUsername">Username</label>
+        <input id="euUsername" autocomplete="off" required>
+        <label for="euName">Display Name</label>
+        <input id="euName" autocomplete="off">
+        <div class="form-grid-2">
+          <div>
+            <label for="euMobile">Mobile</label>
+            <input id="euMobile" type="tel" maxlength="10" autocomplete="off">
+          </div>
+          <div>
+            <label for="euRole">Role</label>
+            <select id="euRole">
+              <option value="editor">editor</option>
+              <option value="admin">admin</option>
+              <option value="viewer">viewer</option>
+            </select>
+          </div>
+        </div>
+        <label for="euEmail">Email</label>
+        <input id="euEmail" type="email" autocomplete="off">
+        <label for="euActive">Status</label>
+        <select id="euActive">
+          <option value="true">Active</option>
+          <option value="false">Disabled</option>
+        </select>
+        <label for="euNewPass">New Password (leave blank to keep unchanged)</label>
+        <input id="euNewPass" type="password" autocomplete="new-password" placeholder="Min 6 characters">
+        <div id="euErr" class="form-err hidden"></div>
+        <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:16px">
+          <button type="button" class="btn btn-soft" onclick="closeEditUserModal()">Cancel</button>
+          <button type="submit" id="euSaveBtn" class="btn btn-maroon">Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <div id="photoLightbox" class="lightbox hidden" onclick="closeLightbox()">
     <img id="lbImg" src="" alt="Preview" onclick="event.stopPropagation()">
     <div id="lbCap" class="lb-cap"></div>
@@ -1443,7 +1484,7 @@
     function isOwnerOrAdmin(x) {
       if (!isLoggedIn() || !x) return false;
       const u = String(authSession.user.username || "").toLowerCase();
-      return u === "admin" || String(x.createdBy || "admin").toLowerCase() === u;
+      return u === "admin" || authSession.user.role === "admin" || String(x.createdBy || "admin").toLowerCase() === u;
     }
     function isFav(id) { return userFavIds.includes(String(id)); }
     function isInToday(id) { return userTodayIds.includes(String(id)); }
@@ -2176,8 +2217,8 @@
       const wrap = document.getElementById("adminUsersWrap"); if (!wrap) return;
       if (!adminUsers.length) { wrap.innerHTML = '<div style="padding:20px;text-align:center;color:var(--muted)">No users found.</div>'; return; }
       wrap.innerHTML = `<table class="admin-table">
-        <thead><tr><th>Name</th><th>Username</th><th>Mobile</th><th>Email</th><th>Lists</th><th>Status</th><th>Actions</th></tr></thead>
-        <tbody>${adminUsers.map(u => {
+        <thead><tr><th>Name</th><th>Username</th><th>Mobile</th><th>Email</th><th>Role</th><th>Lists</th><th>Status</th><th>Actions</th></tr></thead>
+        <tbody>${adminUsers.map((u, idx) => {
           const un = escJs(u.username);
           const isRoot = String(u.username).toLowerCase() === "admin";
           const counts = `♥ ${(u.favoriteIds || []).length} · 📋 ${(u.todayIds || []).length} · 🔖 ${(u.myListIds || []).length}`;
@@ -2186,16 +2227,81 @@
             <td><code>${esc(u.username)}</code></td>
             <td>${esc(u.mobile || "—")}</td>
             <td>${esc(u.email || "—")}</td>
+            <td><span class="badge ${u.role === "admin" ? "ro" : ""}">${esc(u.role || "editor")}</span></td>
             <td style="white-space:nowrap">${counts}</td>
             <td><span class="badge ${u.active !== false ? "status-on" : "status-off"}">${u.active !== false ? "Active" : "Disabled"}</span></td>
             <td style="white-space:nowrap;display:flex;gap:5px">
-              ${!isRoot ? `<button type="button" class="btn btn-soft btn-sm" onclick="adminToggleUser('${un}', ${u.active === false})">${u.active !== false ? "Disable" : "Enable"}</button>` : ""}
-              <button type="button" class="btn btn-gold btn-sm" onclick="adminResetPassword('${un}')">Reset Pwd</button>
+              <button type="button" class="btn btn-gold btn-sm" onclick="openEditUserModal(${idx})">Edit</button>
+              ${!isRoot ? `<button type="button" class="btn btn-soft btn-sm" onclick="adminToggleUser('${un}', ${u.active === false})">${u.active !== false ? "Deactivate" : "Activate"}</button>` : ""}
               ${!isRoot ? `<button type="button" class="btn btn-danger btn-sm" onclick="adminDeleteUser('${un}')">Delete</button>` : ""}
             </td>
           </tr>`;
         }).join("")}</tbody>
       </table>`;
+    }
+
+    function openEditUserModal(idx) {
+      const u = adminUsers[idx]; if (!u) return;
+      const isRoot = String(u.username).toLowerCase() === "admin";
+      document.getElementById("euOrigUsername").value = u.username;
+      const unEl = document.getElementById("euUsername");
+      unEl.value = u.username;
+      unEl.disabled = isRoot;
+      document.getElementById("euName").value = u.displayName || "";
+      document.getElementById("euMobile").value = u.mobile || "";
+      document.getElementById("euEmail").value = u.email || "";
+      const roleEl = document.getElementById("euRole");
+      roleEl.value = u.role || "editor";
+      roleEl.disabled = isRoot;
+      const actEl = document.getElementById("euActive");
+      actEl.value = String(u.active !== false);
+      actEl.disabled = isRoot;
+      document.getElementById("euNewPass").value = "";
+      document.getElementById("euErr")?.classList.add("hidden");
+      document.getElementById("editUserModal")?.classList.remove("hidden");
+    }
+
+    function closeEditUserModal() {
+      document.getElementById("editUserModal")?.classList.add("hidden");
+    }
+
+    async function submitEditUser(e) {
+      e.preventDefault();
+      const orig = document.getElementById("euOrigUsername").value;
+      const errEl = document.getElementById("euErr");
+      const btn = document.getElementById("euSaveBtn");
+      errEl.classList.add("hidden");
+      const body = {
+        newUsername: document.getElementById("euUsername").value.trim().toLowerCase(),
+        displayName: document.getElementById("euName").value.trim(),
+        mobile: document.getElementById("euMobile").value.trim(),
+        email: document.getElementById("euEmail").value.trim().toLowerCase(),
+        role: document.getElementById("euRole").value,
+        active: document.getElementById("euActive").value === "true"
+      };
+      const np = document.getElementById("euNewPass").value;
+      if (np) {
+        if (np.length < 6) { errEl.textContent = "New password must be at least 6 characters"; errEl.classList.remove("hidden"); return; }
+        body.newPassword = np;
+      }
+      btn.disabled = true; btn.textContent = "Saving…";
+      try {
+        const res = await fetch(`${BACKEND_API_URL}/admin/users/${encodeURIComponent(orig)}`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json", Authorization: `Bearer ${authSession.token}` },
+          body: JSON.stringify(body)
+        });
+        const d = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(d.error || "Update failed");
+        closeEditUserModal();
+        showToast(`✓ User "${d.user.username}" updated`);
+        loadAdminDashboard();
+      } catch (ex) {
+        errEl.textContent = ex.message || "Update failed";
+        errEl.classList.remove("hidden");
+      } finally {
+        btn.disabled = false; btn.textContent = "Save Changes";
+      }
     }
 
     function renderAdminBhajans() {

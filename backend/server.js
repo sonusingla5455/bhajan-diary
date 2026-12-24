@@ -61,7 +61,7 @@ function extractBearer(req) {
 
 function isOwnerOrAdmin(user, bhajan) {
   if (!user || !bhajan) return false;
-  if (user.username === "admin") return true;
+  if (String(user.username || "").toLowerCase() === "admin" || user.role === "admin") return true;
   const owner = String(bhajan.createdBy || "admin").toLowerCase();
   return owner === String(user.username || "").toLowerCase();
 }
@@ -119,9 +119,53 @@ app.patch("/api/admin/users/:username", requireDb, requireAuth, requireAdmin, as
   const target = String(req.params.username || "").trim().toLowerCase();
   if (!target) return res.status(400).json({ error: "Missing username" });
   const update = {};
+  let renamedTo = "";
+
+  if (typeof req.body?.newUsername === "string") {
+    const nu = req.body.newUsername.trim().toLowerCase();
+    if (nu && nu !== target) {
+      if (target === "admin") {
+        return res.status(400).json({ error: "Cannot rename the primary admin account" });
+      }
+      if (!/^[a-z0-9._-]{3,30}$/.test(nu)) {
+        return res.status(400).json({ error: "New username must be 3-30 chars (a-z, 0-9, ., _, -)" });
+      }
+      const dup = await User.findOne({ username: nu }).lean();
+      if (dup) return res.status(409).json({ error: `Username "${nu}" is already taken` });
+      update.username = nu;
+      renamedTo = nu;
+    }
+  }
+  if (typeof req.body?.displayName === "string") {
+    update.displayName = req.body.displayName.trim();
+  }
+  if (typeof req.body?.mobile === "string") {
+    const mob = req.body.mobile.replace(/\D/g, "");
+    if (mob && !/^\d{10}$/.test(mob)) {
+      return res.status(400).json({ error: "Mobile must be 10 digits" });
+    }
+    update.mobile = mob;
+  }
+  if (typeof req.body?.email === "string") {
+    const em = req.body.email.trim().toLowerCase();
+    if (em && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)) {
+      return res.status(400).json({ error: "Invalid email format" });
+    }
+    update.email = em;
+  }
+  if (typeof req.body?.role === "string") {
+    const role = req.body.role.trim().toLowerCase();
+    if (!["admin", "editor", "viewer"].includes(role)) {
+      return res.status(400).json({ error: "Role must be admin, editor, or viewer" });
+    }
+    if (target === "admin" && role !== "admin") {
+      return res.status(400).json({ error: "Cannot remove admin role from primary admin" });
+    }
+    update.role = role;
+  }
   if (typeof req.body?.active === "boolean") {
     if (target === "admin" && req.body.active === false) {
-      return res.status(400).json({ error: "Cannot disable the admin account" });
+      return res.status(400).json({ error: "Cannot deactivate the primary admin account" });
     }
     update.active = req.body.active;
   }
@@ -141,8 +185,12 @@ app.patch("/api/admin/users/:username", requireDb, requireAuth, requireAdmin, as
       { new: true, projection: { _id: 0, passwordHash: 0 } }
     ).lean();
     if (!updated) return res.status(404).json({ error: "User not found" });
+    if (renamedTo) {
+      await Bhajan.updateMany({ createdBy: target }, { $set: { createdBy: renamedTo } });
+    }
     res.json({ ok: true, user: updated });
   } catch (err) {
+    if (err && err.code === 11000) return res.status(409).json({ error: "Username already exists" });
     console.error("PATCH /api/admin/users/:username failed:", err.message);
     res.status(500).json({ error: "Failed to update user" });
   }
