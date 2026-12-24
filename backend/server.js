@@ -2,16 +2,17 @@ require("dotenv").config();
 const crypto = require("crypto");
 const express = require("express");
 const cors = require("cors");
+const mongoose = require("mongoose");
+const bcrypt = require("bcryptjs");
+
+const Bhajan = require("./models/Bhajan");
+const { Category, Singer, Sur } = require("./models/Master");
+const User = require("./models/User");
 
 const app = express();
 const PORT = Number(process.env.PORT || 3000);
-const SHEET_API_URL =
-  process.env.SHEET_API_URL ||
-  "https://script.google.com/macros/s/AKfycbziof2Fy2vPBIhCt-V8ASUE-YW6VOZzblnLOYs1yCQka3BqD4-l3yWcu-4dyrw0p5U/exec";
 const CORS_ORIGIN = process.env.CORS_ORIGIN || "*";
-
-const ADMIN_USERNAME = process.env.ADMIN_USERNAME || "admin";
-const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || "";
+const MONGODB_URI = process.env.MONGODB_URI || "";
 const AUTH_SECRET = process.env.AUTH_SECRET || crypto.randomBytes(32).toString("hex");
 const TOKEN_TTL_MS = Number(process.env.TOKEN_TTL_HOURS || 24) * 60 * 60 * 1000;
 
@@ -22,7 +23,7 @@ app.use(
 );
 app.use(express.json({ limit: "2mb" }));
 
-/* ---------- Auth helpers (HMAC-SHA256 signed token) ---------- */
+/* ---------- Auth helpers (HMAC-SHA256 signed token + bcrypt password) ---------- */
 function safeEqual(a, b) {
   const bufA = Buffer.from(String(a));
   const bufB = Buffer.from(String(b));
@@ -30,13 +31,8 @@ function safeEqual(a, b) {
   return crypto.timingSafeEqual(bufA, bufB);
 }
 
-function signToken(username) {
-  const payload = {
-    sub: username,
-    role: "editor",
-    iat: Date.now(),
-    exp: Date.now() + TOKEN_TTL_MS,
-  };
+function signToken(username, role = "editor") {
+  const payload = { sub: username, role, iat: Date.now(), exp: Date.now() + TOKEN_TTL_MS };
   const encoded = Buffer.from(JSON.stringify(payload)).toString("base64url");
   const sig = crypto.createHmac("sha256", AUTH_SECRET).update(encoded).digest("base64url");
   return `${encoded}.${sig}`;
@@ -59,217 +55,167 @@ function verifyToken(token) {
 
 function extractBearer(req) {
   const auth = String(req.headers.authorization || "");
-  if (!auth.startsWith("Bearer ")) return "";
-  return auth.slice(7).trim();
+  return auth.startsWith("Bearer ") ? auth.slice(7).trim() : "";
 }
 
 function requireAuth(req, res, next) {
   const payload = verifyToken(extractBearer(req));
-  if (!payload) {
-    return res.status(401).json({ error: "Login required to edit bhajans" });
-  }
+  if (!payload) return res.status(401).json({ error: "Login required to edit bhajans" });
   req.user = { username: payload.sub, role: payload.role };
   next();
 }
 
-/* ---------- Google Sheet helpers ---------- */
-async function fetchSheetJson(url, options = {}) {
-  const res = await fetch(url, options);
-  if (!res.ok) throw new Error(`Google Sheet API responded with HTTP ${res.status}`);
-  return res.json();
+function requireDb(_req, res, next) {
+  if (mongoose.connection.readyState !== 1) {
+    return res.status(503).json({
+      error: "MongoDB is not connected. Set MONGODB_URI in backend/.env and restart.",
+    });
+  }
+  next();
 }
 
-function buildUrl(params = {}) {
-  const u = new URL(SHEET_API_URL);
-  Object.entries(params).forEach(([k, v]) => {
-    if (v !== undefined && v !== null && v !== "") u.searchParams.set(k, String(v));
-  });
-  return u.toString();
-}
-
-/* ---------- Public Routes ---------- */
+/* ---------- Health ---------- */
 app.get("/api/health", (_req, res) => {
   res.json({
     ok: true,
     service: "bhajan-diary-backend",
-    authConfigured: !!ADMIN_PASSWORD,
+    database: mongoose.connection.readyState === 1 ? "mongodb-connected" : "mongodb-disconnected",
     timestamp: new Date().toISOString(),
   });
 });
 
-// Public: Login endpoint (checks Google Sheet "Users" tab first, then falls back to .env credentials)
-app.post("/api/auth/login", async (req, res) => {
-  const username = String(req.body?.username || "").trim();
+/* ---------- Auth Routes (MongoDB User collection) ---------- */
+app.post("/api/auth/login", requireDb, async (req, res) => {
+  const username = String(req.body?.username || "").trim().toLowerCase();
   const password = String(req.body?.password || "");
   if (!username || !password) {
     return res.status(400).json({ error: "Username and password are required" });
   }
-
-  // 1. Try Google Sheet "Users" tab (supports columns: Username, Password, Role, Active)
   try {
-    const sheetRes = await fetchSheetJson(buildUrl({ sheet: "Users", t: Date.now() }));
-    if (Array.isArray(sheetRes)) {
-      const matched = sheetRes.find((row) => {
-        const u = String(row.Username ?? row.username ?? row.User ?? row.user ?? "").trim().toLowerCase();
-        const p = String(row.Password ?? row.password ?? row.Pass ?? row.pass ?? "");
-        const activeVal = row.Active ?? row.active;
-        const isActive = activeVal === undefined || String(activeVal).toUpperCase() !== "FALSE";
-        return u && u === username.toLowerCase() && safeEqual(p, password) && isActive;
-      });
-      if (matched) {
-        const user = {
-          username: String(matched.Username ?? matched.username ?? username).trim(),
-          role: String(matched.Role ?? matched.role ?? "editor").trim() || "editor",
-        };
-        const token = signToken(user.username);
-        return res.json({ ok: true, token, user, source: "google-sheet", expiresInMs: TOKEN_TTL_MS });
-      }
-      return res.status(401).json({ error: "Invalid username or password" });
-    }
-    // If Apps Script explicitly blocked GET on Users, use secure POST action="login"
-    if (sheetRes && String(sheetRes.message || "").toLowerCase().includes("denied")) {
-      const postRes = await fetchSheetJson(SHEET_API_URL, {
-        method: "POST",
-        headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify({ action: "login", username, password }),
-      });
-      if (postRes && postRes.ok && postRes.user) {
-        const token = signToken(postRes.user.username);
-        return res.json({ ok: true, token, user: postRes.user, source: "google-sheet", expiresInMs: TOKEN_TTL_MS });
-      }
-      return res.status(401).json({ error: postRes?.error || "Invalid username or password" });
-    }
-  } catch (err) {
-    console.warn("Google Sheet Users lookup failed, checking .env fallback:", err.message);
-  }
-
-  // 2. Fallback to .env ADMIN_USERNAME / ADMIN_PASSWORD
-  if (!ADMIN_PASSWORD) {
-    return res.status(503).json({
-      error: 'Google Sheet "Users" tab not found and ADMIN_PASSWORD is not set in backend/.env.',
+    const user = await User.findOne({ username, active: true }).lean();
+    if (!user) return res.status(401).json({ error: "Invalid username or password" });
+    const ok = await bcrypt.compare(password, user.passwordHash);
+    if (!ok) return res.status(401).json({ error: "Invalid username or password" });
+    const token = signToken(user.username, user.role);
+    res.json({
+      ok: true,
+      token,
+      user: { username: user.username, role: user.role },
+      expiresInMs: TOKEN_TTL_MS,
     });
+  } catch (err) {
+    console.error("POST /api/auth/login failed:", err.message);
+    res.status(500).json({ error: "Login failed" });
   }
-  if (!safeEqual(username, ADMIN_USERNAME) || !safeEqual(password, ADMIN_PASSWORD)) {
-    return res.status(401).json({ error: "Invalid username or password" });
-  }
-  const token = signToken(username);
-  res.json({
-    ok: true,
-    token,
-    user: { username, role: "editor" },
-    source: "env",
-    expiresInMs: TOKEN_TTL_MS,
-  });
 });
 
-// Verify active session
 app.get("/api/auth/me", (req, res) => {
   const payload = verifyToken(extractBearer(req));
-  if (!payload) {
-    return res.status(401).json({ authenticated: false });
-  }
-  res.json({
-    authenticated: true,
-    user: { username: payload.sub, role: payload.role },
-  });
+  if (!payload) return res.status(401).json({ authenticated: false });
+  res.json({ authenticated: true, user: { username: payload.sub, role: payload.role } });
 });
 
 app.post("/api/auth/logout", (_req, res) => {
   res.json({ ok: true });
 });
 
-// Public: Read master dropdown lists
-app.get("/api/masters", async (_req, res) => {
+/* ---------- Public Read Routes (MongoDB) ---------- */
+app.get("/api/masters", requireDb, async (_req, res) => {
   try {
     const [categories, singers, surs] = await Promise.all([
-      fetchSheetJson(buildUrl({ sheet: "Category List" })),
-      fetchSheetJson(buildUrl({ sheet: "Singer List" })),
-      fetchSheetJson(buildUrl({ sheet: "Sur List" })),
+      Category.find({}, { _id: 0 }).sort({ "Sorting Order": 1 }).lean(),
+      Singer.find({}, { _id: 0 }).sort({ "Sorting Order": 1 }).lean(),
+      Sur.find({}, { _id: 0 }).sort({ "Sorting Order": 1 }).lean(),
     ]);
-    res.json({
-      categories: Array.isArray(categories) ? categories : [],
-      singers: Array.isArray(singers) ? singers : [],
-      surs: Array.isArray(surs) ? surs : [],
-    });
+    res.json({ categories, singers, surs });
   } catch (err) {
     console.error("GET /api/masters failed:", err.message);
-    res.status(502).json({ error: "Failed to load master lists", details: err.message });
+    res.status(500).json({ error: "Failed to load master lists" });
   }
 });
 
-// Public: Read all bhajans
-app.get("/api/bhajans", async (_req, res) => {
+app.get("/api/bhajans", requireDb, async (_req, res) => {
   try {
-    const data = await fetchSheetJson(buildUrl({ t: Date.now() }));
-    res.json(Array.isArray(data) ? data : []);
+    const bhajans = await Bhajan.find({}, { _id: 0 }).sort({ updatedAt: -1 }).lean();
+    res.json(bhajans);
   } catch (err) {
     console.error("GET /api/bhajans failed:", err.message);
-    res.status(502).json({ error: "Failed to load bhajans", details: err.message });
+    res.status(500).json({ error: "Failed to load bhajans" });
   }
 });
 
 /* ---------- Protected Editor Routes (Require Login) ---------- */
-app.post("/api/bhajans", requireAuth, async (req, res) => {
-  const body = req.body || {};
-  if (!String(body.title || "").trim()) {
-    return res.status(400).json({ error: "Bhajan title (Hindi) is required" });
-  }
-  if (!String(body.sthayi || "").trim()) {
-    return res.status(400).json({ error: "Sthayi lyrics are required" });
-  }
+app.post("/api/bhajans", requireDb, requireAuth, async (req, res) => {
+  const body = { ...(req.body || {}) };
+  delete body._id;
+  delete body.action;
+  const title = String(body.title || "").trim();
+  const sthayi = String(body.sthayi || "").trim();
+  if (!title) return res.status(400).json({ error: "Bhajan title (Hindi) is required" });
+  if (!sthayi) return res.status(400).json({ error: "Sthayi lyrics are required" });
+
+  const id = String(body.id || Date.now());
   try {
-    const result = await fetchSheetJson(SHEET_API_URL, {
-      method: "POST",
-      headers: { "Content-Type": "text/plain;charset=utf-8" },
-      body: JSON.stringify({ ...body, action: "save" }),
-    });
-    res.json({ ok: true, result });
+    const saved = await Bhajan.findOneAndUpdate(
+      { id },
+      { $set: { ...body, id, title, sthayi, bpm: String(body.bpm || "") } },
+      { new: true, upsert: true, projection: { _id: 0 } }
+    ).lean();
+    res.json({ ok: true, bhajan: saved });
   } catch (err) {
     console.error("POST /api/bhajans failed:", err.message);
-    res.status(502).json({ error: "Failed to save bhajan", details: err.message });
+    res.status(500).json({ error: "Failed to save bhajan" });
   }
 });
 
-app.put("/api/bhajans/:id", requireAuth, async (req, res) => {
+app.put("/api/bhajans/:id", requireDb, requireAuth, async (req, res) => {
   const id = String(req.params.id || "").trim();
-  const body = req.body || {};
+  const body = { ...(req.body || {}) };
+  delete body._id;
+  delete body.action;
   if (!id) return res.status(400).json({ error: "Missing bhajan id" });
   try {
-    const result = await fetchSheetJson(SHEET_API_URL, {
-      method: "POST",
-      headers: { "Content-Type": "text/plain;charset=utf-8" },
-      body: JSON.stringify({ ...body, id, action: "save" }),
-    });
-    res.json({ ok: true, result });
+    const updated = await Bhajan.findOneAndUpdate(
+      { id },
+      { $set: { ...body, id, bpm: String(body.bpm ?? "") } },
+      { new: true, upsert: true, projection: { _id: 0 } }
+    ).lean();
+    res.json({ ok: true, bhajan: updated });
   } catch (err) {
     console.error("PUT /api/bhajans/:id failed:", err.message);
-    res.status(502).json({ error: "Failed to update bhajan", details: err.message });
+    res.status(500).json({ error: "Failed to update bhajan" });
   }
 });
 
-app.delete("/api/bhajans/:id", requireAuth, async (req, res) => {
+app.delete("/api/bhajans/:id", requireDb, requireAuth, async (req, res) => {
   const id = String(req.params.id || "").trim();
   if (!id) return res.status(400).json({ error: "Missing bhajan id" });
   try {
-    const result = await fetchSheetJson(SHEET_API_URL, {
-      method: "POST",
-      headers: { "Content-Type": "text/plain;charset=utf-8" },
-      body: JSON.stringify({ ...(req.body || {}), id, action: "delete" }),
-    });
-    res.json({ ok: true, result });
+    await Bhajan.deleteOne({ id });
+    res.json({ ok: true, id });
   } catch (err) {
     console.error("DELETE /api/bhajans/:id failed:", err.message);
-    res.status(502).json({ error: "Failed to delete bhajan", details: err.message });
+    res.status(500).json({ error: "Failed to delete bhajan" });
   }
 });
 
-app.use((_req, res) => {
-  res.status(404).json({ error: "Route not found" });
-});
+app.use((_req, res) => res.status(404).json({ error: "Route not found" }));
 
-app.listen(PORT, () => {
-  console.log(`Bhajan Diary Backend running at http://localhost:${PORT}`);
-  if (!ADMIN_PASSWORD) {
-    console.warn("WARNING: ADMIN_PASSWORD is not set. Editor login endpoints will return 503 until configured in .env.");
+async function start() {
+  if (MONGODB_URI) {
+    try {
+      await mongoose.connect(MONGODB_URI);
+      console.log("Connected to MongoDB Atlas");
+    } catch (err) {
+      console.error("MongoDB connection failed:", err.message);
+    }
+  } else {
+    console.warn("WARNING: MONGODB_URI is not set in backend/.env");
   }
-});
+
+  app.listen(PORT, () => {
+    console.log(`Bhajan Diary API (MongoDB) running at http://localhost:${PORT}`);
+  });
+}
+
+start();
