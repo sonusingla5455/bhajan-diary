@@ -59,6 +59,21 @@ function extractBearer(req) {
   return auth.startsWith("Bearer ") ? auth.slice(7).trim() : "";
 }
 
+function isOwnerOrAdmin(user, bhajan) {
+  if (!user || !bhajan) return false;
+  if (user.username === "admin") return true;
+  const owner = String(bhajan.createdBy || "admin").toLowerCase();
+  return owner === String(user.username || "").toLowerCase();
+}
+
+function userListsPayload(u) {
+  return {
+    favoriteIds: Array.isArray(u?.favoriteIds) ? u.favoriteIds.map(String) : [],
+    todayIds: Array.isArray(u?.todayIds) ? u.todayIds.map(String) : [],
+    myListIds: Array.isArray(u?.myListIds) ? u.myListIds.map(String) : [],
+  };
+}
+
 function requireAuth(req, res, next) {
   const payload = verifyToken(extractBearer(req));
   if (!payload) return res.status(401).json({ error: "Login required to edit bhajans" });
@@ -137,6 +152,7 @@ app.post("/api/auth/signup", requireDb, async (req, res) => {
         displayName: created.displayName,
         role: created.role,
       },
+      lists: userListsPayload(created),
       expiresInMs: TOKEN_TTL_MS,
     });
   } catch (err) {
@@ -163,7 +179,8 @@ app.post("/api/auth/login", requireDb, async (req, res) => {
     res.json({
       ok: true,
       token,
-      user: { username: user.username, role: user.role },
+      user: { username: user.username, displayName: user.displayName || user.username, role: user.role },
+      lists: userListsPayload(user),
       expiresInMs: TOKEN_TTL_MS,
     });
   } catch (err) {
@@ -172,10 +189,57 @@ app.post("/api/auth/login", requireDb, async (req, res) => {
   }
 });
 
-app.get("/api/auth/me", (req, res) => {
+app.get("/api/auth/me", requireDb, async (req, res) => {
   const payload = verifyToken(extractBearer(req));
   if (!payload) return res.status(401).json({ authenticated: false });
-  res.json({ authenticated: true, user: { username: payload.sub, role: payload.role } });
+  try {
+    const user = await User.findOne({ username: payload.sub, active: true }).lean();
+    if (!user) return res.status(401).json({ authenticated: false });
+    res.json({
+      authenticated: true,
+      user: { username: user.username, displayName: user.displayName || user.username, role: user.role },
+      lists: userListsPayload(user),
+    });
+  } catch {
+    res.status(500).json({ error: "Failed to verify session" });
+  }
+});
+
+/* ---------- Per-User Personal Lists (unique to each logged-in user) ---------- */
+app.get("/api/user/lists", requireDb, requireAuth, async (req, res) => {
+  try {
+    const user = await User.findOne({ username: req.user.username }).lean();
+    if (!user) return res.status(404).json({ error: "User not found" });
+    res.json({ ok: true, lists: userListsPayload(user) });
+  } catch (err) {
+    console.error("GET /api/user/lists failed:", err.message);
+    res.status(500).json({ error: "Failed to load user lists" });
+  }
+});
+
+app.put("/api/user/lists", requireDb, requireAuth, async (req, res) => {
+  const update = {};
+  if (Array.isArray(req.body?.favoriteIds)) {
+    update.favoriteIds = [...new Set(req.body.favoriteIds.map(String))];
+  }
+  if (Array.isArray(req.body?.todayIds)) {
+    update.todayIds = [...new Set(req.body.todayIds.map(String))];
+  }
+  if (Array.isArray(req.body?.myListIds)) {
+    update.myListIds = [...new Set(req.body.myListIds.map(String))];
+  }
+  try {
+    const updated = await User.findOneAndUpdate(
+      { username: req.user.username },
+      { $set: update },
+      { new: true }
+    ).lean();
+    if (!updated) return res.status(404).json({ error: "User not found" });
+    res.json({ ok: true, lists: userListsPayload(updated) });
+  } catch (err) {
+    console.error("PUT /api/user/lists failed:", err.message);
+    res.status(500).json({ error: "Failed to save user lists" });
+  }
 });
 
 app.post("/api/auth/logout", (_req, res) => {
@@ -207,11 +271,12 @@ app.get("/api/bhajans", requireDb, async (_req, res) => {
   }
 });
 
-/* ---------- Protected Editor Routes (Require Login) ---------- */
+/* ---------- Protected Editor Routes (Require Login + Ownership Check) ---------- */
 app.post("/api/bhajans", requireDb, requireAuth, async (req, res) => {
   const body = { ...(req.body || {}) };
   delete body._id;
   delete body.action;
+  delete body.favorite; // favorites are stored per-user on User.favoriteIds
   const title = String(body.title || "").trim();
   const sthayi = String(body.sthayi || "").trim();
   if (!title) return res.status(400).json({ error: "Bhajan title (Hindi) is required" });
@@ -219,9 +284,14 @@ app.post("/api/bhajans", requireDb, requireAuth, async (req, res) => {
 
   const id = String(body.id || Date.now());
   try {
+    const existing = await Bhajan.findOne({ id }).lean();
+    if (existing && !isOwnerOrAdmin(req.user, existing)) {
+      return res.status(403).json({ error: "Only the creator or admin can edit this bhajan" });
+    }
+    const createdBy = existing ? (existing.createdBy || "admin") : req.user.username;
     const saved = await Bhajan.findOneAndUpdate(
       { id },
-      { $set: { ...body, id, title, sthayi, bpm: String(body.bpm || "") } },
+      { $set: { ...body, id, title, sthayi, bpm: String(body.bpm || ""), createdBy } },
       { new: true, upsert: true, projection: { _id: 0 } }
     ).lean();
     res.json({ ok: true, bhajan: saved });
@@ -236,11 +306,17 @@ app.put("/api/bhajans/:id", requireDb, requireAuth, async (req, res) => {
   const body = { ...(req.body || {}) };
   delete body._id;
   delete body.action;
+  delete body.favorite;
   if (!id) return res.status(400).json({ error: "Missing bhajan id" });
   try {
+    const existing = await Bhajan.findOne({ id }).lean();
+    if (existing && !isOwnerOrAdmin(req.user, existing)) {
+      return res.status(403).json({ error: "Only the creator or admin can edit this bhajan" });
+    }
+    const createdBy = existing ? (existing.createdBy || "admin") : req.user.username;
     const updated = await Bhajan.findOneAndUpdate(
       { id },
-      { $set: { ...body, id, bpm: String(body.bpm ?? "") } },
+      { $set: { ...body, id, bpm: String(body.bpm ?? ""), createdBy } },
       { new: true, upsert: true, projection: { _id: 0 } }
     ).lean();
     res.json({ ok: true, bhajan: updated });
@@ -254,6 +330,11 @@ app.delete("/api/bhajans/:id", requireDb, requireAuth, async (req, res) => {
   const id = String(req.params.id || "").trim();
   if (!id) return res.status(400).json({ error: "Missing bhajan id" });
   try {
+    const existing = await Bhajan.findOne({ id }).lean();
+    if (!existing) return res.json({ ok: true, id });
+    if (!isOwnerOrAdmin(req.user, existing)) {
+      return res.status(403).json({ error: "Only the creator or admin can delete this bhajan" });
+    }
     await Bhajan.deleteOne({ id });
     res.json({ ok: true, id });
   } catch (err) {

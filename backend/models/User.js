@@ -7,6 +7,9 @@ const userSchema = new mongoose.Schema(
     passwordHash: { type: String, required: true },
     role: { type: String, enum: ["editor", "viewer"], default: "editor" },
     active: { type: Boolean, default: true },
+    favoriteIds: { type: [String], default: [] },
+    todayIds: { type: [String], default: [] },
+    myListIds: { type: [String], default: [] },
   },
   { timestamps: true, versionKey: false }
 );

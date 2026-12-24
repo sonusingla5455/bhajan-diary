@@ -1508,6 +1508,9 @@
           <button id="sideFav" class="side-btn" onclick="showFavorites()">
             <span class="side-left">♥ Liked Bhajans</span><span class="side-count" id="sideFavCount">0</span>
           </button>
+          <button id="sideMy" class="side-btn hidden" onclick="showMyBhajans()">
+            <span class="side-left">📚 My Bhajans</span><span class="side-count" id="sideMyCount">0</span>
+          </button>
           <button id="sideToday" class="side-btn" onclick="showTodayList()">
             <span class="side-left">≡ Today Queue</span><span class="side-count" id="sideTodayCount">0</span>
           </button>
@@ -1523,9 +1526,9 @@
       </div>
 
       <div class="side-box side-footer-info">
-        <div><b>Doly Aggarwal</b></div>
-        <div><a href="tel:6002870499">📞 60028 70499</a></div>
-        <div style="margin-top:6px;color:var(--text-dim)">ॐ हनुमते नमः • भजन • कीर्तन</div>
+        <div><b>Sonu Singla</b></div>
+        <div><a href="tel:9034715455">📞 90347 15455</a></div>
+        <!-- <div style="margin-top:6px;color:var(--text-dim)">ॐ हनुमते नमः • भजन • कीर्तन</div> -->
       </div>
     </aside>
 
@@ -1567,6 +1570,7 @@
             <div class="hero-stats">
               <div class="stat-chip" onclick="showAllBhajans()"><b id="statAll">0</b>All</div>
               <div class="stat-chip" onclick="showFavorites()"><b id="statFav">0</b>Liked</div>
+              <div class="stat-chip hidden" id="statMyChip" onclick="showMyBhajans()"><b id="statMy">0</b>My List</div>
               <div class="stat-chip" onclick="showTodayList()"><b id="statToday">0</b>Queue</div>
             </div>
           </div>
@@ -1772,6 +1776,104 @@
     const STATIC_EDITOR_PASSWORD_SHA256 = "";
 
     let authSession = safeParse(localStorage.getItem(AUTH_KEY), null);
+    let userFavIds = [];
+    let userTodayIds = [];
+    let userMyListIds = [];
+    let myBhajansOnly = false;
+
+    const GUEST_FAV_KEY = "bhajan_guest_fav_v1";
+    const GUEST_TODAY_KEY = "meri_bhajan_today_list_v1";
+
+    function loadActiveUserListsFromStorage() {
+      if (isLoggedIn()) {
+        const l = authSession.lists || {};
+        userFavIds = Array.isArray(l.favoriteIds) ? l.favoriteIds.map(String) : [];
+        userTodayIds = Array.isArray(l.todayIds) ? l.todayIds.map(String) : [];
+        userMyListIds = Array.isArray(l.myListIds) ? l.myListIds.map(String) : [];
+        todayList = [...userTodayIds];
+      } else {
+        userFavIds = safeParse(localStorage.getItem(GUEST_FAV_KEY), []).map(String);
+        userTodayIds = safeParse(localStorage.getItem(GUEST_TODAY_KEY), []).map(String);
+        userMyListIds = [];
+        todayList = [...userTodayIds];
+      }
+    }
+
+    function saveUserLists() {
+      if (isLoggedIn()) {
+        authSession.lists = {
+          favoriteIds: [...new Set(userFavIds.map(String))],
+          todayIds: [...new Set(todayList.map(String))],
+          myListIds: [...new Set(userMyListIds.map(String))]
+        };
+        localStorage.setItem(AUTH_KEY, JSON.stringify(authSession));
+        if (BACKEND_API_URL && authSession.token) {
+          fetch(`${BACKEND_API_URL}/user/lists`, {
+            method: "PUT",
+            headers: {
+              "Content-Type": "application/json",
+              "Authorization": `Bearer ${authSession.token}`
+            },
+            body: JSON.stringify(authSession.lists)
+          }).catch(() => {});
+        }
+      } else {
+        localStorage.setItem(GUEST_FAV_KEY, JSON.stringify([...new Set(userFavIds.map(String))]));
+        localStorage.setItem(GUEST_TODAY_KEY, JSON.stringify([...new Set(todayList.map(String))]));
+      }
+    }
+
+    async function syncUserListsFromServer() {
+      if (!isLoggedIn() || !BACKEND_API_URL || !authSession.token) return;
+      try {
+        const res = await fetch(`${BACKEND_API_URL}/user/lists`, {
+          headers: { "Authorization": `Bearer ${authSession.token}` },
+          cache: "no-store"
+        });
+        if (res.status === 401) { logout(); return; }
+        if (!res.ok) return;
+        const data = await res.json();
+        if (data && data.lists) {
+          authSession.lists = data.lists;
+          localStorage.setItem(AUTH_KEY, JSON.stringify(authSession));
+          loadActiveUserListsFromStorage();
+          updateNavCounts();
+          renderList();
+        }
+      } catch {}
+    }
+
+    function isFav(id) {
+      return userFavIds.includes(String(id));
+    }
+
+    function isInMyList(id) {
+      return userMyListIds.includes(String(id));
+    }
+
+    function isOwnerOrAdmin(x) {
+      if (!isLoggedIn() || !x) return false;
+      const u = String(authSession.user.username || "").toLowerCase();
+      if (u === "admin") return true;
+      const owner = String(x.createdBy || "admin").toLowerCase();
+      return owner === u;
+    }
+
+    function toggleMyList(id) {
+      if (!requireLogin("Log in to save bhajans to My List")) return;
+      id = String(id);
+      if (isInMyList(id)) {
+        userMyListIds = userMyListIds.filter(x => x !== id);
+        showToast("Removed from My List");
+      } else {
+        userMyListIds.push(id);
+        showToast("🔖 Saved to My List (read-only)");
+      }
+      saveUserLists();
+      updateNavCounts();
+      renderList();
+      if (currentViewId === id && !document.getElementById("view").classList.contains("hidden")) viewBhajan(id, true);
+    }
 
     function isLoggedIn() {
       return !!(authSession && authSession.user && authSession.user.username);
@@ -1787,16 +1889,21 @@
     function updateAuthUI() {
       const logged = isLoggedIn();
       document.getElementById("sideAddBtn")?.classList.toggle("hidden", !logged);
+      document.getElementById("sideMy")?.classList.toggle("hidden", !logged);
+      document.getElementById("statMyChip")?.classList.toggle("hidden", !logged);
       document.getElementById("sideLoginBtn")?.classList.toggle("hidden", logged);
       document.getElementById("sideUserRow")?.classList.toggle("hidden", !logged);
       const uEl = document.getElementById("sideUsername");
-      if (uEl) uEl.textContent = logged ? authSession.user.username : "";
+      if (uEl) uEl.textContent = logged ? (authSession.user.displayName || authSession.user.username) : "";
       document.getElementById("topLoginBtn")?.classList.toggle("hidden", logged);
       document.getElementById("topLogoutBtn")?.classList.toggle("hidden", !logged);
       document.getElementById("readonlyBanner")?.classList.toggle("hidden", logged);
       document.getElementById("restoreBtn")?.classList.toggle("hidden", !logged);
       const mob = document.getElementById("mobileActionBtn");
       if (mob) mob.textContent = logged ? "＋ Add" : "🔐 Login";
+      loadActiveUserListsFromStorage();
+      updateNavCounts();
+      renderList();
       if (currentViewId && !document.getElementById("view").classList.contains("hidden")) {
         viewBhajan(currentViewId, true);
       }
@@ -1879,12 +1986,14 @@
         });
         const data = await res.json().catch(() => ({}));
         if (!res.ok) throw new Error(data.error || "Signup failed");
-        authSession = { token: data.token, user: data.user, mode: "backend" };
+        authSession = { token: data.token, user: data.user, lists: data.lists || { favoriteIds: [], todayIds: [], myListIds: [] }, mode: "backend" };
         localStorage.setItem(AUTH_KEY, JSON.stringify(authSession));
         closeLoginModal();
-        document.getElementById("signupPassword").value = "";
-        document.getElementById("signupConfirm").value = "";
+        myBhajansOnly = true;
+        favoritesOnly = false;
         updateAuthUI();
+        setNavActive("my");
+        showOnly("home");
         showToast(`✓ Account created! Welcome ${authSession.user.displayName || authSession.user.username}`);
       } catch (err) {
         errEl.textContent = err.message || "Signup failed";
@@ -1919,7 +2028,7 @@
           });
           const data = await res.json().catch(() => ({}));
           if (!res.ok) throw new Error(data.error || "Invalid username or password");
-          authSession = { token: data.token, user: data.user, mode: "backend" };
+          authSession = { token: data.token, user: data.user, lists: data.lists || { favoriteIds: [], todayIds: [], myListIds: [] }, mode: "backend" };
           localStorage.setItem(AUTH_KEY, JSON.stringify(authSession));
         } else {
           // Google Sheet Users tab login (works directly on GitHub Pages)
@@ -1984,7 +2093,10 @@
     function logout() {
       authSession = null;
       localStorage.removeItem(AUTH_KEY);
+      myBhajansOnly = false;
+      favoritesOnly = false;
       updateAuthUI();
+      setNavActive("all");
       if (!document.getElementById("form").classList.contains("hidden")) goHome();
       showToast("Logged out (read-only mode)");
     }
@@ -2001,7 +2113,10 @@
 
     function safeParse(raw, fallback) { try { const v = JSON.parse(raw || "null"); return v === null ? fallback : v; } catch { return fallback; } }
     function saveLocal() { try { localStorage.setItem(LOCAL_KEY, JSON.stringify(bhajans)); } catch {} }
-    function saveToday() { todayList = todayList.map(String); try { localStorage.setItem(TODAY_KEY, JSON.stringify(todayList)); } catch {} }
+    function saveToday() {
+      todayList = [...new Set(todayList.map(String))];
+      saveUserLists();
+    }
     function esc(s) { return String(s ?? "").replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;" }[m])); }
     function escJs(s) { return String(s ?? "").replace(/\\/g, "\\\\").replace(/'/g, "\\'"); }
     function safeUrl(url) { const u = String(url || "").trim(); return /^https?:\/\//i.test(u) ? u : ""; }
@@ -2265,19 +2380,29 @@
 
     function isInToday(id) { return todayList.some(x => String(x) === String(id)); }
 
+    function getMyBhajansList() {
+      if (!isLoggedIn()) return [];
+      const u = String(authSession.user.username || "").toLowerCase();
+      return bhajans.filter(x => String(x.createdBy || "admin").toLowerCase() === u || isInMyList(x.id));
+    }
+
     function updateNavCounts() {
-      const all = bhajans.length, fav = bhajans.filter(x => x.favorite).length;
+      const all = bhajans.length;
+      const fav = bhajans.filter(x => isFav(x.id)).length;
+      const myCount = getMyBhajansList().length;
       const validToday = todayList.filter(id => bhajans.some(x => String(x.id) === String(id)));
       const qCount = all ? validToday.length : todayList.length;
       ["sideAllCount", "statAll"].forEach(id => { const el = document.getElementById(id); if (el) el.textContent = all; });
       ["sideFavCount", "statFav"].forEach(id => { const el = document.getElementById(id); if (el) el.textContent = fav; });
+      ["sideMyCount", "statMy"].forEach(id => { const el = document.getElementById(id); if (el) el.textContent = myCount; });
       ["sideTodayCount", "statToday"].forEach(id => { const el = document.getElementById(id); if (el) el.textContent = qCount; });
     }
 
     function setNavActive(which) {
-      ["navAll", "navFav", "navToday", "sideAll", "sideFav", "sideToday"].forEach(id => document.getElementById(id)?.classList.remove("active"));
+      ["navAll", "navFav", "navToday", "sideAll", "sideFav", "sideMy", "sideToday"].forEach(id => document.getElementById(id)?.classList.remove("active"));
       if (which === "all") { document.getElementById("navAll")?.classList.add("active"); document.getElementById("sideAll")?.classList.add("active"); }
       if (which === "fav") { document.getElementById("navFav")?.classList.add("active"); document.getElementById("sideFav")?.classList.add("active"); }
+      if (which === "my") { document.getElementById("sideMy")?.classList.add("active"); }
       if (which === "today") { document.getElementById("navToday")?.classList.add("active"); document.getElementById("sideToday")?.classList.add("active"); }
     }
 
@@ -2291,9 +2416,12 @@
         (!cat || String(x.category || "").split(",").map(v => v.trim()).includes(cat)) &&
         (!singer || String(x.singer || "") === singer) &&
         (!selectedCategory || String(x.category || "").split(",").map(v => v.trim()).includes(selectedCategory)) &&
-        (!favoritesOnly || x.favorite)
+        (!favoritesOnly || isFav(x.id)) &&
+        (!myBhajansOnly || isOwnerOrAdmin(x) || isInMyList(x.id))
       );
-      document.getElementById("listTitle").textContent = favoritesOnly ? `Liked Bhajans (${arr.length})` : "मेरी भजन डायरी";
+      document.getElementById("listTitle").textContent = myBhajansOnly
+        ? `My Bhajans (${arr.length})`
+        : favoritesOnly ? `Liked Bhajans (${arr.length})` : "मेरी भजन डायरी";
       const chipBar = document.getElementById("filterChipBar");
       if (q || cat || singer || selectedCategory) {
         chipBar.classList.remove("hidden");
@@ -2302,17 +2430,19 @@
 
       const listEl = document.getElementById("list");
       if (!arr.length) {
-        listEl.innerHTML = bhajans.length
+        listEl.innerHTML = myBhajansOnly
+          ? `<div class="empty-state"><span class="emoji">📚</span>Your personal list is empty.<br><div style="font-size:12px;margin-top:6px">Tap <b>＋ Add</b> to create your own bhajan, or tap <b>🔖</b> on any bhajan to save it here (read-only).</div></div>`
+          : bhajans.length
           ? `<div class="empty-state"><span class="emoji">🔍</span>No matching bhajans found.<br><button type="button" class="ghost btn-sm" style="margin-top:10px" onclick="clearAllFilters()">Show All</button></div>`
           : `<div class="empty-state"><span class="emoji">🎵</span>No bhajans yet. Tap <b>＋ Add</b> to create your first one.</div>`;
         return;
       }
 
       listEl.innerHTML = arr.map((x, i) => {
-        const idJs = escJs(x.id), inToday = isInToday(x.id);
+        const idJs = escJs(x.id), inToday = isInToday(x.id), liked = isFav(x.id), saved = isInMyList(x.id), canEdit = isOwnerOrAdmin(x);
         return `
-        <article class="track-row ${x.favorite ? "is-fav" : ""}" onclick="viewBhajan('${idJs}')">
-          <div class="track-art">${x.favorite ? "♥" : (i + 1)}</div>
+        <article class="track-row ${liked ? "is-fav" : ""}" onclick="viewBhajan('${idJs}')">
+          <div class="track-art">${liked ? "♥" : (i + 1)}</div>
           <div class="track-info">
             <div class="track-title">${esc(x.title)}</div>
             <div class="track-sub">
@@ -2320,12 +2450,14 @@
               <span class="badge">${esc(x.category || "Uncategorized")}</span>
               ${x.scale ? `<span class="badge scale">${esc(x.scale)}${x.scaleType ? " " + esc(x.scaleType) : ""}</span>` : ""}
               ${x.bpm ? `<span class="badge bpm">${esc(x.bpm)} BPM</span>` : ""}
-              ${x.singer ? `<span>${esc(x.singer)}</span>` : ""}
+              ${isLoggedIn() && !canEdit && saved ? `<span class="badge" style="color:var(--gold)">Read-only</span>` : ""}
+              ${isLoggedIn() && canEdit && myBhajansOnly ? `<span class="badge" style="color:var(--green-bright)">Mine</span>` : ""}
             </div>
           </div>
           <div class="track-actions" onclick="event.stopPropagation()">
-            <button type="button" class="icon-round ${x.favorite ? "fav-on" : ""}" aria-label="Like" onclick="toggleFav('${idJs}')">${x.favorite ? "♥" : "♡"}</button>
-            <button type="button" class="icon-round ${inToday ? "today-on" : ""}" aria-label="Queue" onclick="${inToday ? `removeFromToday('${idJs}')` : `addToToday('${idJs}')`}">${inToday ? "✓" : "＋"}</button>
+            <button type="button" class="icon-round ${liked ? "fav-on" : ""}" aria-label="Like" title="Personal Like" onclick="toggleFav('${idJs}')">${liked ? "♥" : "♡"}</button>
+            ${isLoggedIn() && !canEdit ? `<button type="button" class="icon-round ${saved ? "fav-on" : ""}" aria-label="Save to My List" title="${saved ? "Saved in My List (read-only)" : "Save to My List (read-only)"}" onclick="toggleMyList('${idJs}')">${saved ? "🔖" : "📑"}</button>` : ""}
+            <button type="button" class="icon-round ${inToday ? "today-on" : ""}" aria-label="Queue" title="Personal Today Queue" onclick="${inToday ? `removeFromToday('${idJs}')` : `addToToday('${idJs}')`}">${inToday ? "✓" : "＋"}</button>
           </div>
         </article>`;
       }).join("");
@@ -2397,9 +2529,13 @@
       if (push && lastPage !== pageId) { try { history.pushState({ page: pageId }, "", ""); } catch {} }
       lastPage = pageId; window.scrollTo(0, 0);
     }
-    function goHome(push = true) { currentViewId = null; showOnly("home", push); setNavActive(favoritesOnly ? "fav" : "all"); renderList(); }
-    function showAllBhajans() { selectedCategory = ""; favoritesOnly = false; clearAllFilters(); setNavActive("all"); currentViewId = null; showOnly("home"); }
-    function showFavorites() { selectedCategory = ""; favoritesOnly = true; clearAllFilters(); setNavActive("fav"); currentViewId = null; showOnly("home"); }
+    function goHome(push = true) { currentViewId = null; showOnly("home", push); setNavActive(myBhajansOnly ? "my" : favoritesOnly ? "fav" : "all"); renderList(); }
+    function showAllBhajans() { selectedCategory = ""; favoritesOnly = false; myBhajansOnly = false; clearAllFilters(); setNavActive("all"); currentViewId = null; showOnly("home"); }
+    function showFavorites() { selectedCategory = ""; favoritesOnly = true; myBhajansOnly = false; clearAllFilters(); setNavActive("fav"); currentViewId = null; showOnly("home"); }
+    function showMyBhajans() {
+      if (!requireLogin("Log in to view My Bhajans")) return;
+      selectedCategory = ""; favoritesOnly = false; myBhajansOnly = true; clearAllFilters(); setNavActive("my"); currentViewId = null; showOnly("home");
+    }
 
     function scaleEnglish(v) { return ({ C: "First White", "C#": "First Black", D: "Second White", "D#": "Second Black", E: "Third White", F: "Fourth White", "F#": "Third Black", G: "Fifth White", "G#": "Fourth Black", A: "Sixth White", "A#": "Fifth Black", B: "Seventh White" })[v] || v || ""; }
     function scaleHindi(v) { return ({ C: "पहला सफ़ेद", "C#": "पहला काला", D: "दूसरा सफ़ेद", "D#": "दूसरा काला", E: "तीसरा सफ़ेद", F: "चौथा सफ़ेद", "F#": "तीसरा काला", G: "पाँचवाँ सफ़ेद", "G#": "चौथा काला", A: "छठा सफ़ेद", "A#": "पाँचवाँ काला", B: "सातवाँ सफ़ेद" })[v] || ""; }
@@ -2411,7 +2547,7 @@
       currentViewId = id; setNavActive("");
       if (!silent) showOnly("view", true);
 
-      const idJs = escJs(x.id), inToday = isInToday(x.id), yt = safeUrl(x.youtube);
+      const idJs = escJs(x.id), inToday = isInToday(x.id), liked = isFav(x.id), saved = isInMyList(x.id), canEdit = isOwnerOrAdmin(x), yt = safeUrl(x.youtube);
       const stanzas = [];
       if (x.sthayi) stanzas.push(`<div class="stanza-label">स्थायी • Sthayi</div><div class="lyrics-text">${esc(x.sthayi)}</div>`);
       getAntaraKeys(x).forEach(k => stanzas.push(`<div class="stanza-label">अंतरा ${esc(k.slice(6))}</div><div class="lyrics-text">${esc(x[k])}</div>`));
@@ -2423,9 +2559,11 @@
         <div class="lyrics-hero">
           <div class="lyrics-hero-top">
             <button type="button" class="ghost btn-sm" onclick="goHome()">← Back</button>
-            ${isLoggedIn()
+            ${canEdit
               ? `<button type="button" class="ghost btn-sm" onclick="editBhajan('${idJs}')">✎ Edit</button>`
-              : `<button type="button" class="ghost btn-sm" onclick="openLoginModal()">🔐 Login to Edit</button>`}
+              : isLoggedIn()
+              ? `<span class="badge" style="color:var(--gold);padding:6px 12px;border-radius:999px">👁 Read-only</span>`
+              : `<button type="button" class="ghost btn-sm" onclick="openLoginModal()">🔐 Login</button>`}
           </div>
           <div class="lyrics-hero-grid">
             <div class="lyrics-cover">ॐ</div>
@@ -2438,10 +2576,11 @@
           <div class="lyrics-bar">
             <button type="button" id="autoScrollBtn" class="btn-sm" onclick="toggleAutoScroll()">▶ Auto-Scroll</button>
             <button type="button" id="voiceReadBtn" class="ghost btn-sm" onclick="toggleVoiceRead('${idJs}')">🔊 Read Aloud</button>
-            <button type="button" class="${x.favorite ? "gold" : "ghost"} btn-sm" onclick="toggleFav('${idJs}')">${x.favorite ? "♥ Liked" : "♡ Like"}</button>
+            <button type="button" class="${liked ? "gold" : "ghost"} btn-sm" onclick="toggleFav('${idJs}')">${liked ? "♥ Liked" : "♡ Like"}</button>
+            ${isLoggedIn() && !canEdit ? `<button type="button" class="${saved ? "gold" : "ghost"} btn-sm" onclick="toggleMyList('${idJs}')">${saved ? "🔖 In My List" : "📑 Save to My List"}</button>` : ""}
             <button type="button" class="${inToday ? "btn-sm" : "ghost btn-sm"}" onclick="${inToday ? `removeFromToday('${idJs}')` : `addToToday('${idJs}')`}">${inToday ? "✓ In Queue" : "＋ Queue"}</button>
             <button type="button" class="ghost btn-sm" onclick="copyLyrics('${idJs}')">Copy Lyrics</button>
-            ${isLoggedIn() ? `<button type="button" class="danger btn-sm" onclick="deleteBhajan('${idJs}')">Delete</button>` : ""}
+            ${canEdit ? `<button type="button" class="danger btn-sm" onclick="deleteBhajan('${idJs}')">Delete</button>` : ""}
           </div>
         </div>
 
@@ -2556,7 +2695,7 @@
           <div class="queue-controls">
             <button type="button" class="ghost" ${i === 0 ? "disabled" : ""} onclick="moveToday('${idJs}', -1)">↑</button>
             <button type="button" class="ghost" ${i === arr.length - 1 ? "disabled" : ""} onclick="moveToday('${idJs}', 1)">↓</button>
-            <button type="button" class="${x.favorite ? "gold" : "ghost"}" onclick="toggleFav('${idJs}')">${x.favorite ? "♥" : "♡"}</button>
+            <button type="button" class="${isFav(x.id) ? "gold" : "ghost"}" onclick="toggleFav('${idJs}')">${isFav(x.id) ? "♥" : "♡"}</button>
             <button type="button" class="danger" onclick="removeFromToday('${idJs}')">✕</button>
           </div>
         </div>`;
@@ -2564,10 +2703,16 @@
     }
 
     function toggleFav(id) {
-      id = String(id); const x = bhajans.find(b => String(b.id) === id); if (!x) return;
-      x.favorite = !x.favorite; saveLocal(); updateNavCounts();
-      showToast(x.favorite ? "♥ Added to Liked Bhajans" : "Removed from Liked");
-      if (isLoggedIn()) postToSheet(makePayload(x, "save")).catch(() => {});
+      id = String(id);
+      if (isFav(id)) {
+        userFavIds = userFavIds.filter(x => x !== id);
+        showToast("Removed from your Liked Bhajans");
+      } else {
+        userFavIds.push(id);
+        showToast("♥ Added to your Liked Bhajans");
+      }
+      saveUserLists();
+      updateNavCounts();
       if (currentViewId === id && !document.getElementById("view").classList.contains("hidden")) viewBhajan(id, true);
       if (!document.getElementById("todayPage").classList.contains("hidden")) renderTodayList();
       renderList();
@@ -2576,7 +2721,9 @@
     function deleteBhajan(id) {
       if (!requireLogin("Log in to delete bhajans")) return;
       id = String(id); const x = bhajans.find(b => String(b.id) === id);
-      if (!x || !confirm(`Delete "${x.title}"?`)) return;
+      if (!x) return;
+      if (!isOwnerOrAdmin(x)) { showToast("Only the creator or admin can delete this bhajan"); return; }
+      if (!confirm(`Delete "${x.title}"?`)) return;
       postToSheet(makePayload(x, "delete")).catch(() => {});
       bhajans = bhajans.filter(b => String(b.id) !== id); todayList = todayList.filter(tid => String(tid) !== id);
       saveLocal(); saveToday(); showToast("Deleted"); goHome();
@@ -2629,6 +2776,7 @@
     function editBhajan(id) {
       if (!requireLogin("Log in to edit this bhajan")) return;
       id = String(id); const x = bhajans.find(b => String(b.id) === id); if (!x) return;
+      if (!isOwnerOrAdmin(x)) { showToast("Read-only: only the creator or admin can edit this bhajan"); return; }
       editId = id; editWasInToday = isInToday(id); clearFormErrors();
       document.getElementById("formTitle").textContent = "Edit Bhajan";
       ["title", "titleEnglish", "tarz", "singer", "singerEnglish", "scaleKey", "scaleType", "bpm", "raag", "taal", "youtube", "sthayi"]
@@ -2731,7 +2879,7 @@
       document.querySelectorAll("#antaraContainer textarea").forEach(t => { data[t.id] = t.value; });
       let saved;
       if (editId) { saved = bhajans.find(b => String(b.id) === String(editId)); if (saved) { const orig = String(saved.id); Object.assign(saved, data); saved.id = orig; } }
-      else { saved = { id: Date.now().toString(), ...data, favorite: false }; bhajans.unshift(saved); }
+      else { saved = { id: Date.now().toString(), ...data, favorite: false, createdBy: authSession?.user?.username || "admin" }; bhajans.unshift(saved); }
       if (editWasInToday && saved && !isInToday(saved.id)) { todayList.push(String(saved.id)); saveToday(); }
       editWasInToday = false; saveLocal(); updateNavCounts();
       showToast(editId ? "✓ Bhajan updated" : "✓ Bhajan saved");
@@ -2758,7 +2906,7 @@
     document.getElementById("scaleKey")?.addEventListener("change", syncSurIdentity);
     window.addEventListener("popstate", () => { if (!document.getElementById("home").classList.contains("hidden")) return; goHome(false); });
 
-    async function initApp() { updateAuthUI(); applyFontSize(); renderList(); await loadMasterLists(); await loadFromSheet(false); }
+    async function initApp() { updateAuthUI(); applyFontSize(); renderList(); await loadMasterLists(); await loadFromSheet(false); await syncUserListsFromServer(); }
     initApp();
   </script>
 </body>

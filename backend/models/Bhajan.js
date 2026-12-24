@@ -28,6 +28,7 @@ const bhajanSchema = new mongoose.Schema(
     tarz: { type: String, default: "" },
     raag: { type: String, default: "" },
     taal: { type: String, default: "" },
+    createdBy: { type: String, default: "admin", index: true },
   },
   {
     timestamps: true,
