@@ -4,5 +4,5 @@ export const environment = {
   apiBaseUrl: 'http://localhost:3000/api',
   // Fallback Google Apps Script API if backend is not running
   sheetApiUrl:
-    'https://script.google.com/macros/s/AKfycby0ePsF9IPGTJoKyqDsLwu6QqyCtpnQ0W-TNE1y7OSGIAhkUrCAR_u3bg4J4clBr0aCUg/exec',
+    'https://script.google.com/macros/s/AKfycbziof2Fy2vPBIhCt-V8ASUE-YW6VOZzblnLOYs1yCQka3BqD4-l3yWcu-4dyrw0p5U/exec',
 };

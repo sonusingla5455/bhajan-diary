@@ -7,7 +7,7 @@ const app = express();
 const PORT = Number(process.env.PORT || 3000);
 const SHEET_API_URL =
   process.env.SHEET_API_URL ||
-  "https://script.google.com/macros/s/AKfycby0ePsF9IPGTJoKyqDsLwu6QqyCtpnQ0W-TNE1y7OSGIAhkUrCAR_u3bg4J4clBr0aCUg/exec";
+  "https://script.google.com/macros/s/AKfycbziof2Fy2vPBIhCt-V8ASUE-YW6VOZzblnLOYs1yCQka3BqD4-l3yWcu-4dyrw0p5U/exec";
 const CORS_ORIGIN = process.env.CORS_ORIGIN || "*";
 
 const ADMIN_USERNAME = process.env.ADMIN_USERNAME || "admin";
