@@ -2,6 +2,7 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
 import { BhajanService } from '../../services/bhajan.service';
+import { AuthService } from '../../services/auth.service';
 import { getAntaraKeys, safeHttpUrl, scaleEnglish, scaleHindi } from '../../utils/transliterate';
 import { Bhajan } from '../../models/bhajan.model';
 
@@ -21,7 +22,8 @@ import { Bhajan } from '../../models/bhajan.model';
       <div class="page-toolbar">
         <button type="button" class="secondary" aria-label="Back" (click)="goHome()">←</button>
         <h2>भजन विवरण</h2>
-        <button type="button" (click)="edit(x.id)">✏️ Edit</button>
+        <button *ngIf="auth.isLoggedIn()" type="button" (click)="edit(x.id)">✏️ Edit</button>
+        <button *ngIf="!auth.isLoggedIn()" type="button" class="secondary" (click)="goLogin()">🔐 Login</button>
       </div>
 
       <h2 class="view-title">{{ x.title }}</h2>
@@ -59,7 +61,7 @@ import { Bhajan } from '../../models/bhajan.model';
           {{ svc.isInToday(x.id) ? '🗓️ Today में है' : '📋 Today में जोड़ें' }}
         </button>
         <button type="button" class="secondary" (click)="svc.copyLyrics(x)">📄 Copy Lyrics</button>
-        <button type="button" class="danger" (click)="remove(x)">🗑️ Delete</button>
+        <button *ngIf="auth.isLoggedIn()" type="button" class="danger" (click)="remove(x)">🗑️ Delete</button>
       </div>
 
       <ng-container *ngIf="x.sthayi">
@@ -97,6 +99,7 @@ import { Bhajan } from '../../models/bhajan.model';
 })
 export class BhajanViewComponent {
   readonly svc = inject(BhajanService);
+  readonly auth = inject(AuthService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
 
@@ -131,6 +134,7 @@ export class BhajanViewComponent {
   scaleHi = scaleHindi;
 
   goHome(): void { void this.router.navigate(['/']); }
+  goLogin(): void { void this.router.navigate(['/login'], { queryParams: { returnUrl: this.router.url } }); }
   edit(id: string): void { void this.router.navigate(['/edit', id]); }
   openRef(id: string): void { void this.router.navigate(['/bhajan', id]); }
 

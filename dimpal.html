@@ -1155,6 +1155,87 @@
         font-size: 19px;
       }
     }
+
+    /* ---------- Auth / Login Modal ---------- */
+    .auth-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 250;
+      background: rgba(0, 0, 0, 0.78);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .auth-modal {
+      width: 100%;
+      max-width: 400px;
+      background: #181818;
+      border: 1px solid var(--border-strong);
+      border-radius: 18px;
+      padding: 24px 22px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.65);
+    }
+
+    .auth-modal h2 {
+      margin: 0 0 4px;
+      font-size: 22px;
+      font-weight: 800;
+      color: #fff;
+    }
+
+    .auth-modal .auth-sub {
+      font-size: 13px;
+      color: var(--text-sub);
+      margin-bottom: 14px;
+    }
+
+    .auth-error {
+      margin-top: 10px;
+      padding: 9px 12px;
+      border-radius: 9px;
+      background: var(--red-soft);
+      color: var(--red);
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+
+    .auth-note {
+      margin-top: 12px;
+      font-size: 11px;
+      color: var(--text-dim);
+      line-height: 1.5;
+    }
+
+    .user-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: var(--green-soft);
+      color: var(--green-bright);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .readonly-banner {
+      margin-bottom: 12px;
+      padding: 8px 13px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--text-sub);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
   </style>
 </head>
 
@@ -1181,7 +1262,14 @@
             <span class="side-left">≡ Today Queue</span><span class="side-count" id="sideTodayCount">0</span>
           </button>
         </nav>
-        <button type="button" class="side-add" onclick="showAdd()">＋ New Bhajan</button>
+        <button type="button" id="sideAddBtn" class="side-add hidden" onclick="showAdd()">＋ New Bhajan</button>
+        <div id="sideAuthBox" style="margin-top:10px;display:flex;flex-direction:column;gap:6px">
+          <button type="button" id="sideLoginBtn" class="ghost" style="width:100%" onclick="openLoginModal()">🔐 Editor Login</button>
+          <div id="sideUserRow" class="hidden" style="display:flex;align-items:center;justify-content:space-between;gap:6px;padding:4px 4px 0">
+            <span class="user-chip">● <span id="sideUsername"></span></span>
+            <button type="button" class="ghost btn-sm" onclick="logout()">Logout</button>
+          </div>
+        </div>
       </div>
 
       <div class="side-box side-footer-info">
@@ -1213,6 +1301,8 @@
         <div class="topbar-right">
           <span id="syncStatus" class="sync-pill">● Ready</span>
           <button type="button" class="ghost btn-sm" onclick="refreshFromSheet()">↻ Sync</button>
+          <button type="button" id="topLoginBtn" class="btn-sm" onclick="openLoginModal()">🔐 Login</button>
+          <button type="button" id="topLogoutBtn" class="ghost btn-sm hidden" onclick="logout()">Logout</button>
         </div>
       </header>
 
@@ -1242,13 +1332,18 @@
             </select>
           </div>
 
+          <div id="readonlyBanner" class="readonly-banner">
+            <span>👁 Read-only mode — All bhajans are public to read. Log in to add, edit, or delete.</span>
+            <button type="button" class="ghost btn-sm" onclick="openLoginModal()">🔐 Editor Login</button>
+          </div>
+
           <div id="filterChipBar" class="hidden" style="margin-bottom:10px"></div>
 
           <div id="list" class="track-list"></div>
 
           <div class="utility-bar">
             <button type="button" class="ghost btn-sm" onclick="exportData()">⬇ Backup JSON</button>
-            <button type="button" class="ghost btn-sm" onclick="document.getElementById('importFile').click()">⬆ Restore JSON</button>
+            <button type="button" id="restoreBtn" class="ghost btn-sm hidden" onclick="document.getElementById('importFile').click()">⬆ Restore JSON</button>
             <input id="importFile" type="file" accept="application/json" class="hidden" onchange="importData(event)">
           </div>
         </section>
@@ -1358,18 +1453,149 @@
       <button id="navAll" class="active" onclick="showAllBhajans()">🏠 Home</button>
       <button id="navFav" onclick="showFavorites()">♥ Liked</button>
       <button id="navToday" onclick="showTodayList()">≡ Queue</button>
-      <button class="new-cta" onclick="showAdd()">＋ Add</button>
+      <button id="mobileActionBtn" class="new-cta" onclick="handleMobileAuthOrAdd()">🔐 Login</button>
     </div>
   </nav>
+
+  <!-- Login Modal -->
+  <div id="loginModal" class="auth-overlay hidden" onclick="if(event.target===this) closeLoginModal()">
+    <div class="auth-modal" role="dialog" aria-modal="true" aria-labelledby="loginTitle">
+      <h2 id="loginTitle">🔐 Editor Login</h2>
+      <div class="auth-sub">Public viewers can read all bhajans. Log in to add, edit, or delete.</div>
+      <form onsubmit="submitLogin(event)">
+        <label for="loginUsername">Username</label>
+        <input id="loginUsername" autocomplete="username" placeholder="Enter username" required>
+        <label for="loginPassword">Password</label>
+        <input id="loginPassword" type="password" autocomplete="current-password" placeholder="Enter password" required>
+        <div id="loginError" class="auth-error hidden"></div>
+        <div style="display:grid;grid-template-columns:1fr 1.5fr;gap:8px;margin-top:16px">
+          <button type="button" class="ghost" onclick="closeLoginModal()">Cancel</button>
+          <button type="submit" id="loginSubmitBtn">Sign In</button>
+        </div>
+      </form>
+      <div class="auth-note">
+        Uses Node.js backend authentication when running with <code>backend/</code>. Configure <code>ADMIN_USERNAME</code> &amp; <code>ADMIN_PASSWORD</code> in <code>backend/.env</code>.
+      </div>
+    </div>
+  </div>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
   <script>
     const API_URL = "https://script.google.com/macros/s/AKfycby0ePsF9IPGTJoKyqDsLwu6QqyCtpnQ0W-TNE1y7OSGIAhkUrCAR_u3bg4J4clBr0aCUg/exec";
+    const BACKEND_API_URL = (location.hostname === "localhost" || location.hostname === "127.0.0.1") ? "http://localhost:3000/api" : "";
     const LOCAL_KEY = "meri_bhajan_diary_v3";
     const MASTER_CACHE_KEY = "bhajan_master_cache_v1";
     const TODAY_KEY = "meri_bhajan_today_list_v1";
     const FONT_KEY = "bhajan_font_size_level";
+    const AUTH_KEY = "bhajan_editor_session_v1";
+
+    // Optional static-mode SHA-256 hash config (set via your own generated hash; never commit plaintext passwords).
+    const STATIC_EDITOR_USERNAME = "admin";
+    const STATIC_EDITOR_PASSWORD_SHA256 = "";
+
+    let authSession = safeParse(localStorage.getItem(AUTH_KEY), null);
+
+    function isLoggedIn() {
+      return !!(authSession && authSession.user && authSession.user.username);
+    }
+
+    function requireLogin(msg = "Please log in to edit bhajans") {
+      if (isLoggedIn()) return true;
+      showToast(msg);
+      openLoginModal();
+      return false;
+    }
+
+    function updateAuthUI() {
+      const logged = isLoggedIn();
+      document.getElementById("sideAddBtn")?.classList.toggle("hidden", !logged);
+      document.getElementById("sideLoginBtn")?.classList.toggle("hidden", logged);
+      document.getElementById("sideUserRow")?.classList.toggle("hidden", !logged);
+      const uEl = document.getElementById("sideUsername");
+      if (uEl) uEl.textContent = logged ? authSession.user.username : "";
+      document.getElementById("topLoginBtn")?.classList.toggle("hidden", logged);
+      document.getElementById("topLogoutBtn")?.classList.toggle("hidden", !logged);
+      document.getElementById("readonlyBanner")?.classList.toggle("hidden", logged);
+      document.getElementById("restoreBtn")?.classList.toggle("hidden", !logged);
+      const mob = document.getElementById("mobileActionBtn");
+      if (mob) mob.textContent = logged ? "＋ Add" : "🔐 Login";
+      if (currentViewId && !document.getElementById("view").classList.contains("hidden")) {
+        viewBhajan(currentViewId, true);
+      }
+    }
+
+    function handleMobileAuthOrAdd() {
+      if (isLoggedIn()) showAdd();
+      else openLoginModal();
+    }
+
+    function openLoginModal() {
+      document.getElementById("loginError")?.classList.add("hidden");
+      document.getElementById("loginModal")?.classList.remove("hidden");
+      setTimeout(() => document.getElementById("loginUsername")?.focus(), 40);
+    }
+
+    function closeLoginModal() {
+      document.getElementById("loginModal")?.classList.add("hidden");
+    }
+
+    async function sha256Hex(text) {
+      const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+      return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, "0")).join("");
+    }
+
+    async function submitLogin(e) {
+      e.preventDefault();
+      const username = document.getElementById("loginUsername").value.trim();
+      const password = document.getElementById("loginPassword").value;
+      const errEl = document.getElementById("loginError");
+      const btn = document.getElementById("loginSubmitBtn");
+      errEl.classList.add("hidden");
+      btn.disabled = true;
+      btn.textContent = "Signing in…";
+
+      try {
+        if (BACKEND_API_URL) {
+          const res = await fetch(`${BACKEND_API_URL}/auth/login`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ username, password })
+          });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok) throw new Error(data.error || "Invalid username or password");
+          authSession = { token: data.token, user: data.user, mode: "backend" };
+          localStorage.setItem(AUTH_KEY, JSON.stringify(authSession));
+        } else if (STATIC_EDITOR_PASSWORD_SHA256) {
+          const hash = await sha256Hex(password);
+          if (username !== STATIC_EDITOR_USERNAME || hash !== STATIC_EDITOR_PASSWORD_SHA256) {
+            throw new Error("Invalid username or password");
+          }
+          authSession = { token: "", user: { username, role: "editor" }, mode: "static" };
+          localStorage.setItem(AUTH_KEY, JSON.stringify(authSession));
+        } else {
+          throw new Error("Static editor password hash is not configured yet. Run with backend/ or configure STATIC_EDITOR_PASSWORD_SHA256.");
+        }
+        closeLoginModal();
+        document.getElementById("loginPassword").value = "";
+        updateAuthUI();
+        showToast(`✓ Logged in as ${authSession.user.username}`);
+      } catch (err) {
+        errEl.textContent = err.message || "Login failed";
+        errEl.classList.remove("hidden");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Sign In";
+      }
+    }
+
+    function logout() {
+      authSession = null;
+      localStorage.removeItem(AUTH_KEY);
+      updateAuthUI();
+      if (!document.getElementById("form").classList.contains("hidden")) goHome();
+      showToast("Logged out (read-only mode)");
+    }
 
     let bhajans = safeParse(localStorage.getItem(LOCAL_KEY), []);
     if (!Array.isArray(bhajans)) bhajans = [];
@@ -1542,6 +1768,26 @@
     async function refreshFromSheet() { await loadMasterLists(); await loadFromSheet(true); }
 
     function postToSheet(payload) {
+      if (BACKEND_API_URL && authSession?.token) {
+        const isDel = payload.action === "delete";
+        const url = isDel
+          ? `${BACKEND_API_URL}/bhajans/${encodeURIComponent(payload.id)}`
+          : `${BACKEND_API_URL}/bhajans`;
+        return fetch(url, {
+          method: isDel ? "DELETE" : "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": `Bearer ${authSession.token}`
+          },
+          body: JSON.stringify(payload)
+        })
+          .then(async r => {
+            if (r.status === 401) { logout(); throw new Error("Session expired"); }
+            return r.json();
+          })
+          .then(res => { setSyncStatus("● Synced", "ok"); return res; })
+          .catch(err => { setSyncStatus("Pending", "err"); showToast(err.message || "Sync failed"); });
+      }
       return fetch(API_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(payload) })
         .then(r => r.json()).then(res => { setSyncStatus("● Synced", "ok"); return res; })
         .catch(() => { setSyncStatus("Pending", "err"); showToast("Saved locally (sync failed)"); });
@@ -1703,7 +1949,9 @@
         <div class="lyrics-hero">
           <div class="lyrics-hero-top">
             <button type="button" class="ghost btn-sm" onclick="goHome()">← Back</button>
-            <button type="button" class="ghost btn-sm" onclick="editBhajan('${idJs}')">✎ Edit</button>
+            ${isLoggedIn()
+              ? `<button type="button" class="ghost btn-sm" onclick="editBhajan('${idJs}')">✎ Edit</button>`
+              : `<button type="button" class="ghost btn-sm" onclick="openLoginModal()">🔐 Login to Edit</button>`}
           </div>
           <div class="lyrics-hero-grid">
             <div class="lyrics-cover">ॐ</div>
@@ -1718,7 +1966,7 @@
             <button type="button" class="${x.favorite ? "gold" : "ghost"} btn-sm" onclick="toggleFav('${idJs}')">${x.favorite ? "♥ Liked" : "♡ Like"}</button>
             <button type="button" class="${inToday ? "btn-sm" : "ghost btn-sm"}" onclick="${inToday ? `removeFromToday('${idJs}')` : `addToToday('${idJs}')`}">${inToday ? "✓ In Queue" : "＋ Queue"}</button>
             <button type="button" class="ghost btn-sm" onclick="copyLyrics('${idJs}')">Copy Lyrics</button>
-            <button type="button" class="danger btn-sm" onclick="deleteBhajan('${idJs}')">Delete</button>
+            ${isLoggedIn() ? `<button type="button" class="danger btn-sm" onclick="deleteBhajan('${idJs}')">Delete</button>` : ""}
           </div>
         </div>
 
@@ -1838,13 +2086,14 @@
       id = String(id); const x = bhajans.find(b => String(b.id) === id); if (!x) return;
       x.favorite = !x.favorite; saveLocal(); updateNavCounts();
       showToast(x.favorite ? "♥ Added to Liked Bhajans" : "Removed from Liked");
-      postToSheet(makePayload(x, "save")).catch(() => {});
+      if (isLoggedIn()) postToSheet(makePayload(x, "save")).catch(() => {});
       if (currentViewId === id && !document.getElementById("view").classList.contains("hidden")) viewBhajan(id, true);
       if (!document.getElementById("todayPage").classList.contains("hidden")) renderTodayList();
       renderList();
     }
 
     function deleteBhajan(id) {
+      if (!requireLogin("Log in to delete bhajans")) return;
       id = String(id); const x = bhajans.find(b => String(b.id) === id);
       if (!x || !confirm(`Delete "${x.title}"?`)) return;
       postToSheet(makePayload(x, "delete")).catch(() => {});
@@ -1884,6 +2133,7 @@
     function clearFormErrors() { document.querySelectorAll("#form .input-error").forEach(el => el.classList.remove("input-error")); }
 
     function showAdd() {
+      if (!requireLogin("Log in to add a new bhajan")) return;
       setNavActive(""); editId = null; currentViewId = null; editWasInToday = false; clearFormErrors();
       document.getElementById("formTitle").textContent = "New Bhajan";
       ["title", "titleEnglish", "categoryEnglish", "tarz", "singer", "singerEnglish", "scaleKey", "scaleType", "bpm", "raag", "taal", "youtube", "sthayi", "reference1Id", "reference2Id", "reference3Id", "reference4Id", "reference5Id", "referenceSearch1", "referenceSearch2", "referenceSearch3", "referenceSearch4", "referenceSearch5"]
@@ -1896,6 +2146,7 @@
     }
 
     function editBhajan(id) {
+      if (!requireLogin("Log in to edit this bhajan")) return;
       id = String(id); const x = bhajans.find(b => String(b.id) === id); if (!x) return;
       editId = id; editWasInToday = isInToday(id); clearFormErrors();
       document.getElementById("formTitle").textContent = "Edit Bhajan";
@@ -1968,6 +2219,7 @@
     function flagField(id, msg) { const el = document.getElementById(id); if (el) { el.classList.add("input-error"); el.focus(); el.scrollIntoView({ behavior: "smooth", block: "center" }); } showToast(msg, 2800); }
 
     function saveBhajan() {
+      if (!requireLogin("Log in to save changes")) return;
       clearFormErrors();
       const title = document.getElementById("title").value.trim();
       const titleEnglish = document.getElementById("titleEnglish").value.trim();
@@ -2025,7 +2277,7 @@
     document.getElementById("scaleKey")?.addEventListener("change", syncSurIdentity);
     window.addEventListener("popstate", () => { if (!document.getElementById("home").classList.contains("hidden")) return; goHome(false); });
 
-    async function initApp() { applyFontSize(); renderList(); await loadMasterLists(); await loadFromSheet(false); }
+    async function initApp() { updateAuthUI(); applyFontSize(); renderList(); await loadMasterLists(); await loadFromSheet(false); }
     initApp();
   </script>
 </body>

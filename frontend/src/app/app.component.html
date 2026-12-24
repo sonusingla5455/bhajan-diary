@@ -24,7 +24,18 @@
           <span>≡ Today Queue</span><span class="side-count">{{ svc.todayCount() }}</span>
         </a>
       </nav>
-      <a routerLink="/add" class="side-add">＋ New Bhajan</a>
+
+      <a *ngIf="auth.isLoggedIn()" routerLink="/add" class="side-add">＋ New Bhajan</a>
+
+      <div style="margin-top:10px">
+        <a *ngIf="!auth.isLoggedIn()" routerLink="/login" class="side-link" style="justify-content:center;background:rgba(255,255,255,0.08);color:#fff">
+          🔐 Editor Login
+        </a>
+        <div *ngIf="auth.isLoggedIn()" style="display:flex;align-items:center;justify-content:space-between;gap:6px;padding:4px">
+          <span style="font-size:12px;font-weight:700;color:var(--green-bright)">● {{ auth.username() }}</span>
+          <button type="button" class="secondary btn-mini" (click)="logout()">Logout</button>
+        </div>
+      </div>
     </div>
 
     <div class="side-box side-footer-info">
@@ -61,7 +72,8 @@
     <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" class="player-link">🏠 Home</a>
     <a routerLink="/favorites" routerLinkActive="active" class="player-link">♥ Liked</a>
     <a routerLink="/today" routerLinkActive="active" class="player-link">≡ Queue</a>
-    <a routerLink="/add" class="player-link new-cta">＋ Add</a>
+    <a *ngIf="auth.isLoggedIn()" routerLink="/add" class="player-link new-cta">＋ Add</a>
+    <a *ngIf="!auth.isLoggedIn()" routerLink="/login" class="player-link new-cta">🔐 Login</a>
   </div>
 </nav>
 

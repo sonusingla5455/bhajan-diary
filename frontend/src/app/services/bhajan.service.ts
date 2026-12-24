@@ -1,9 +1,10 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
 import { environment } from '../../environments/environment';
 import { Bhajan, MasterLists, SyncState } from '../models/bhajan.model';
 import { ToastService } from './toast.service';
+import { AuthService } from './auth.service';
 import { getAntaraKeys } from '../utils/transliterate';
 
 const LOCAL_KEY = 'meri_bhajan_diary_v3';
@@ -15,6 +16,7 @@ const FONT_KEY = 'bhajan_font_size_level';
 export class BhajanService {
   private readonly http = inject(HttpClient);
   private readonly toast = inject(ToastService);
+  private readonly auth = inject(AuthService);
 
   readonly bhajans = signal<Bhajan[]>(this.readJson<Bhajan[]>(LOCAL_KEY, []));
   readonly todayIds = signal<string[]>(this.readJson<string[]>(TODAY_KEY, []).map(String));
@@ -202,15 +204,21 @@ export class BhajanService {
   }
 
   private async sendMutation(bhajan: Bhajan, action: 'save' | 'delete'): Promise<void> {
+    if (!this.auth.isLoggedIn()) {
+      return;
+    }
     const payload: Record<string, unknown> = { ...bhajan, action };
     try {
       if (environment.apiBaseUrl) {
+        const headers = this.auth.token()
+          ? new HttpHeaders({ Authorization: `Bearer ${this.auth.token()}` })
+          : undefined;
         if (action === 'delete') {
           await firstValueFrom(
-            this.http.request('delete', `${environment.apiBaseUrl}/bhajans/${encodeURIComponent(bhajan.id)}`, { body: payload })
+            this.http.request('delete', `${environment.apiBaseUrl}/bhajans/${encodeURIComponent(bhajan.id)}`, { body: payload, headers })
           );
         } else {
-          await firstValueFrom(this.http.post(`${environment.apiBaseUrl}/bhajans`, payload));
+          await firstValueFrom(this.http.post(`${environment.apiBaseUrl}/bhajans`, payload, { headers }));
         }
         this.syncState.set('ok');
         this.syncLabel.set('✓ Synced');

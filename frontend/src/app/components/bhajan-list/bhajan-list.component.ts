@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { BhajanService } from '../../services/bhajan.service';
+import { AuthService } from '../../services/auth.service';
 import { ToastService } from '../../services/toast.service';
 import { Bhajan } from '../../models/bhajan.model';
 import { getAntaraKeys } from '../../utils/transliterate';
@@ -83,7 +84,7 @@ import { getAntaraKeys } from '../../utils/transliterate';
 
       <div class="utility-bar">
         <button type="button" class="secondary btn-mini" (click)="svc.exportJson()">⬇ Backup JSON</button>
-        <button type="button" class="secondary btn-mini" (click)="fileInput.click()">⬆ Restore JSON</button>
+        <button *ngIf="auth.isLoggedIn()" type="button" class="secondary btn-mini" (click)="fileInput.click()">⬆ Restore JSON</button>
         <input #fileInput type="file" accept="application/json" class="hidden" (change)="onImport($event)" />
       </div>
     </div>
@@ -91,6 +92,7 @@ import { getAntaraKeys } from '../../utils/transliterate';
 })
 export class BhajanListComponent {
   readonly svc = inject(BhajanService);
+  readonly auth = inject(AuthService);
   private readonly toast = inject(ToastService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);

@@ -3,13 +3,16 @@ import { BhajanListComponent } from './components/bhajan-list/bhajan-list.compon
 import { BhajanViewComponent } from './components/bhajan-view/bhajan-view.component';
 import { BhajanFormComponent } from './components/bhajan-form/bhajan-form.component';
 import { TodayListComponent } from './components/today-list/today-list.component';
+import { LoginComponent } from './components/login/login.component';
+import { editorGuard } from './guards/editor.guard';
 
 export const routes: Routes = [
   { path: '', component: BhajanListComponent, data: { favoritesOnly: false } },
   { path: 'favorites', component: BhajanListComponent, data: { favoritesOnly: true } },
   { path: 'today', component: TodayListComponent },
-  { path: 'add', component: BhajanFormComponent },
-  { path: 'edit/:id', component: BhajanFormComponent },
+  { path: 'login', component: LoginComponent },
+  { path: 'add', component: BhajanFormComponent, canActivate: [editorGuard] },
+  { path: 'edit/:id', component: BhajanFormComponent, canActivate: [editorGuard] },
   { path: 'bhajan/:id', component: BhajanViewComponent },
   { path: '**', redirectTo: '' },
 ];
